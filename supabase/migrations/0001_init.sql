@@ -47,10 +47,13 @@ create table if not exists public.user_profiles (
 );
 alter table public.user_profiles enable row level security;
 
+drop policy if exists profiles_select_own on public.user_profiles;
 create policy profiles_select_own on public.user_profiles
   for select using (public.is_member() and id = auth.uid());
+drop policy if exists profiles_insert_own on public.user_profiles;
 create policy profiles_insert_own on public.user_profiles
   for insert with check (public.is_member() and id = auth.uid() and role = 'learner');
+drop policy if exists profiles_update_own on public.user_profiles;
 create policy profiles_update_own on public.user_profiles
   for update using (public.is_member() and id = auth.uid())
   with check (public.is_member() and id = auth.uid() and role = 'learner');
@@ -69,6 +72,7 @@ create table if not exists public.user_privacy_settings (
   updated_at           timestamptz not null default now()
 );
 alter table public.user_privacy_settings enable row level security;
+drop policy if exists privacy_own on public.user_privacy_settings;
 create policy privacy_own on public.user_privacy_settings
   for all using (public.is_member() and user_id = auth.uid())
   with check (public.is_member() and user_id = auth.uid());
@@ -89,6 +93,7 @@ create table if not exists public.curriculum_days (
   learning_objective text
 );
 alter table public.curriculum_days enable row level security;
+drop policy if exists curriculum_read on public.curriculum_days;
 create policy curriculum_read on public.curriculum_days
   for select using (public.is_member());
 
@@ -100,6 +105,7 @@ create table if not exists public.user_programmes (
   updated_at     timestamptz not null default now()
 );
 alter table public.user_programmes enable row level security;
+drop policy if exists programme_own on public.user_programmes;
 create policy programme_own on public.user_programmes
   for all using (public.is_member() and user_id = auth.uid())
   with check (public.is_member() and user_id = auth.uid());
@@ -121,6 +127,7 @@ create table if not exists public.activity_completions (
   check ((status = 'completed') = (completed_at is not null))
 );
 alter table public.activity_completions enable row level security;
+drop policy if exists completions_own on public.activity_completions;
 create policy completions_own on public.activity_completions
   for all using (public.is_member() and user_id = auth.uid())
   with check (public.is_member() and user_id = auth.uid());
@@ -144,6 +151,7 @@ create table if not exists public.writing_submissions (
   updated_at   timestamptz not null default now()
 );
 alter table public.writing_submissions enable row level security;
+drop policy if exists writing_own on public.writing_submissions;
 create policy writing_own on public.writing_submissions
   for all using (public.is_member() and user_id = auth.uid())
   with check (public.is_member() and user_id = auth.uid());
@@ -178,9 +186,11 @@ as $$
   );
 $$;
 
+drop policy if exists friendships_party_select on public.friendships;
 create policy friendships_party_select on public.friendships
   for select using (public.is_member() and auth.uid() in (requester_id, addressee_id));
 -- A blocked learner cannot send new requests; a block in either direction stops them.
+drop policy if exists friendships_request_insert on public.friendships;
 create policy friendships_request_insert on public.friendships
   for insert with check (
     public.is_member()
@@ -188,9 +198,11 @@ create policy friendships_request_insert on public.friendships
     and status = 'pending'
     and not public.is_blocked_between(requester_id, addressee_id)
   );
+drop policy if exists friendships_party_update on public.friendships;
 create policy friendships_party_update on public.friendships
   for update using (public.is_member() and auth.uid() in (requester_id, addressee_id))
   with check (public.is_member() and auth.uid() in (requester_id, addressee_id));
+drop policy if exists friendships_party_delete on public.friendships;
 create policy friendships_party_delete on public.friendships
   for delete using (public.is_member() and auth.uid() in (requester_id, addressee_id));
 
@@ -241,10 +253,13 @@ begin
   return new;
 end $$;
 
+drop trigger if exists user_profiles_touch on public.user_profiles;
 create trigger user_profiles_touch before update on public.user_profiles
   for each row execute function public.touch_updated_at();
+drop trigger if exists writing_touch on public.writing_submissions;
 create trigger writing_touch before update on public.writing_submissions
   for each row execute function public.touch_updated_at();
+drop trigger if exists programmes_touch on public.user_programmes;
 create trigger programmes_touch before update on public.user_programmes
   for each row execute function public.touch_updated_at();
 
@@ -299,6 +314,7 @@ begin
   return new;
 end $$;
 
-create trigger on_auth_user_created
-  after insert on auth.users
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users
   for each row execute function public.handle_new_member();
+

@@ -20,6 +20,7 @@ MIGRATIONS = [
     os.path.join(ROOT, "supabase", "migrations", "0001_init.sql"),
     os.path.join(ROOT, "supabase", "migrations", "0002_seed_curriculum.sql"),
     os.path.join(ROOT, "supabase", "migrations", "0003_activity_workspace.sql"),
+    os.path.join(ROOT, "supabase", "migrations", "0004_reading_vocabulary.sql"),
 ]
 
 DATA_DIR = os.path.join(os.environ.get("TEMP", r"C:\Temp"), "ielts_pg_data")
@@ -267,6 +268,19 @@ cur.execute("delete from public.writing_submissions where day_number = 6 and use
 check("submitted attempt cannot be deleted by owner", cur.rowcount == 0, f"rowcount={cur.rowcount}")
 cur.execute("update public.writing_submissions set body = 'changed' where day_number = 5 and user_id = %s and status = 'draft'", (A,))
 check("owner can still edit their draft", cur.rowcount == 1)
+reset_role()
+
+# ---- Reading and vocabulary (migration 0004) -------------------------------
+as_user(A, "alice@example.com")
+cur.execute("insert into public.user_vocabulary (user_id, word_id, status) values (%s, 'v-mitigate', 'learned')", (A,))
+check("learner can set own word status", cur.rowcount == 1)
+cur.execute("update public.activity_completions set details = '{\"correct\": 4}'::jsonb where user_id = %s and day_number = 1", (A,))
+check("learner can store objective details on own completion", cur.rowcount == 1)
+as_user(B, "bob@example.com")
+cur.execute("select count(*) from public.user_vocabulary")
+check("another learner cannot read private vocabulary status", cur.fetchone()[0] == 0)
+cur.execute("update public.user_vocabulary set status = 'difficult' where user_id = %s", (A,))
+check("another learner cannot change vocabulary status", cur.rowcount == 0)
 reset_role()
 
 # ---- Summary ---------------------------------------------------------------

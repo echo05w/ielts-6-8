@@ -1,8 +1,11 @@
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { AppShell } from "@/components/app-shell";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  // Learner pages depend on today's date: render them at request time only.
+  await connection();
   const supabase = await createClient();
   const {
     data: { user },

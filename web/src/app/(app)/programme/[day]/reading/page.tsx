@@ -1,0 +1,61 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { PROGRAMME_DAYS, loadCurriculumDay } from "@/lib/programme";
+import { passageForDay } from "@/lib/reading-passages";
+import { ReadingForm } from "./reading-form";
+import { StartOnMount } from "../start-on-mount";
+
+export const metadata: Metadata = { title: "Reading" };
+
+export default async function ReadingPage({ params }: { params: Promise<{ day: string }> }) {
+  const { day: raw } = await params;
+  const day = Number(raw);
+  if (!Number.isInteger(day) || day < 1 || day > PROGRAMME_DAYS) notFound();
+  const curriculum = await loadCurriculumDay(day);
+  if (!curriculum) notFound();
+
+  const passage = passageForDay(day);
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const { data: completion } = await supabase
+    .from("activity_completions")
+    .select("status, score_objective, details")
+    .eq("user_id", user!.id)
+    .eq("day_number", day)
+    .eq("activity", "reading")
+    .maybeSingle();
+
+  const done = completion?.status === "completed";
+  const result = done
+    ? (completion!.details as { correct: number; total: number; answers: { id: string; given: string; isCorrect: boolean }[] })
+    : null;
+
+  return (
+    <div className="space-y-8">
+      <StartOnMount day={day} activity="reading" />
+      <Link href={`/programme/${day}`} className="text-sm text-[var(--text-muted)] hover:text-[var(--text)]">
+        ← Day {day}
+      </Link>
+
+      <header>
+        <p className="eyebrow">Reading · Day {day}</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">{passage.title}</h1>
+        <p className="mt-2 text-sm text-[var(--text-faint)]">
+          Authored passage for this programme (not an official IELTS text). Answer all questions, then submit.
+        </p>
+      </header>
+
+      <ReadingForm
+        day={day}
+        passage={passage}
+        done={done}
+        result={result}
+        scorePercent={completion?.score_objective ?? null}
+      />
+    </div>
+  );
+}

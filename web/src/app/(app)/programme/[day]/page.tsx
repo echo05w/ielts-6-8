@@ -32,7 +32,12 @@ export default async function ProgrammeDayPage({
   const statusOf = (key: string) => completions?.find((c) => c.activity === key)?.status ?? "not_started";
 
   // Which activities have a working workspace today.
-  const WORKSPACE: Record<string, string> = { writing: `/programme/${day}/writing`, speaking: `/programme/${day}/speaking` };
+  const WORKSPACE: Record<string, string> = {
+    reading: `/programme/${day}/reading`,
+    writing: `/programme/${day}/writing`,
+    speaking: `/programme/${day}/speaking`,
+    vocabulary: `/programme/${day}/vocabulary`,
+  };
 
   return (
     <div className="space-y-8">
