@@ -1,0 +1,69 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { PROGRAMME_DAYS, loadCurriculumDay } from "@/lib/programme";
+import { PART1_QUESTIONS, PART3_QUESTIONS, cueForDay } from "@/lib/speaking-prompts";
+import { SpeakingTimer } from "./speaking-timer";
+import { StartOnMount } from "../start-on-mount";
+
+export const metadata: Metadata = { title: "Speaking" };
+
+export default async function SpeakingPage({ params }: { params: Promise<{ day: string }> }) {
+  const { day: raw } = await params;
+  const day = Number(raw);
+  if (!Number.isInteger(day) || day < 1 || day > PROGRAMME_DAYS) notFound();
+  const curriculum = await loadCurriculumDay(day);
+  if (!curriculum) notFound();
+
+  const cue = cueForDay(day);
+
+  return (
+    <div className="space-y-8">
+      <StartOnMount day={day} activity="speaking" />
+      <Link href={`/programme/${day}`} className="text-sm text-[var(--text-muted)] hover:text-[var(--text)]">
+        ← Day {day}
+      </Link>
+
+      <header>
+        <p className="eyebrow">Speaking · Part 2 · Day {day}</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">Cue card</h1>
+        <p className="mt-2 text-sm text-[var(--text-faint)]">
+          Authored prompt for this programme (not an official IELTS question). Speaking is required every day.
+        </p>
+      </header>
+
+      <section className="card p-5 md:p-6">
+        <p className="eyebrow mb-3">Describe</p>
+        <p className="text-lg font-medium">{cue.topic}</p>
+        <p className="mt-3 text-[var(--text-muted)]">You should say:</p>
+        <ul className="mt-2 list-disc space-y-1 pl-6 text-[var(--text)]">
+          {cue.points.map((p) => (
+            <li key={p}>{p}</li>
+          ))}
+        </ul>
+      </section>
+
+      <SpeakingTimer day={day} />
+
+      <section className="grid gap-4 md:grid-cols-2">
+        <div className="card p-5">
+          <p className="eyebrow mb-3">Part 1 follow-ups (authored)</p>
+          <ul className="list-disc space-y-2 pl-5 text-sm text-[var(--text-muted)]">
+            {PART1_QUESTIONS.map((q) => <li key={q}>{q}</li>)}
+          </ul>
+        </div>
+        <div className="card p-5">
+          <p className="eyebrow mb-3">Part 3 discussion (authored)</p>
+          <ul className="list-disc space-y-2 pl-5 text-sm text-[var(--text-muted)]">
+            {PART3_QUESTIONS.map((q) => <li key={q}>{q}</li>)}
+          </ul>
+        </div>
+      </section>
+
+      <p className="text-xs text-[var(--text-faint)]">
+        Audio recording and automated speaking feedback are not available yet. Completion here is a self-report that
+        you finished the task aloud, and it is labelled as such.
+      </p>
+    </div>
+  );
+}

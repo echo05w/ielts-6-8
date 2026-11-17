@@ -1,0 +1,4409 @@
+{
+ "programme": "IELTS 6 to 8 - 180 days",
+ "daily_minutes": 60,
+ "start_date": null,
+ "days": [
+  {
+   "day": 1,
+   "month": "M1",
+   "phase": "Foundation",
+   "phase_target_band": "6.0-6.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 1,
+   "unit_title": "The man-made environment",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 12-15",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 16-25",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 26-29",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 2,
+   "month": "M1",
+   "phase": "Foundation",
+   "phase_target_band": "6.0-6.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 1,
+   "unit_title": "The man-made environment",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 12-15",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 16-25",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 26-29",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 3,
+   "month": "M1",
+   "phase": "Foundation",
+   "phase_target_band": "6.0-6.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 1,
+   "unit_title": "The man-made environment",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 12-15",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 16-25",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 26-29",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 4,
+   "month": "M1",
+   "phase": "Foundation",
+   "phase_target_band": "6.0-6.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 1,
+   "unit_title": "The man-made environment",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 12-15",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 16-25",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 26-29",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 5,
+   "month": "M1",
+   "phase": "Foundation",
+   "phase_target_band": "6.0-6.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 1,
+   "unit_title": "The man-made environment",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 12-15",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 16-25",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 26-29",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 6,
+   "month": "M1",
+   "phase": "Foundation",
+   "phase_target_band": "6.0-6.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 1,
+   "unit_title": "The man-made environment",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 12-15",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 16-25",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 26-29",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 7,
+   "month": "M1",
+   "phase": "Foundation",
+   "phase_target_band": "6.0-6.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 1,
+   "unit_title": "The man-made environment",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 12-15",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 16-25",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 26-29",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 8,
+   "month": "M1",
+   "phase": "Foundation",
+   "phase_target_band": "6.0-6.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 2,
+   "unit_title": "Leisure and education",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 30-37",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 38-45",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 46-49",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 9,
+   "month": "M1",
+   "phase": "Foundation",
+   "phase_target_band": "6.0-6.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 2,
+   "unit_title": "Leisure and education",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 30-37",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 38-45",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 46-49",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 10,
+   "month": "M1",
+   "phase": "Foundation",
+   "phase_target_band": "6.0-6.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 2,
+   "unit_title": "Leisure and education",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 30-37",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 38-45",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 46-49",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 11,
+   "month": "M1",
+   "phase": "Foundation",
+   "phase_target_band": "6.0-6.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 2,
+   "unit_title": "Leisure and education",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 30-37",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 38-45",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 46-49",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 12,
+   "month": "M1",
+   "phase": "Foundation",
+   "phase_target_band": "6.0-6.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 2,
+   "unit_title": "Leisure and education",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 30-37",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 38-45",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 46-49",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 13,
+   "month": "M1",
+   "phase": "Foundation",
+   "phase_target_band": "6.0-6.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 2,
+   "unit_title": "Leisure and education",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 30-37",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 38-45",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 46-49",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 14,
+   "month": "M1",
+   "phase": "Foundation",
+   "phase_target_band": "6.0-6.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 2,
+   "unit_title": "Leisure and education",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 30-37",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 38-45",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 46-49",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 15,
+   "month": "M1",
+   "phase": "Foundation",
+   "phase_target_band": "6.0-6.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 3,
+   "unit_title": "The news and media",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 50-55",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 56-67",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 68-73",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 16,
+   "month": "M1",
+   "phase": "Foundation",
+   "phase_target_band": "6.0-6.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 3,
+   "unit_title": "The news and media",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 50-55",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 56-67",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 68-73",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 17,
+   "month": "M1",
+   "phase": "Foundation",
+   "phase_target_band": "6.0-6.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 3,
+   "unit_title": "The news and media",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 50-55",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 56-67",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 68-73",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 18,
+   "month": "M1",
+   "phase": "Foundation",
+   "phase_target_band": "6.0-6.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 3,
+   "unit_title": "The news and media",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 50-55",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 56-67",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 68-73",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 19,
+   "month": "M1",
+   "phase": "Foundation",
+   "phase_target_band": "6.0-6.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 3,
+   "unit_title": "The news and media",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 50-55",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 56-67",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 68-73",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 20,
+   "month": "M1",
+   "phase": "Foundation",
+   "phase_target_band": "6.0-6.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 3,
+   "unit_title": "The news and media",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 50-55",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 56-67",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 68-73",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 21,
+   "month": "M1",
+   "phase": "Foundation",
+   "phase_target_band": "6.0-6.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 3,
+   "unit_title": "The news and media",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 50-55",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 56-67",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 68-73",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 22,
+   "month": "M1",
+   "phase": "Foundation",
+   "phase_target_band": "6.0-6.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 4,
+   "unit_title": "Travel and transport",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 74-75",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 76-85",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 86-89",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 23,
+   "month": "M1",
+   "phase": "Foundation",
+   "phase_target_band": "6.0-6.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 4,
+   "unit_title": "Travel and transport",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 74-75",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 76-85",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 86-89",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 24,
+   "month": "M1",
+   "phase": "Foundation",
+   "phase_target_band": "6.0-6.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 4,
+   "unit_title": "Travel and transport",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 74-75",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 76-85",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 86-89",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 25,
+   "month": "M1",
+   "phase": "Foundation",
+   "phase_target_band": "6.0-6.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 4,
+   "unit_title": "Travel and transport",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 74-75",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 76-85",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 86-89",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 26,
+   "month": "M1",
+   "phase": "Foundation",
+   "phase_target_band": "6.0-6.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 4,
+   "unit_title": "Travel and transport",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 74-75",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 76-85",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 86-89",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 27,
+   "month": "M1",
+   "phase": "Foundation",
+   "phase_target_band": "6.0-6.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 4,
+   "unit_title": "Travel and transport",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 74-75",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 76-85",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 86-89",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 28,
+   "month": "M1",
+   "phase": "Foundation",
+   "phase_target_band": "6.0-6.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 4,
+   "unit_title": "Travel and transport",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 74-75",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 76-85",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 86-89",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 29,
+   "month": "M1",
+   "phase": "Foundation",
+   "phase_target_band": "6.0-6.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 5,
+   "unit_title": "Business and work",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 90-95",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 96-109",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 30,
+   "month": "M1",
+   "phase": "Foundation",
+   "phase_target_band": "6.0-6.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 5,
+   "unit_title": "Business and work",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 90-95",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 96-109",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 31,
+   "month": "M2",
+   "phase": "Accuracy",
+   "phase_target_band": "6.5-7.0",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 5,
+   "unit_title": "Business and work",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 90-95",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 96-109",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 32,
+   "month": "M2",
+   "phase": "Accuracy",
+   "phase_target_band": "6.5-7.0",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 5,
+   "unit_title": "Business and work",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 90-95",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 96-109",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 33,
+   "month": "M2",
+   "phase": "Accuracy",
+   "phase_target_band": "6.5-7.0",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 5,
+   "unit_title": "Business and work",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 90-95",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 96-109",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 34,
+   "month": "M2",
+   "phase": "Accuracy",
+   "phase_target_band": "6.5-7.0",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 5,
+   "unit_title": "Business and work",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 90-95",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 96-109",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 35,
+   "month": "M2",
+   "phase": "Accuracy",
+   "phase_target_band": "6.5-7.0",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 5,
+   "unit_title": "Business and work",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 90-95",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 96-109",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 36,
+   "month": "M2",
+   "phase": "Accuracy",
+   "phase_target_band": "6.5-7.0",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 6,
+   "unit_title": "The natural environment",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 110-113",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 114-117",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 124-129"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 37,
+   "month": "M2",
+   "phase": "Accuracy",
+   "phase_target_band": "6.5-7.0",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 6,
+   "unit_title": "The natural environment",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 110-113",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 114-117",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 124-129"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 38,
+   "month": "M2",
+   "phase": "Accuracy",
+   "phase_target_band": "6.5-7.0",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 6,
+   "unit_title": "The natural environment",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 110-113",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 114-117",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 124-129"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 39,
+   "month": "M2",
+   "phase": "Accuracy",
+   "phase_target_band": "6.5-7.0",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 6,
+   "unit_title": "The natural environment",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 110-113",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 114-117",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 124-129"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 40,
+   "month": "M2",
+   "phase": "Accuracy",
+   "phase_target_band": "6.5-7.0",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 6,
+   "unit_title": "The natural environment",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 110-113",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 114-117",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 124-129"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 41,
+   "month": "M2",
+   "phase": "Accuracy",
+   "phase_target_band": "6.5-7.0",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 6,
+   "unit_title": "The natural environment",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 110-113",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 114-117",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 124-129"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 42,
+   "month": "M2",
+   "phase": "Accuracy",
+   "phase_target_band": "6.5-7.0",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 6,
+   "unit_title": "The natural environment",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 110-113",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 114-117",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 124-129"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 43,
+   "month": "M2",
+   "phase": "Accuracy",
+   "phase_target_band": "6.5-7.0",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 7,
+   "unit_title": "Education systems",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 130-137",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 138-147",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 148-153",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 44,
+   "month": "M2",
+   "phase": "Accuracy",
+   "phase_target_band": "6.5-7.0",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 7,
+   "unit_title": "Education systems",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 130-137",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 138-147",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 148-153",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 45,
+   "month": "M2",
+   "phase": "Accuracy",
+   "phase_target_band": "6.5-7.0",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 7,
+   "unit_title": "Education systems",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 130-137",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 138-147",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 148-153",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 46,
+   "month": "M2",
+   "phase": "Accuracy",
+   "phase_target_band": "6.5-7.0",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 7,
+   "unit_title": "Education systems",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 130-137",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 138-147",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 148-153",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 47,
+   "month": "M2",
+   "phase": "Accuracy",
+   "phase_target_band": "6.5-7.0",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 7,
+   "unit_title": "Education systems",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 130-137",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 138-147",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 148-153",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 48,
+   "month": "M2",
+   "phase": "Accuracy",
+   "phase_target_band": "6.5-7.0",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 7,
+   "unit_title": "Education systems",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 130-137",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 138-147",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 148-153",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 49,
+   "month": "M2",
+   "phase": "Accuracy",
+   "phase_target_band": "6.5-7.0",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 7,
+   "unit_title": "Education systems",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 130-137",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 138-147",
+    "speaking": "Mindset for IELTS Level 2, PDF pp. 148-153",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 118-123 (fallback: Unit 6 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 50,
+   "month": "M2",
+   "phase": "Accuracy",
+   "phase_target_band": "6.5-7.0",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 8,
+   "unit_title": "Festivals and traditions",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 154-155",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 156-161",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 162-168"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 51,
+   "month": "M2",
+   "phase": "Accuracy",
+   "phase_target_band": "6.5-7.0",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 8,
+   "unit_title": "Festivals and traditions",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 154-155",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 156-161",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 162-168"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 52,
+   "month": "M2",
+   "phase": "Accuracy",
+   "phase_target_band": "6.5-7.0",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 8,
+   "unit_title": "Festivals and traditions",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 154-155",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 156-161",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 162-168"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 53,
+   "month": "M2",
+   "phase": "Accuracy",
+   "phase_target_band": "6.5-7.0",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 8,
+   "unit_title": "Festivals and traditions",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 154-155",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 156-161",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 162-168"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 54,
+   "month": "M2",
+   "phase": "Accuracy",
+   "phase_target_band": "6.5-7.0",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 8,
+   "unit_title": "Festivals and traditions",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 154-155",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 156-161",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 162-168"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 55,
+   "month": "M2",
+   "phase": "Accuracy",
+   "phase_target_band": "6.5-7.0",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 8,
+   "unit_title": "Festivals and traditions",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 154-155",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 156-161",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 162-168"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 56,
+   "month": "M2",
+   "phase": "Accuracy",
+   "phase_target_band": "6.5-7.0",
+   "kind": "unit_study",
+   "source_book": "mindset_level2",
+   "unit": 8,
+   "unit_title": "Festivals and traditions",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 2, PDF pp. 154-155",
+    "writing": "Mindset for IELTS Level 2, PDF pp. 156-161",
+    "listening": "Mindset for IELTS Level 2, PDF pp. 162-168"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 57,
+   "month": "M2",
+   "phase": "Accuracy",
+   "phase_target_band": "6.5-7.0",
+   "kind": "review",
+   "source_book": "mindset_level2",
+   "unit": null,
+   "unit_title": "Review and diagnostic checkpoint",
+   "section_refs": {},
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 58,
+   "month": "M2",
+   "phase": "Accuracy",
+   "phase_target_band": "6.5-7.0",
+   "kind": "review",
+   "source_book": "mindset_level2",
+   "unit": null,
+   "unit_title": "Review and diagnostic checkpoint",
+   "section_refs": {},
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 59,
+   "month": "M2",
+   "phase": "Accuracy",
+   "phase_target_band": "6.5-7.0",
+   "kind": "review",
+   "source_book": "mindset_level2",
+   "unit": null,
+   "unit_title": "Review and diagnostic checkpoint",
+   "section_refs": {},
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 60,
+   "month": "M2",
+   "phase": "Accuracy",
+   "phase_target_band": "6.5-7.0",
+   "kind": "review",
+   "source_book": "mindset_level2",
+   "unit": null,
+   "unit_title": "Review and diagnostic checkpoint",
+   "section_refs": {},
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 61,
+   "month": "M3",
+   "phase": "Development",
+   "phase_target_band": "7.0-7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 1,
+   "unit_title": "Urban and rural life",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 11-16",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 17-22",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 23-28",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 29-32"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 62,
+   "month": "M3",
+   "phase": "Development",
+   "phase_target_band": "7.0-7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 1,
+   "unit_title": "Urban and rural life",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 11-16",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 17-22",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 23-28",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 29-32"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 63,
+   "month": "M3",
+   "phase": "Development",
+   "phase_target_band": "7.0-7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 1,
+   "unit_title": "Urban and rural life",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 11-16",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 17-22",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 23-28",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 29-32"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 64,
+   "month": "M3",
+   "phase": "Development",
+   "phase_target_band": "7.0-7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 1,
+   "unit_title": "Urban and rural life",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 11-16",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 17-22",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 23-28",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 29-32"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 65,
+   "month": "M3",
+   "phase": "Development",
+   "phase_target_band": "7.0-7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 1,
+   "unit_title": "Urban and rural life",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 11-16",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 17-22",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 23-28",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 29-32"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 66,
+   "month": "M3",
+   "phase": "Development",
+   "phase_target_band": "7.0-7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 1,
+   "unit_title": "Urban and rural life",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 11-16",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 17-22",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 23-28",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 29-32"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 67,
+   "month": "M3",
+   "phase": "Development",
+   "phase_target_band": "7.0-7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 1,
+   "unit_title": "Urban and rural life",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 11-16",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 17-22",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 23-28",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 29-32"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 68,
+   "month": "M3",
+   "phase": "Development",
+   "phase_target_band": "7.0-7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 2,
+   "unit_title": "Health",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 33-42",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 43-44",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 45-50",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 51-56"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 69,
+   "month": "M3",
+   "phase": "Development",
+   "phase_target_band": "7.0-7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 2,
+   "unit_title": "Health",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 33-42",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 43-44",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 45-50",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 51-56"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 70,
+   "month": "M3",
+   "phase": "Development",
+   "phase_target_band": "7.0-7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 2,
+   "unit_title": "Health",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 33-42",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 43-44",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 45-50",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 51-56"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 71,
+   "month": "M3",
+   "phase": "Development",
+   "phase_target_band": "7.0-7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 2,
+   "unit_title": "Health",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 33-42",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 43-44",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 45-50",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 51-56"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 72,
+   "month": "M3",
+   "phase": "Development",
+   "phase_target_band": "7.0-7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 2,
+   "unit_title": "Health",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 33-42",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 43-44",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 45-50",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 51-56"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 73,
+   "month": "M3",
+   "phase": "Development",
+   "phase_target_band": "7.0-7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 2,
+   "unit_title": "Health",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 33-42",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 43-44",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 45-50",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 51-56"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 74,
+   "month": "M3",
+   "phase": "Development",
+   "phase_target_band": "7.0-7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 2,
+   "unit_title": "Health",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 33-42",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 43-44",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 45-50",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 51-56"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 75,
+   "month": "M3",
+   "phase": "Development",
+   "phase_target_band": "7.0-7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 3,
+   "unit_title": "Art and architecture",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 57-62",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 63-68",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 69-72",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 73-78"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 76,
+   "month": "M3",
+   "phase": "Development",
+   "phase_target_band": "7.0-7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 3,
+   "unit_title": "Art and architecture",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 57-62",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 63-68",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 69-72",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 73-78"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 77,
+   "month": "M3",
+   "phase": "Development",
+   "phase_target_band": "7.0-7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 3,
+   "unit_title": "Art and architecture",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 57-62",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 63-68",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 69-72",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 73-78"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 78,
+   "month": "M3",
+   "phase": "Development",
+   "phase_target_band": "7.0-7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 3,
+   "unit_title": "Art and architecture",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 57-62",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 63-68",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 69-72",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 73-78"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 79,
+   "month": "M3",
+   "phase": "Development",
+   "phase_target_band": "7.0-7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 3,
+   "unit_title": "Art and architecture",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 57-62",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 63-68",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 69-72",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 73-78"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 80,
+   "month": "M3",
+   "phase": "Development",
+   "phase_target_band": "7.0-7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 3,
+   "unit_title": "Art and architecture",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 57-62",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 63-68",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 69-72",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 73-78"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 81,
+   "month": "M3",
+   "phase": "Development",
+   "phase_target_band": "7.0-7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 3,
+   "unit_title": "Art and architecture",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 57-62",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 63-68",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 69-72",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 73-78"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 82,
+   "month": "M3",
+   "phase": "Development",
+   "phase_target_band": "7.0-7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 4,
+   "unit_title": "Finance and business",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 79-82",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 83-86",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 87-90",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 91-96"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 83,
+   "month": "M3",
+   "phase": "Development",
+   "phase_target_band": "7.0-7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 4,
+   "unit_title": "Finance and business",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 79-82",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 83-86",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 87-90",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 91-96"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 84,
+   "month": "M3",
+   "phase": "Development",
+   "phase_target_band": "7.0-7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 4,
+   "unit_title": "Finance and business",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 79-82",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 83-86",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 87-90",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 91-96"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 85,
+   "month": "M3",
+   "phase": "Development",
+   "phase_target_band": "7.0-7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 4,
+   "unit_title": "Finance and business",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 79-82",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 83-86",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 87-90",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 91-96"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 86,
+   "month": "M3",
+   "phase": "Development",
+   "phase_target_band": "7.0-7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 4,
+   "unit_title": "Finance and business",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 79-82",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 83-86",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 87-90",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 91-96"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 87,
+   "month": "M3",
+   "phase": "Development",
+   "phase_target_band": "7.0-7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 4,
+   "unit_title": "Finance and business",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 79-82",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 83-86",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 87-90",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 91-96"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 88,
+   "month": "M3",
+   "phase": "Development",
+   "phase_target_band": "7.0-7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 4,
+   "unit_title": "Finance and business",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 79-82",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 83-86",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 87-90",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 91-96"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 89,
+   "month": "M3",
+   "phase": "Development",
+   "phase_target_band": "7.0-7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 5,
+   "unit_title": "History",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 97-102",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 103-108",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 109-116"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 90,
+   "month": "M3",
+   "phase": "Development",
+   "phase_target_band": "7.0-7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 5,
+   "unit_title": "History",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 97-102",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 103-108",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 109-116"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 91,
+   "month": "M4",
+   "phase": "Advanced performance",
+   "phase_target_band": "7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 5,
+   "unit_title": "History",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 97-102",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 103-108",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 109-116"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 92,
+   "month": "M4",
+   "phase": "Advanced performance",
+   "phase_target_band": "7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 5,
+   "unit_title": "History",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 97-102",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 103-108",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 109-116"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 93,
+   "month": "M4",
+   "phase": "Advanced performance",
+   "phase_target_band": "7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 5,
+   "unit_title": "History",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 97-102",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 103-108",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 109-116"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 94,
+   "month": "M4",
+   "phase": "Advanced performance",
+   "phase_target_band": "7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 5,
+   "unit_title": "History",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 97-102",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 103-108",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 109-116"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 95,
+   "month": "M4",
+   "phase": "Advanced performance",
+   "phase_target_band": "7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 5,
+   "unit_title": "History",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 97-102",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 103-108",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 109-116"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 96,
+   "month": "M4",
+   "phase": "Advanced performance",
+   "phase_target_band": "7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 6,
+   "unit_title": "Science and technology",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 117-124",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 125-136",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 137-144",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 109-116 (fallback: Unit 5 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 97,
+   "month": "M4",
+   "phase": "Advanced performance",
+   "phase_target_band": "7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 6,
+   "unit_title": "Science and technology",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 117-124",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 125-136",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 137-144",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 109-116 (fallback: Unit 5 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 98,
+   "month": "M4",
+   "phase": "Advanced performance",
+   "phase_target_band": "7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 6,
+   "unit_title": "Science and technology",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 117-124",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 125-136",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 137-144",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 109-116 (fallback: Unit 5 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 99,
+   "month": "M4",
+   "phase": "Advanced performance",
+   "phase_target_band": "7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 6,
+   "unit_title": "Science and technology",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 117-124",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 125-136",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 137-144",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 109-116 (fallback: Unit 5 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 100,
+   "month": "M4",
+   "phase": "Advanced performance",
+   "phase_target_band": "7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 6,
+   "unit_title": "Science and technology",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 117-124",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 125-136",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 137-144",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 109-116 (fallback: Unit 5 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 101,
+   "month": "M4",
+   "phase": "Advanced performance",
+   "phase_target_band": "7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 6,
+   "unit_title": "Science and technology",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 117-124",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 125-136",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 137-144",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 109-116 (fallback: Unit 5 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 102,
+   "month": "M4",
+   "phase": "Advanced performance",
+   "phase_target_band": "7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 6,
+   "unit_title": "Science and technology",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 117-124",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 125-136",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 137-144",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 109-116 (fallback: Unit 5 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 103,
+   "month": "M4",
+   "phase": "Advanced performance",
+   "phase_target_band": "7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 7,
+   "unit_title": "Television, news and current affairs",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 145-148",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 149-152",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 153-158",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 159-162"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 104,
+   "month": "M4",
+   "phase": "Advanced performance",
+   "phase_target_band": "7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 7,
+   "unit_title": "Television, news and current affairs",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 145-148",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 149-152",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 153-158",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 159-162"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 105,
+   "month": "M4",
+   "phase": "Advanced performance",
+   "phase_target_band": "7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 7,
+   "unit_title": "Television, news and current affairs",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 145-148",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 149-152",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 153-158",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 159-162"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 106,
+   "month": "M4",
+   "phase": "Advanced performance",
+   "phase_target_band": "7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 7,
+   "unit_title": "Television, news and current affairs",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 145-148",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 149-152",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 153-158",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 159-162"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 107,
+   "month": "M4",
+   "phase": "Advanced performance",
+   "phase_target_band": "7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 7,
+   "unit_title": "Television, news and current affairs",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 145-148",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 149-152",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 153-158",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 159-162"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 108,
+   "month": "M4",
+   "phase": "Advanced performance",
+   "phase_target_band": "7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 7,
+   "unit_title": "Television, news and current affairs",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 145-148",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 149-152",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 153-158",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 159-162"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 109,
+   "month": "M4",
+   "phase": "Advanced performance",
+   "phase_target_band": "7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 7,
+   "unit_title": "Television, news and current affairs",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 145-148",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 149-152",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 153-158",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 159-162"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 110,
+   "month": "M4",
+   "phase": "Advanced performance",
+   "phase_target_band": "7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 8,
+   "unit_title": "Culture",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 163-170",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 171-176",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 177-182",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 183-185"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 111,
+   "month": "M4",
+   "phase": "Advanced performance",
+   "phase_target_band": "7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 8,
+   "unit_title": "Culture",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 163-170",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 171-176",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 177-182",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 183-185"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 112,
+   "month": "M4",
+   "phase": "Advanced performance",
+   "phase_target_band": "7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 8,
+   "unit_title": "Culture",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 163-170",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 171-176",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 177-182",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 183-185"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 113,
+   "month": "M4",
+   "phase": "Advanced performance",
+   "phase_target_band": "7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 8,
+   "unit_title": "Culture",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 163-170",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 171-176",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 177-182",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 183-185"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 114,
+   "month": "M4",
+   "phase": "Advanced performance",
+   "phase_target_band": "7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 8,
+   "unit_title": "Culture",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 163-170",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 171-176",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 177-182",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 183-185"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 115,
+   "month": "M4",
+   "phase": "Advanced performance",
+   "phase_target_band": "7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 8,
+   "unit_title": "Culture",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 163-170",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 171-176",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 177-182",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 183-185"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 116,
+   "month": "M4",
+   "phase": "Advanced performance",
+   "phase_target_band": "7.5",
+   "kind": "unit_study",
+   "source_book": "mindset_level3",
+   "unit": 8,
+   "unit_title": "Culture",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 163-170",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 171-176",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 177-182",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 183-185"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 117,
+   "month": "M4",
+   "phase": "Advanced performance",
+   "phase_target_band": "7.5",
+   "kind": "review",
+   "source_book": "mindset_level3",
+   "unit": null,
+   "unit_title": "Review and checkpoint",
+   "section_refs": {},
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 118,
+   "month": "M4",
+   "phase": "Advanced performance",
+   "phase_target_band": "7.5",
+   "kind": "review",
+   "source_book": "mindset_level3",
+   "unit": null,
+   "unit_title": "Review and checkpoint",
+   "section_refs": {},
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 119,
+   "month": "M4",
+   "phase": "Advanced performance",
+   "phase_target_band": "7.5",
+   "kind": "review",
+   "source_book": "mindset_level3",
+   "unit": null,
+   "unit_title": "Review and checkpoint",
+   "section_refs": {},
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 120,
+   "month": "M4",
+   "phase": "Advanced performance",
+   "phase_target_band": "7.5",
+   "kind": "review",
+   "source_book": "mindset_level3",
+   "unit": null,
+   "unit_title": "Review and checkpoint",
+   "section_refs": {},
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 121,
+   "month": "M5",
+   "phase": "Exam mastery",
+   "phase_target_band": "7.5-8.0",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 1,
+   "unit_title": "Revision: Urban and rural life",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 11-16",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 17-22",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 23-28",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 29-32"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 122,
+   "month": "M5",
+   "phase": "Exam mastery",
+   "phase_target_band": "7.5-8.0",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 2,
+   "unit_title": "Revision: Health",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 33-42",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 43-44",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 45-50",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 51-56"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 123,
+   "month": "M5",
+   "phase": "Exam mastery",
+   "phase_target_band": "7.5-8.0",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 3,
+   "unit_title": "Revision: Art and architecture",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 57-62",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 63-68",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 69-72",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 73-78"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 124,
+   "month": "M5",
+   "phase": "Exam mastery",
+   "phase_target_band": "7.5-8.0",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 4,
+   "unit_title": "Revision: Finance and business",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 79-82",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 83-86",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 87-90",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 91-96"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 125,
+   "month": "M5",
+   "phase": "Exam mastery",
+   "phase_target_band": "7.5-8.0",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 5,
+   "unit_title": "Revision: History",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 97-102",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 103-108",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 109-116"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 126,
+   "month": "M5",
+   "phase": "Exam mastery",
+   "phase_target_band": "7.5-8.0",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 6,
+   "unit_title": "Revision: Science and technology",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 117-124",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 125-136",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 137-144",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 109-116 (fallback: Unit 5 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 127,
+   "month": "M5",
+   "phase": "Exam mastery",
+   "phase_target_band": "7.5-8.0",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 7,
+   "unit_title": "Revision: Television, news and current affairs",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 145-148",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 149-152",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 153-158",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 159-162"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 128,
+   "month": "M5",
+   "phase": "Exam mastery",
+   "phase_target_band": "7.5-8.0",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 8,
+   "unit_title": "Revision: Culture",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 163-170",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 171-176",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 177-182",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 183-185"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 129,
+   "month": "M5",
+   "phase": "Exam mastery",
+   "phase_target_band": "7.5-8.0",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 1,
+   "unit_title": "Revision: Urban and rural life",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 11-16",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 17-22",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 23-28",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 29-32"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 130,
+   "month": "M5",
+   "phase": "Exam mastery",
+   "phase_target_band": "7.5-8.0",
+   "kind": "mock_exam",
+   "source_book": null,
+   "unit": null,
+   "unit_title": "Full timed simulation (authored, see Mock Exam bank)",
+   "section_refs": {},
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 131,
+   "month": "M5",
+   "phase": "Exam mastery",
+   "phase_target_band": "7.5-8.0",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 3,
+   "unit_title": "Revision: Art and architecture",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 57-62",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 63-68",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 69-72",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 73-78"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 132,
+   "month": "M5",
+   "phase": "Exam mastery",
+   "phase_target_band": "7.5-8.0",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 4,
+   "unit_title": "Revision: Finance and business",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 79-82",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 83-86",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 87-90",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 91-96"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 133,
+   "month": "M5",
+   "phase": "Exam mastery",
+   "phase_target_band": "7.5-8.0",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 5,
+   "unit_title": "Revision: History",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 97-102",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 103-108",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 109-116"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 134,
+   "month": "M5",
+   "phase": "Exam mastery",
+   "phase_target_band": "7.5-8.0",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 6,
+   "unit_title": "Revision: Science and technology",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 117-124",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 125-136",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 137-144",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 109-116 (fallback: Unit 5 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 135,
+   "month": "M5",
+   "phase": "Exam mastery",
+   "phase_target_band": "7.5-8.0",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 7,
+   "unit_title": "Revision: Television, news and current affairs",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 145-148",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 149-152",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 153-158",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 159-162"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 136,
+   "month": "M5",
+   "phase": "Exam mastery",
+   "phase_target_band": "7.5-8.0",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 8,
+   "unit_title": "Revision: Culture",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 163-170",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 171-176",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 177-182",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 183-185"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 137,
+   "month": "M5",
+   "phase": "Exam mastery",
+   "phase_target_band": "7.5-8.0",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 1,
+   "unit_title": "Revision: Urban and rural life",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 11-16",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 17-22",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 23-28",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 29-32"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 138,
+   "month": "M5",
+   "phase": "Exam mastery",
+   "phase_target_band": "7.5-8.0",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 2,
+   "unit_title": "Revision: Health",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 33-42",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 43-44",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 45-50",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 51-56"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 139,
+   "month": "M5",
+   "phase": "Exam mastery",
+   "phase_target_band": "7.5-8.0",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 3,
+   "unit_title": "Revision: Art and architecture",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 57-62",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 63-68",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 69-72",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 73-78"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 140,
+   "month": "M5",
+   "phase": "Exam mastery",
+   "phase_target_band": "7.5-8.0",
+   "kind": "mock_exam",
+   "source_book": null,
+   "unit": null,
+   "unit_title": "Full timed simulation (authored, see Mock Exam bank)",
+   "section_refs": {},
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 141,
+   "month": "M5",
+   "phase": "Exam mastery",
+   "phase_target_band": "7.5-8.0",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 5,
+   "unit_title": "Revision: History",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 97-102",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 103-108",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 109-116"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 142,
+   "month": "M5",
+   "phase": "Exam mastery",
+   "phase_target_band": "7.5-8.0",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 6,
+   "unit_title": "Revision: Science and technology",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 117-124",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 125-136",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 137-144",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 109-116 (fallback: Unit 5 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 143,
+   "month": "M5",
+   "phase": "Exam mastery",
+   "phase_target_band": "7.5-8.0",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 7,
+   "unit_title": "Revision: Television, news and current affairs",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 145-148",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 149-152",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 153-158",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 159-162"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 144,
+   "month": "M5",
+   "phase": "Exam mastery",
+   "phase_target_band": "7.5-8.0",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 8,
+   "unit_title": "Revision: Culture",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 163-170",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 171-176",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 177-182",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 183-185"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 145,
+   "month": "M5",
+   "phase": "Exam mastery",
+   "phase_target_band": "7.5-8.0",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 1,
+   "unit_title": "Revision: Urban and rural life",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 11-16",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 17-22",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 23-28",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 29-32"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 146,
+   "month": "M5",
+   "phase": "Exam mastery",
+   "phase_target_band": "7.5-8.0",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 2,
+   "unit_title": "Revision: Health",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 33-42",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 43-44",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 45-50",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 51-56"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 147,
+   "month": "M5",
+   "phase": "Exam mastery",
+   "phase_target_band": "7.5-8.0",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 3,
+   "unit_title": "Revision: Art and architecture",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 57-62",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 63-68",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 69-72",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 73-78"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 148,
+   "month": "M5",
+   "phase": "Exam mastery",
+   "phase_target_band": "7.5-8.0",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 4,
+   "unit_title": "Revision: Finance and business",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 79-82",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 83-86",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 87-90",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 91-96"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 149,
+   "month": "M5",
+   "phase": "Exam mastery",
+   "phase_target_band": "7.5-8.0",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 5,
+   "unit_title": "Revision: History",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 97-102",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 103-108",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 109-116"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 150,
+   "month": "M5",
+   "phase": "Exam mastery",
+   "phase_target_band": "7.5-8.0",
+   "kind": "mock_exam",
+   "source_book": null,
+   "unit": null,
+   "unit_title": "Full timed simulation (authored, see Mock Exam bank)",
+   "section_refs": {},
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 151,
+   "month": "M6",
+   "phase": "Final preparation",
+   "phase_target_band": "8.0 target",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 7,
+   "unit_title": "Revision: Television, news and current affairs",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 145-148",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 149-152",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 153-158",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 159-162"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 152,
+   "month": "M6",
+   "phase": "Final preparation",
+   "phase_target_band": "8.0 target",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 8,
+   "unit_title": "Revision: Culture",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 163-170",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 171-176",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 177-182",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 183-185"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 153,
+   "month": "M6",
+   "phase": "Final preparation",
+   "phase_target_band": "8.0 target",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 1,
+   "unit_title": "Revision: Urban and rural life",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 11-16",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 17-22",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 23-28",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 29-32"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 154,
+   "month": "M6",
+   "phase": "Final preparation",
+   "phase_target_band": "8.0 target",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 2,
+   "unit_title": "Revision: Health",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 33-42",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 43-44",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 45-50",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 51-56"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 155,
+   "month": "M6",
+   "phase": "Final preparation",
+   "phase_target_band": "8.0 target",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 3,
+   "unit_title": "Revision: Art and architecture",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 57-62",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 63-68",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 69-72",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 73-78"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 156,
+   "month": "M6",
+   "phase": "Final preparation",
+   "phase_target_band": "8.0 target",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 4,
+   "unit_title": "Revision: Finance and business",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 79-82",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 83-86",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 87-90",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 91-96"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 157,
+   "month": "M6",
+   "phase": "Final preparation",
+   "phase_target_band": "8.0 target",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 5,
+   "unit_title": "Revision: History",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 97-102",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 103-108",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 109-116"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 158,
+   "month": "M6",
+   "phase": "Final preparation",
+   "phase_target_band": "8.0 target",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 6,
+   "unit_title": "Revision: Science and technology",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 117-124",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 125-136",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 137-144",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 109-116 (fallback: Unit 5 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 159,
+   "month": "M6",
+   "phase": "Final preparation",
+   "phase_target_band": "8.0 target",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 7,
+   "unit_title": "Revision: Television, news and current affairs",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 145-148",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 149-152",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 153-158",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 159-162"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 160,
+   "month": "M6",
+   "phase": "Final preparation",
+   "phase_target_band": "8.0 target",
+   "kind": "mock_exam",
+   "source_book": null,
+   "unit": null,
+   "unit_title": "Full timed simulation (authored, see Mock Exam bank)",
+   "section_refs": {},
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 161,
+   "month": "M6",
+   "phase": "Final preparation",
+   "phase_target_band": "8.0 target",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 1,
+   "unit_title": "Revision: Urban and rural life",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 11-16",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 17-22",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 23-28",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 29-32"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 162,
+   "month": "M6",
+   "phase": "Final preparation",
+   "phase_target_band": "8.0 target",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 2,
+   "unit_title": "Revision: Health",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 33-42",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 43-44",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 45-50",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 51-56"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 163,
+   "month": "M6",
+   "phase": "Final preparation",
+   "phase_target_band": "8.0 target",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 3,
+   "unit_title": "Revision: Art and architecture",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 57-62",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 63-68",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 69-72",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 73-78"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 164,
+   "month": "M6",
+   "phase": "Final preparation",
+   "phase_target_band": "8.0 target",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 4,
+   "unit_title": "Revision: Finance and business",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 79-82",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 83-86",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 87-90",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 91-96"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 165,
+   "month": "M6",
+   "phase": "Final preparation",
+   "phase_target_band": "8.0 target",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 5,
+   "unit_title": "Revision: History",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 97-102",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 103-108",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 109-116"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 166,
+   "month": "M6",
+   "phase": "Final preparation",
+   "phase_target_band": "8.0 target",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 6,
+   "unit_title": "Revision: Science and technology",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 117-124",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 125-136",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 137-144",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 109-116 (fallback: Unit 5 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 167,
+   "month": "M6",
+   "phase": "Final preparation",
+   "phase_target_band": "8.0 target",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 7,
+   "unit_title": "Revision: Television, news and current affairs",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 145-148",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 149-152",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 153-158",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 159-162"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 168,
+   "month": "M6",
+   "phase": "Final preparation",
+   "phase_target_band": "8.0 target",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 8,
+   "unit_title": "Revision: Culture",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 163-170",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 171-176",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 177-182",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 183-185"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 169,
+   "month": "M6",
+   "phase": "Final preparation",
+   "phase_target_band": "8.0 target",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 1,
+   "unit_title": "Revision: Urban and rural life",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 11-16",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 17-22",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 23-28",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 29-32"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 170,
+   "month": "M6",
+   "phase": "Final preparation",
+   "phase_target_band": "8.0 target",
+   "kind": "mock_exam",
+   "source_book": null,
+   "unit": null,
+   "unit_title": "Full timed simulation (authored, see Mock Exam bank)",
+   "section_refs": {},
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 171,
+   "month": "M6",
+   "phase": "Final preparation",
+   "phase_target_band": "8.0 target",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 3,
+   "unit_title": "Revision: Art and architecture",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 57-62",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 63-68",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 69-72",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 73-78"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 172,
+   "month": "M6",
+   "phase": "Final preparation",
+   "phase_target_band": "8.0 target",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 4,
+   "unit_title": "Revision: Finance and business",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 79-82",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 83-86",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 87-90",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 91-96"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 173,
+   "month": "M6",
+   "phase": "Final preparation",
+   "phase_target_band": "8.0 target",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 5,
+   "unit_title": "Revision: History",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 97-102",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 103-108",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 109-116"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 174,
+   "month": "M6",
+   "phase": "Final preparation",
+   "phase_target_band": "8.0 target",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 6,
+   "unit_title": "Revision: Science and technology",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 117-124",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 125-136",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 137-144",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 109-116 (fallback: Unit 5 listening; this unit has none)"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 175,
+   "month": "M6",
+   "phase": "Final preparation",
+   "phase_target_band": "8.0 target",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 7,
+   "unit_title": "Revision: Television, news and current affairs",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 145-148",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 149-152",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 153-158",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 159-162"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 176,
+   "month": "M6",
+   "phase": "Final preparation",
+   "phase_target_band": "8.0 target",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 8,
+   "unit_title": "Revision: Culture",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 163-170",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 171-176",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 177-182",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 183-185"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 177,
+   "month": "M6",
+   "phase": "Final preparation",
+   "phase_target_band": "8.0 target",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 1,
+   "unit_title": "Revision: Urban and rural life",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 11-16",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 17-22",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 23-28",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 29-32"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 178,
+   "month": "M6",
+   "phase": "Final preparation",
+   "phase_target_band": "8.0 target",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 2,
+   "unit_title": "Revision: Health",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 33-42",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 43-44",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 45-50",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 51-56"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 179,
+   "month": "M6",
+   "phase": "Final preparation",
+   "phase_target_band": "8.0 target",
+   "kind": "revision",
+   "source_book": "mindset_level3",
+   "unit": 3,
+   "unit_title": "Revision: Art and architecture",
+   "section_refs": {
+    "reading": "Mindset for IELTS Level 3, PDF pp. 57-62",
+    "writing": "Mindset for IELTS Level 3, PDF pp. 63-68",
+    "listening": "Mindset for IELTS Level 3, PDF pp. 69-72",
+    "speaking": "Mindset for IELTS Level 3, PDF pp. 73-78"
+   },
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  },
+  {
+   "day": 180,
+   "month": "M6",
+   "phase": "Final preparation",
+   "phase_target_band": "8.0 target",
+   "kind": "final_readiness",
+   "source_book": null,
+   "unit": null,
+   "unit_title": "Final readiness assessment",
+   "section_refs": {},
+   "daily_plan_minutes": {
+    "listening": 15,
+    "reading": 15,
+    "writing": 15,
+    "speaking": 10,
+    "vocabulary": 5
+   },
+   "speaking_required": true,
+   "vocabulary_required": true
+  }
+ ]
+}

@@ -1,0 +1,280 @@
+"""
+RLS and migration test against a real PostgreSQL server.
+
+Simulates the parts of Supabase the migrations depend on (roles, the auth schema,
+auth.uid()/auth.jwt()) so that the policies can be exercised locally, then runs
+every assertion as the `authenticated` or `anon` role, exactly as PostgREST would.
+
+Run:  python -I tools/test_rls.py
+Requires: pip install pgserver "psycopg[binary]"
+"""
+import os
+import sys
+import uuid
+import json
+import pgserver
+import psycopg
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+MIGRATIONS = [
+    os.path.join(ROOT, "supabase", "migrations", "0001_init.sql"),
+    os.path.join(ROOT, "supabase", "migrations", "0002_seed_curriculum.sql"),
+    os.path.join(ROOT, "supabase", "migrations", "0003_activity_workspace.sql"),
+]
+
+DATA_DIR = os.path.join(os.environ.get("TEMP", r"C:\Temp"), "ielts_pg_data")
+srv = pgserver.get_server(DATA_DIR, cleanup_mode=None)
+host_port = srv.get_uri().split("@")[-1].split("/")[0]
+host, port = host_port.split(":")
+DSN = f"host={host} port={port} user=postgres dbname=postgres connect_timeout=10"
+
+passed, failed = [], []
+
+
+def check(name, cond, detail=""):
+    (passed if cond else failed).append(name + (f" -- {detail}" if detail and not cond else ""))
+    print(("PASS " if cond else "FAIL ") + name + ("" if cond else f"  [{detail}]"))
+
+
+conn = psycopg.connect(DSN, autocommit=True)
+cur = conn.cursor()
+
+# Fresh database each run.
+cur.execute("drop database if exists ielts_test")
+cur.execute("create database ielts_test")
+conn.close()
+conn = psycopg.connect(DSN.replace("dbname=postgres", "dbname=ielts_test"), autocommit=True)
+cur = conn.cursor()
+
+# ---- Supabase-like environment ---------------------------------------------
+cur.execute("""
+do $$ begin
+  if not exists (select 1 from pg_roles where rolname = 'anon') then create role anon nologin; end if;
+  if not exists (select 1 from pg_roles where rolname = 'authenticated') then create role authenticated nologin; end if;
+  if not exists (select 1 from pg_roles where rolname = 'supabase_auth_admin') then create role supabase_auth_admin nologin; end if;
+end $$;
+create schema if not exists auth;
+create table auth.users (
+  id uuid primary key,
+  email text,
+  raw_user_meta_data jsonb default '{}'::jsonb
+);
+create or replace function auth.jwt() returns jsonb language sql stable as $$
+  select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb
+$$;
+create or replace function auth.uid() returns uuid language sql stable as $$
+  select nullif(auth.jwt() ->> 'sub', '')::uuid
+$$;
+grant usage on schema public, auth to anon, authenticated;
+grant usage on schema auth to supabase_auth_admin;
+grant select on auth.users to supabase_auth_admin;
+""")
+
+# ---- Apply migrations -----------------------------------------------------
+for path in MIGRATIONS:
+    with open(path, encoding="utf-8") as fh:
+        cur.execute(fh.read())
+print("migrations applied:", [os.path.basename(p) for p in MIGRATIONS])
+
+# Grant table access the way Supabase default privileges do for the API roles.
+cur.execute("""
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant select on all tables in schema public to anon;
+grant execute on all functions in schema public to authenticated, anon;
+""")
+# Restore the design: anon gets nothing sensitive.
+cur.execute("revoke all on public.allowed_emails from anon, authenticated")
+cur.execute("revoke all on public.friend_cards from anon")
+cur.execute("grant select on public.friend_cards to authenticated")
+
+# ---- Fixtures (inserted as superuser, the way the auth system would) --------
+A = str(uuid.uuid4())  # approved learner
+B = str(uuid.uuid4())  # approved learner, friend of A
+C = str(uuid.uuid4())  # NOT approved
+D = str(uuid.uuid4())  # approved then revoked
+for uid, email in [(A, "alice@example.com"), (B, "bob@example.com"), (C, "mallory@example.com"), (D, "dave@example.com")]:
+    cur.execute("insert into auth.users (id, email, raw_user_meta_data) values (%s, %s, %s)",
+                (uid, email, json.dumps({"full_name": email.split("@")[0].title()})))
+cur.execute("""insert into public.allowed_emails (email, note) values
+  ('alice@example.com','learner'), ('bob@example.com','learner'), ('dave@example.com','learner')""")
+cur.execute("update public.allowed_emails set revoked_at = now() where email = 'dave@example.com'")
+
+# Trigger should have created profiles/privacy/programme rows for every auth user.
+cur.execute("select count(*) from public.user_profiles")
+check("trigger creates profile for each auth user", cur.fetchone()[0] == 4)
+
+def as_user(uid, email):
+    """Run subsequent statements as the authenticated role with JWT claims set."""
+    claims = json.dumps({"sub": uid, "email": email, "role": "authenticated"})
+    cur.execute("set role authenticated")
+    cur.execute("select set_config('request.jwt.claims', %s, false)", (claims,))
+
+def as_anon():
+    cur.execute("set role anon")
+    cur.execute("select set_config('request.jwt.claims', '{}', false)")
+
+def reset_role():
+    cur.execute("reset role")
+
+# ---- Membership and isolation ---------------------------------------------
+as_user(A, "alice@example.com")
+cur.execute("select id from public.user_profiles")
+rows = [r[0] for r in cur.fetchall()]
+check("approved learner sees only own profile", rows == [uuid.UUID(A)], f"rows={rows}")
+
+cur.execute("update public.user_profiles set display_name = 'hacked' where id = %s", (B,))
+check("cannot update another learner's profile (0 rows)", cur.rowcount == 0, f"rowcount={cur.rowcount}")
+
+try:
+    cur.execute("insert into public.activity_completions (user_id, day_number, activity, status, completed_at) values (%s, 1, 'listening', 'completed', now())", (B,))
+    check("cannot insert completion for another learner", False, "insert succeeded")
+except psycopg.Error:
+    check("cannot insert completion for another learner", True)
+    conn.rollback(); cur = conn.cursor()
+    as_user(A, "alice@example.com")
+
+cur.execute("insert into public.activity_completions (user_id, day_number, activity, status, completed_at) values (%s, 1, 'listening', 'completed', now())", (A,))
+check("learner can record own completion", cur.rowcount == 1)
+
+# Completion rule: status completed requires completed_at (table CHECK).
+try:
+    cur.execute("insert into public.activity_completions (user_id, day_number, activity, status) values (%s, 2, 'reading', 'completed')", (A,))
+    check("completed status requires completed_at", False, "insert succeeded")
+except psycopg.Error:
+    check("completed status requires completed_at", True)
+    conn.rollback(); cur = conn.cursor()
+    as_user(A, "alice@example.com")
+
+cur.execute("select count(*) from public.curriculum_days")
+check("approved learner can read the 180-day curriculum", cur.fetchone()[0] == 180)
+
+as_user(C, "mallory@example.com")
+cur.execute("select count(*) from public.user_profiles")
+check("unapproved account sees no profiles", cur.fetchone()[0] == 0)
+cur.execute("select count(*) from public.curriculum_days")
+check("unapproved account sees no curriculum", cur.fetchone()[0] == 0)
+cur.execute("select public.is_member()")
+check("is_member() is false for unapproved account", cur.fetchone()[0] is False)
+
+as_user(D, "dave@example.com")
+cur.execute("select public.is_member()")
+check("is_member() is false after revocation", cur.fetchone()[0] is False)
+cur.execute("select count(*) from public.user_profiles")
+check("revoked account sees no profiles", cur.fetchone()[0] == 0)
+
+as_anon()
+cur.execute("select count(*) from public.user_profiles")
+check("anonymous role sees no profiles", cur.fetchone()[0] == 0)
+try:
+    cur.execute("select * from public.allowed_emails")
+    check("anonymous role cannot read allowed_emails", False, "select succeeded")
+except psycopg.Error:
+    check("anonymous role cannot read allowed_emails", True)
+    conn.rollback(); cur = conn.cursor()
+reset_role()
+
+# ---- Allowlist: unapproved accounts cannot be created (auth hook) ----------
+cur.execute("select public.hook_before_user_created(%s::jsonb)", (json.dumps({"user": {"email": "mallory@example.com"}}),))
+hook_denied = cur.fetchone()[0]
+check("auth hook rejects unapproved email", "error" in hook_denied and hook_denied["error"]["http_code"] == 403, str(hook_denied))
+cur.execute("select public.hook_before_user_created(%s::jsonb)", (json.dumps({"user": {"email": "alice@example.com"}}),))
+check("auth hook allows approved email", cur.fetchone()[0] == {})
+
+# ---- Friendships and shared cards -----------------------------------------
+as_user(A, "alice@example.com")
+cur.execute("insert into public.friendships (requester_id, addressee_id) values (%s, %s)", (A, B))
+check("learner can send a friend request", cur.rowcount == 1)
+
+try:
+    cur.execute("insert into public.friendships (requester_id, addressee_id, status) values (%s, %s, 'accepted')", (B, A))
+    check("cannot create a pre-accepted friendship for someone else", False, "insert succeeded")
+except psycopg.Error:
+    check("cannot create a pre-accepted friendship for someone else", True)
+    conn.rollback(); cur = conn.cursor()
+    as_user(A, "alice@example.com")
+
+cur.execute("select user_id from public.friend_cards")
+check("before acceptance, only own card is visible", [str(r[0]) for r in cur.fetchall()] == [A])
+
+reset_role()
+cur.execute("update public.friendships set status = 'accepted' where requester_id = %s and addressee_id = %s", (A, B))
+cur.execute("update public.user_privacy_settings set share_target_band = true where user_id = %s", (B,))
+cur.execute("update public.user_programmes set current_day = 42 where user_id = %s", (B,))
+cur.execute("update public.user_profiles set target_band = 7.5 where id = %s", (B,))
+
+as_user(A, "alice@example.com")
+cur.execute("select user_id, target_band, programme_day from public.friend_cards")
+cards = {str(r[0]): r for r in cur.fetchall()}
+check("friend sees own card and the friend's card only", set(cards) == {A, B}, str(cards))
+check("friend sees shared target band", cards.get(B) is not None and float(cards[B][1]) == 7.5, str(cards))
+check("friend does not see unshared programme day", cards.get(B) is not None and cards[B][2] is None, str(cards))
+
+cur.execute("select count(*) from public.activity_completions where user_id = %s", (B,))
+check("friend cannot read friend's completions", cur.fetchone()[0] == 0)
+
+as_user(C, "mallory@example.com")
+cur.execute("select count(*) from public.friend_cards")
+check("non-approved, non-friend sees no cards", cur.fetchone()[0] == 0)
+reset_role()
+
+# Blocked pair: B must no longer see A's card (B still sees only their own card).
+reset_role()
+cur.execute("update public.friendships set status = 'blocked' where requester_id = %s and addressee_id = %s", (A, B))
+as_user(B, "bob@example.com")
+cur.execute("select user_id from public.friend_cards")
+check("blocked pair loses card access", [str(r[0]) for r in cur.fetchall()] == [B])
+reset_role()
+
+# B blocked A (block stored as B -> A). A must not be able to send a new request to B.
+reset_role()
+cur.execute("update public.friendships set requester_id = %s, addressee_id = %s where requester_id = %s and addressee_id = %s", (B, A, A, B))
+as_user(B, "bob@example.com")
+cur.execute("update public.friendships set status = 'blocked' where requester_id = %s and addressee_id = %s", (B, A))
+reset_role()
+as_user(A, "alice@example.com")
+try:
+    cur.execute("insert into public.friendships (requester_id, addressee_id) values (%s, %s)", (A, B))
+    check("blocked learner cannot send a new friend request", False, "insert succeeded")
+except psycopg.Error:
+    check("blocked learner cannot send a new friend request", True)
+    conn.rollback(); cur = conn.cursor()
+reset_role()
+
+# ---- Writing submissions private to owner --------------------------------
+as_user(A, "alice@example.com")
+cur.execute("insert into public.writing_submissions (user_id, task_type, prompt, body) values (%s, 'task2', 'Test prompt', 'Draft')", (A,))
+check("learner can save own writing draft", cur.rowcount == 1)
+as_user(B, "bob@example.com")
+cur.execute("select count(*) from public.writing_submissions")
+check("another learner cannot read private writing", cur.fetchone()[0] == 0)
+reset_role()
+
+# ---- Writing workspace (migration 0003) -----------------------------------
+as_user(A, "alice@example.com")
+cur.execute("insert into public.writing_submissions (user_id, day_number, task_type, prompt, body, status) values (%s, 5, 'task2', 'P', 'one', 'draft')", (A,))
+try:
+    cur.execute("insert into public.writing_submissions (user_id, day_number, task_type, prompt, body, status) values (%s, 5, 'task2', 'P', 'two', 'draft')", (A,))
+    check("only one draft per learner, day and task", False, "second draft inserted")
+except psycopg.Error:
+    check("only one draft per learner, day and task", True)
+    conn.rollback(); cur = conn.cursor()
+    as_user(A, "alice@example.com")
+
+cur.execute("insert into public.writing_submissions (user_id, day_number, task_type, prompt, body, status, submitted_at) values (%s, 6, 'task1', 'P', 'sent', 'submitted', now())", (A,))
+cur.execute("update public.writing_submissions set status = 'draft' where day_number = 6 and user_id = %s", (A,))
+check("submitted attempt cannot be reopened as a draft", cur.rowcount == 0, f"rowcount={cur.rowcount}")
+cur.execute("delete from public.writing_submissions where day_number = 6 and user_id = %s", (A,))
+check("submitted attempt cannot be deleted by owner", cur.rowcount == 0, f"rowcount={cur.rowcount}")
+cur.execute("update public.writing_submissions set body = 'changed' where day_number = 5 and user_id = %s and status = 'draft'", (A,))
+check("owner can still edit their draft", cur.rowcount == 1)
+reset_role()
+
+# ---- Summary ---------------------------------------------------------------
+conn.close()
+print()
+print(f"{len(passed)} passed, {len(failed)} failed")
+if failed:
+    print("FAILED:")
+    for f in failed:
+        print("  -", f)
+    sys.exit(1)

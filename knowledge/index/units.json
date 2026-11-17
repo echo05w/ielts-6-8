@@ -1,0 +1,586 @@
+{
+ "note": "PDF page indices (1-based) from the downloaded PDFs; printed book page numbers may differ.",
+ "books": {
+  "mindset_foundation": {
+   "title": "Mindset for IELTS Foundation",
+   "status": "not auto-indexed: layout differs; reference/review only"
+  },
+  "mindset_level1": {
+   "title": "Mindset for IELTS Level 1",
+   "units": [
+    {
+     "unit": 1,
+     "title": "Relationships",
+     "sections": [
+      {
+       "skill": "reading",
+       "pages": "12-15",
+       "citation": "Mindset for IELTS Level 1, PDF pp. 12-15"
+      },
+      {
+       "skill": "writing",
+       "pages": "16-17",
+       "citation": "Mindset for IELTS Level 1, PDF pp. 16-17"
+      },
+      {
+       "skill": "listening",
+       "pages": "18-25",
+       "citation": "Mindset for IELTS Level 1, PDF pp. 18-25"
+      }
+     ]
+    },
+    {
+     "unit": 2,
+     "title": "Places and buildings",
+     "sections": [
+      {
+       "skill": "reading",
+       "pages": "26-31",
+       "citation": "Mindset for IELTS Level 1, PDF pp. 26-31"
+      },
+      {
+       "skill": "writing",
+       "pages": "32-37",
+       "citation": "Mindset for IELTS Level 1, PDF pp. 32-37"
+      },
+      {
+       "skill": "listening",
+       "pages": "38-41",
+       "citation": "Mindset for IELTS Level 1, PDF pp. 38-41"
+      },
+      {
+       "skill": "speaking",
+       "pages": "42-45",
+       "citation": "Mindset for IELTS Level 1, PDF pp. 42-45"
+      }
+     ]
+    },
+    {
+     "unit": 3,
+     "title": "Education and employment",
+     "sections": [
+      {
+       "skill": "reading",
+       "pages": "46-51",
+       "citation": "Mindset for IELTS Level 1, PDF pp. 46-51"
+      },
+      {
+       "skill": "writing",
+       "pages": "52-57",
+       "citation": "Mindset for IELTS Level 1, PDF pp. 52-57"
+      },
+      {
+       "skill": "listening",
+       "pages": "58-61",
+       "citation": "Mindset for IELTS Level 1, PDF pp. 58-61"
+      },
+      {
+       "skill": "speaking",
+       "pages": "62-65",
+       "citation": "Mindset for IELTS Level 1, PDF pp. 62-65"
+      }
+     ]
+    },
+    {
+     "unit": 4,
+     "title": "Food and drink",
+     "sections": [
+      {
+       "skill": "reading",
+       "pages": "66-73",
+       "citation": "Mindset for IELTS Level 1, PDF pp. 66-73"
+      },
+      {
+       "skill": "writing",
+       "pages": "74-77",
+       "citation": "Mindset for IELTS Level 1, PDF pp. 74-77"
+      },
+      {
+       "skill": "listening",
+       "pages": "78-83",
+       "citation": "Mindset for IELTS Level 1, PDF pp. 78-83"
+      },
+      {
+       "skill": "speaking",
+       "pages": "84-89",
+       "citation": "Mindset for IELTS Level 1, PDF pp. 84-89"
+      }
+     ]
+    },
+    {
+     "unit": 5,
+     "title": "Consumerism",
+     "sections": [
+      {
+       "skill": "reading",
+       "pages": "90-97",
+       "citation": "Mindset for IELTS Level 1, PDF pp. 90-97"
+      },
+      {
+       "skill": "writing",
+       "pages": "98-103",
+       "citation": "Mindset for IELTS Level 1, PDF pp. 98-103"
+      },
+      {
+       "skill": "speaking",
+       "pages": "104-109",
+       "citation": "Mindset for IELTS Level 1, PDF pp. 104-109"
+      }
+     ]
+    },
+    {
+     "unit": 6,
+     "title": "Leisure time",
+     "sections": [
+      {
+       "skill": "reading",
+       "pages": "110-113",
+       "citation": "Mindset for IELTS Level 1, PDF pp. 110-113"
+      },
+      {
+       "skill": "writing",
+       "pages": "114-123",
+       "citation": "Mindset for IELTS Level 1, PDF pp. 114-123"
+      },
+      {
+       "skill": "speaking",
+       "pages": "124-129",
+       "citation": "Mindset for IELTS Level 1, PDF pp. 124-129"
+      }
+     ]
+    },
+    {
+     "unit": 7,
+     "title": "Fame and the media",
+     "sections": [
+      {
+       "skill": "reading",
+       "pages": "130-133",
+       "citation": "Mindset for IELTS Level 1, PDF pp. 130-133"
+      },
+      {
+       "skill": "writing",
+       "pages": "134-139",
+       "citation": "Mindset for IELTS Level 1, PDF pp. 134-139"
+      },
+      {
+       "skill": "listening",
+       "pages": "140-145",
+       "citation": "Mindset for IELTS Level 1, PDF pp. 140-145"
+      },
+      {
+       "skill": "speaking",
+       "pages": "146-149",
+       "citation": "Mindset for IELTS Level 1, PDF pp. 146-149"
+      }
+     ]
+    },
+    {
+     "unit": 8,
+     "title": "Natural world",
+     "sections": [
+      {
+       "skill": "reading",
+       "pages": "150-155",
+       "citation": "Mindset for IELTS Level 1, PDF pp. 150-155"
+      },
+      {
+       "skill": "writing",
+       "pages": "156-159",
+       "citation": "Mindset for IELTS Level 1, PDF pp. 156-159"
+      },
+      {
+       "skill": "listening",
+       "pages": "160-163",
+       "citation": "Mindset for IELTS Level 1, PDF pp. 160-163"
+      },
+      {
+       "skill": "speaking",
+       "pages": "164-169",
+       "citation": "Mindset for IELTS Level 1, PDF pp. 164-169"
+      }
+     ]
+    }
+   ],
+   "status": "auto-indexed from extracted text; verify page ranges when authoring lessons"
+  },
+  "mindset_level2": {
+   "title": "Mindset for IELTS Level 2",
+   "units": [
+    {
+     "unit": 1,
+     "title": "The man-made environment",
+     "sections": [
+      {
+       "skill": "reading",
+       "pages": "12-15",
+       "citation": "Mindset for IELTS Level 2, PDF pp. 12-15"
+      },
+      {
+       "skill": "writing",
+       "pages": "16-25",
+       "citation": "Mindset for IELTS Level 2, PDF pp. 16-25"
+      },
+      {
+       "skill": "speaking",
+       "pages": "26-29",
+       "citation": "Mindset for IELTS Level 2, PDF pp. 26-29"
+      }
+     ]
+    },
+    {
+     "unit": 2,
+     "title": "Leisure and education",
+     "sections": [
+      {
+       "skill": "reading",
+       "pages": "30-37",
+       "citation": "Mindset for IELTS Level 2, PDF pp. 30-37"
+      },
+      {
+       "skill": "writing",
+       "pages": "38-45",
+       "citation": "Mindset for IELTS Level 2, PDF pp. 38-45"
+      },
+      {
+       "skill": "speaking",
+       "pages": "46-49",
+       "citation": "Mindset for IELTS Level 2, PDF pp. 46-49"
+      }
+     ]
+    },
+    {
+     "unit": 3,
+     "title": "The news and media",
+     "sections": [
+      {
+       "skill": "reading",
+       "pages": "50-55",
+       "citation": "Mindset for IELTS Level 2, PDF pp. 50-55"
+      },
+      {
+       "skill": "writing",
+       "pages": "56-67",
+       "citation": "Mindset for IELTS Level 2, PDF pp. 56-67"
+      },
+      {
+       "skill": "speaking",
+       "pages": "68-73",
+       "citation": "Mindset for IELTS Level 2, PDF pp. 68-73"
+      }
+     ]
+    },
+    {
+     "unit": 4,
+     "title": "Travel and transport",
+     "sections": [
+      {
+       "skill": "reading",
+       "pages": "74-75",
+       "citation": "Mindset for IELTS Level 2, PDF pp. 74-75"
+      },
+      {
+       "skill": "writing",
+       "pages": "76-85",
+       "citation": "Mindset for IELTS Level 2, PDF pp. 76-85"
+      },
+      {
+       "skill": "speaking",
+       "pages": "86-89",
+       "citation": "Mindset for IELTS Level 2, PDF pp. 86-89"
+      }
+     ]
+    },
+    {
+     "unit": 5,
+     "title": "Business and work",
+     "sections": [
+      {
+       "skill": "reading",
+       "pages": "90-95",
+       "citation": "Mindset for IELTS Level 2, PDF pp. 90-95"
+      },
+      {
+       "skill": "writing",
+       "pages": "96-109",
+       "citation": "Mindset for IELTS Level 2, PDF pp. 96-109"
+      }
+     ]
+    },
+    {
+     "unit": 6,
+     "title": "The natural environment",
+     "sections": [
+      {
+       "skill": "reading",
+       "pages": "110-113",
+       "citation": "Mindset for IELTS Level 2, PDF pp. 110-113"
+      },
+      {
+       "skill": "writing",
+       "pages": "114-117",
+       "citation": "Mindset for IELTS Level 2, PDF pp. 114-117"
+      },
+      {
+       "skill": "listening",
+       "pages": "118-123",
+       "citation": "Mindset for IELTS Level 2, PDF pp. 118-123"
+      },
+      {
+       "skill": "speaking",
+       "pages": "124-129",
+       "citation": "Mindset for IELTS Level 2, PDF pp. 124-129"
+      }
+     ]
+    },
+    {
+     "unit": 7,
+     "title": "Education systems",
+     "sections": [
+      {
+       "skill": "reading",
+       "pages": "130-137",
+       "citation": "Mindset for IELTS Level 2, PDF pp. 130-137"
+      },
+      {
+       "skill": "writing",
+       "pages": "138-147",
+       "citation": "Mindset for IELTS Level 2, PDF pp. 138-147"
+      },
+      {
+       "skill": "speaking",
+       "pages": "148-153",
+       "citation": "Mindset for IELTS Level 2, PDF pp. 148-153"
+      }
+     ]
+    },
+    {
+     "unit": 8,
+     "title": "Festivals and traditions",
+     "sections": [
+      {
+       "skill": "reading",
+       "pages": "154-155",
+       "citation": "Mindset for IELTS Level 2, PDF pp. 154-155"
+      },
+      {
+       "skill": "writing",
+       "pages": "156-161",
+       "citation": "Mindset for IELTS Level 2, PDF pp. 156-161"
+      },
+      {
+       "skill": "listening",
+       "pages": "162-168",
+       "citation": "Mindset for IELTS Level 2, PDF pp. 162-168"
+      }
+     ]
+    }
+   ],
+   "status": "auto-indexed from extracted text; verify page ranges when authoring lessons"
+  },
+  "mindset_level3": {
+   "title": "Mindset for IELTS Level 3",
+   "units": [
+    {
+     "unit": 1,
+     "title": "Urban and rural life",
+     "sections": [
+      {
+       "skill": "reading",
+       "pages": "11-16",
+       "citation": "Mindset for IELTS Level 3, PDF pp. 11-16"
+      },
+      {
+       "skill": "writing",
+       "pages": "17-22",
+       "citation": "Mindset for IELTS Level 3, PDF pp. 17-22"
+      },
+      {
+       "skill": "listening",
+       "pages": "23-28",
+       "citation": "Mindset for IELTS Level 3, PDF pp. 23-28"
+      },
+      {
+       "skill": "speaking",
+       "pages": "29-32",
+       "citation": "Mindset for IELTS Level 3, PDF pp. 29-32"
+      }
+     ]
+    },
+    {
+     "unit": 2,
+     "title": "Health",
+     "sections": [
+      {
+       "skill": "reading",
+       "pages": "33-42",
+       "citation": "Mindset for IELTS Level 3, PDF pp. 33-42"
+      },
+      {
+       "skill": "writing",
+       "pages": "43-44",
+       "citation": "Mindset for IELTS Level 3, PDF pp. 43-44"
+      },
+      {
+       "skill": "listening",
+       "pages": "45-50",
+       "citation": "Mindset for IELTS Level 3, PDF pp. 45-50"
+      },
+      {
+       "skill": "speaking",
+       "pages": "51-56",
+       "citation": "Mindset for IELTS Level 3, PDF pp. 51-56"
+      }
+     ]
+    },
+    {
+     "unit": 3,
+     "title": "Art and architecture",
+     "sections": [
+      {
+       "skill": "reading",
+       "pages": "57-62",
+       "citation": "Mindset for IELTS Level 3, PDF pp. 57-62"
+      },
+      {
+       "skill": "writing",
+       "pages": "63-68",
+       "citation": "Mindset for IELTS Level 3, PDF pp. 63-68"
+      },
+      {
+       "skill": "listening",
+       "pages": "69-72",
+       "citation": "Mindset for IELTS Level 3, PDF pp. 69-72"
+      },
+      {
+       "skill": "speaking",
+       "pages": "73-78",
+       "citation": "Mindset for IELTS Level 3, PDF pp. 73-78"
+      }
+     ]
+    },
+    {
+     "unit": 4,
+     "title": "Finance and business",
+     "sections": [
+      {
+       "skill": "reading",
+       "pages": "79-82",
+       "citation": "Mindset for IELTS Level 3, PDF pp. 79-82"
+      },
+      {
+       "skill": "writing",
+       "pages": "83-86",
+       "citation": "Mindset for IELTS Level 3, PDF pp. 83-86"
+      },
+      {
+       "skill": "listening",
+       "pages": "87-90",
+       "citation": "Mindset for IELTS Level 3, PDF pp. 87-90"
+      },
+      {
+       "skill": "speaking",
+       "pages": "91-96",
+       "citation": "Mindset for IELTS Level 3, PDF pp. 91-96"
+      }
+     ]
+    },
+    {
+     "unit": 5,
+     "title": "History",
+     "sections": [
+      {
+       "skill": "reading",
+       "pages": "97-102",
+       "citation": "Mindset for IELTS Level 3, PDF pp. 97-102"
+      },
+      {
+       "skill": "writing",
+       "pages": "103-108",
+       "citation": "Mindset for IELTS Level 3, PDF pp. 103-108"
+      },
+      {
+       "skill": "listening",
+       "pages": "109-116",
+       "citation": "Mindset for IELTS Level 3, PDF pp. 109-116"
+      }
+     ]
+    },
+    {
+     "unit": 6,
+     "title": "Science and technology",
+     "sections": [
+      {
+       "skill": "reading",
+       "pages": "117-124",
+       "citation": "Mindset for IELTS Level 3, PDF pp. 117-124"
+      },
+      {
+       "skill": "writing",
+       "pages": "125-136",
+       "citation": "Mindset for IELTS Level 3, PDF pp. 125-136"
+      },
+      {
+       "skill": "speaking",
+       "pages": "137-144",
+       "citation": "Mindset for IELTS Level 3, PDF pp. 137-144"
+      }
+     ]
+    },
+    {
+     "unit": 7,
+     "title": "Television, news and current affairs",
+     "sections": [
+      {
+       "skill": "reading",
+       "pages": "145-148",
+       "citation": "Mindset for IELTS Level 3, PDF pp. 145-148"
+      },
+      {
+       "skill": "writing",
+       "pages": "149-152",
+       "citation": "Mindset for IELTS Level 3, PDF pp. 149-152"
+      },
+      {
+       "skill": "listening",
+       "pages": "153-158",
+       "citation": "Mindset for IELTS Level 3, PDF pp. 153-158"
+      },
+      {
+       "skill": "speaking",
+       "pages": "159-162",
+       "citation": "Mindset for IELTS Level 3, PDF pp. 159-162"
+      }
+     ]
+    },
+    {
+     "unit": 8,
+     "title": "Culture",
+     "sections": [
+      {
+       "skill": "reading",
+       "pages": "163-170",
+       "citation": "Mindset for IELTS Level 3, PDF pp. 163-170"
+      },
+      {
+       "skill": "writing",
+       "pages": "171-176",
+       "citation": "Mindset for IELTS Level 3, PDF pp. 171-176"
+      },
+      {
+       "skill": "listening",
+       "pages": "177-182",
+       "citation": "Mindset for IELTS Level 3, PDF pp. 177-182"
+      },
+      {
+       "skill": "speaking",
+       "pages": "183-185",
+       "citation": "Mindset for IELTS Level 3, PDF pp. 183-185"
+      }
+     ]
+    }
+   ],
+   "status": "auto-indexed from extracted text; verify page ranges when authoring lessons"
+  }
+ }
+}

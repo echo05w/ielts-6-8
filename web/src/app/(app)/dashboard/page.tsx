@@ -1,0 +1,173 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
+import {
+  ACTIVITIES,
+  BOOK_NAMES,
+  DAILY_MINUTES,
+  KIND_LABELS,
+  PROGRAMME_DAYS,
+  loadCurriculumDay,
+  programmeDayFor,
+} from "@/lib/programme";
+
+export const metadata: Metadata = { title: "Dashboard" };
+
+export default async function DashboardPage() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const [{ data: profile }, { data: programme }] = await Promise.all([
+    supabase.from("user_profiles").select("display_name, target_band").eq("id", user!.id).single(),
+    supabase.from("user_programmes").select("start_date").eq("user_id", user!.id).single(),
+  ]);
+
+  const day = programmeDayFor(programme?.start_date ?? null);
+  const curriculum = day ? await loadCurriculumDay(day) : null;
+
+  // Completions recorded for today (explicit completion only).
+  const { data: completions } = day
+    ? await supabase
+        .from("activity_completions")
+        .select("activity, status, duration_seconds")
+        .eq("user_id", user!.id)
+        .eq("day_number", day)
+    : { data: [] as { activity: string; status: string; duration_seconds: number | null }[] };
+
+  const completedKeys = new Set(
+    (completions ?? []).filter((c) => c.status === "completed").map((c) => c.activity),
+  );
+  const minutesSpent = (completions ?? [])
+    .filter((c) => c.status === "completed")
+    .reduce((sum, c) => sum + (c.duration_seconds ?? 0) / 60, 0);
+  const remainingMinutes = Math.max(0, Math.round(DAILY_MINUTES - minutesSpent));
+  const progressPct = Math.round((completedKeys.size / ACTIVITIES.length) * 100);
+  const firstName = (profile?.display_name || "there").split(" ")[0];
+
+  return (
+    <div className="space-y-8">
+      <header>
+        <p className="eyebrow">Welcome back</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">Hello, {firstName}</h1>
+      </header>
+
+      {!programme?.start_date ? (
+        <section className="card p-6">
+          <h2 className="text-lg font-semibold">Set your programme start date</h2>
+          <p className="mt-2 text-[var(--text-muted)]">
+            Your programme day is counted from the date you start. Set it on your profile to unlock
+            today&apos;s plan.
+          </p>
+          <Link href="/profile" className="btn-primary mt-5 inline-block">
+            Go to profile
+          </Link>
+        </section>
+      ) : null}
+
+      <section className="grid gap-4 md:grid-cols-3">
+        <Stat label="Programme day" value={day ? `${day} / ${PROGRAMME_DAYS}` : "—"} />
+        <Stat label="Phase" value={curriculum?.phase_name ?? "—"} hint={curriculum ? `Phase target ${curriculum.phase_target_band}` : undefined} />
+        <Stat label="Target band" value={String(profile?.target_band ?? 8)} hint="Programme goal, not a guaranteed result" />
+      </section>
+
+      <section className="card p-6 md:p-8">
+        <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
+          <div className="min-w-0 flex-1">
+            <p className="eyebrow">Today</p>
+            <h2 className="mt-2 text-2xl font-semibold tracking-tight">
+              {curriculum?.unit_title
+                ? `Unit ${curriculum.unit_number}: ${curriculum.unit_title}`
+                : curriculum
+                  ? KIND_LABELS[curriculum.day_kind]
+                  : "Your plan starts once a start date is set"}
+            </h2>
+            {curriculum?.source_book ? (
+              <p className="mt-2 text-sm text-[var(--text-muted)]">
+                Source: {BOOK_NAMES[curriculum.source_book]} ({KIND_LABELS[curriculum.day_kind]})
+              </p>
+            ) : null}
+          </div>
+          {day ? (
+            <Link href={`/programme/${day}`} className="btn-primary whitespace-nowrap text-center">
+              START LEARNING
+            </Link>
+          ) : null}
+        </div>
+
+        <div className="mt-8 grid gap-6 md:grid-cols-2">
+          <div>
+            <p className="eyebrow">Daily schedule ({DAILY_MINUTES} min)</p>
+            <ul className="mt-3 divide-y divide-[var(--border)] text-sm">
+              {ACTIVITIES.map((a) => (
+                <li key={a.key} className="flex items-center justify-between py-2.5">
+                  <span className="flex items-center gap-2">
+                    <span
+                      aria-hidden
+                      className={`inline-block h-2 w-2 rounded-full ${
+                        completedKeys.has(a.key) ? "bg-[var(--success)]" : "bg-[var(--border-strong)]"
+                      }`}
+                    />
+                    {a.label}
+                    {"required" in a && a.required ? (
+                      <span className="text-[10px] uppercase tracking-wider text-[var(--accent)]">required</span>
+                    ) : null}
+                  </span>
+                  <span className="text-[var(--text-muted)]">{a.minutes} min</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="space-y-5">
+            <div>
+              <p className="eyebrow">Completion</p>
+              <div className="mt-3 h-2 overflow-hidden rounded-full bg-[var(--surface-2)]">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-[var(--accent)] to-[var(--accent-2)]"
+                  style={{ width: `${progressPct}%` }}
+                />
+              </div>
+              <p className="mt-2 text-sm text-[var(--text-muted)]">
+                {completedKeys.size} of {ACTIVITIES.length} activities completed · {remainingMinutes} min remaining
+              </p>
+            </div>
+            <div>
+              <p className="eyebrow">Speaking challenge</p>
+              <p className="mt-2 text-sm text-[var(--text-muted)]">
+                Speaking is required every day. Today&apos;s cue card and 1 + 2 minute timers open from START LEARNING.
+                Completion is a self-report, because audio recording is not available yet.
+              </p>
+            </div>
+            <div>
+              <p className="eyebrow">Vocabulary of the day</p>
+              <p className="mt-2 text-sm text-[var(--text-muted)]">
+                No vocabulary set has been loaded yet. Vocabulary is not shown until it is extracted and reviewed.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="card p-6">
+        <p className="eyebrow">Estimated band</p>
+        <p className="mt-2 text-lg font-semibold">Not measured yet</p>
+        <p className="mt-1 text-sm text-[var(--text-muted)]">
+          An estimate appears after your diagnostic assessment and objective practice results are recorded.
+          Estimates are never shown as official IELTS results.
+        </p>
+      </section>
+    </div>
+  );
+}
+
+function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
+  return (
+    <div className="card p-5">
+      <p className="eyebrow">{label}</p>
+      <p className="mt-2 text-2xl font-semibold tracking-tight">{value}</p>
+      {hint ? <p className="mt-1 text-xs text-[var(--text-faint)]">{hint}</p> : null}
+    </div>
+  );
+}
