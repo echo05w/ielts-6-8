@@ -18,7 +18,8 @@ const API_REVISION = "2026-05-20";
 const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 /** Stable free-tier models tried in order when the main one is overloaded (checked 19 Nov 2026). */
 const FALLBACK_MODELS = ["gemini-3.6-flash", "gemini-3.8-flash"];
-const TIMEOUT_MS = 45_000;
+/** Overall budget for one learner request. Flash models think before answering; 45 s was too short live. */
+const TIMEOUT_MS = 100_000;
 
 export class AiError extends Error {
   constructor(
