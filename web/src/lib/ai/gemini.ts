@@ -20,6 +20,10 @@ const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 const FALLBACK_MODELS = ["gemini-3.6-flash", "gemini-3.8-flash"];
 /** Overall budget for one learner request. Flash models think before answering; 45 s was too short live. */
 const TIMEOUT_MS = 100_000;
+/** Cap for any attempt that is not the last, so one slow model cannot use the whole budget. */
+const PER_MODEL_MS = 35_000;
+/** Models that accept generation_config.thinking_level = "minimal" (Gemini docs, 19 Nov 2026). */
+const MINIMAL_THINKING = new Set(["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.1-flash-lite"]);
 
 export class AiError extends Error {
   constructor(
@@ -54,6 +58,7 @@ async function logProviderError(res: Response, model: string, ms: number): Promi
 /** Collects the final text from an Interactions response (or a legacy generateContent shape, defensively). */
 function extractText(data: unknown): string {
   const d = data as {
+    output_text?: string;
     steps?: { type?: string; content?: { type?: string; text?: string }[] }[];
     candidates?: { content?: { parts?: { text?: string }[] } }[];
   };
@@ -66,6 +71,7 @@ function extractText(data: unknown): string {
       .join("");
     if (text) return text;
   }
+  if (typeof d?.output_text === "string" && d.output_text) return d.output_text;
   const parts = d?.candidates?.[0]?.content?.parts;
   if (Array.isArray(parts)) {
     const text = parts.map((p) => p?.text ?? "").join("");
@@ -96,7 +102,11 @@ export async function generateJson(opts: {
       input: opts.input,
       store: false,
       response_format: { type: "text", mime_type: "application/json", schema: opts.schema },
-      generation_config: { max_output_tokens: opts.maxOutputTokens ?? 2048 },
+      generation_config: {
+        max_output_tokens: opts.maxOutputTokens ?? 2048,
+        // Short structured answers do not need long reasoning; "minimal" is much faster where supported.
+        ...(MINIMAL_THINKING.has(m) ? { thinking_level: "minimal" } : {}),
+      },
     });
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -127,7 +137,15 @@ export async function generateJson(opts: {
       const left = TIMEOUT_MS - (Date.now() - started);
       if (left < 5_000) break;
       used = m;
-      res = await send(m, left);
+      const isLast = m === models[models.length - 1];
+      try {
+        res = await send(m, isLast ? left : Math.min(left, PER_MODEL_MS));
+      } catch (e) {
+        // A slow model: move on to the next one unless this was the last.
+        if (isLast) throw e;
+        console.error(`Gemini request timed out: model=${m} ms=${Date.now() - started}`);
+        continue;
+      }
       if (res.status !== 500 && res.status !== 503) break;
       await logProviderError(res, m, Date.now() - started);
     }
@@ -153,6 +171,7 @@ export async function generateJson(opts: {
   }
 
   const data = await res.json().catch(() => null);
+  console.log(`Gemini ok: model=${used} ms=${Date.now() - started} status=${(data as { status?: string })?.status ?? "-"}`);
   const text = extractText(data).trim();
   if (!text) throw new AiError("The AI service returned an empty answer. Please try again.", "format");
   try {
