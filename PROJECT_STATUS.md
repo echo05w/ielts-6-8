@@ -2,8 +2,10 @@
 
 Last updated: 19 Nov 2026 (after handoff tasks A, C–G, I and J).
 
-**Not deployed.** No public URL exists yet. The remaining steps need the owner's accounts (see "Owner steps").
-The handoff work from 19 Nov (tasks A, C–G, I, J) is committed locally (`d556057`); nothing has been pushed to a remote.
+**Deployed 19 Nov 2026: https://ielts-6-8.vercel.app** (Vercel Hobby, project `ielts-6-8`, root `web`, from the
+private GitHub repo `echo05w/ielts-6-8`, branch `main`). Supabase Site URL is the production URL; redirect URLs cover
+production, Vercel previews (`https://ielts-6-8-*-echos-projects-21e6ac68.vercel.app/auth/callback`) and localhost.
+Google sign-in works end to end on production; 23 routes, the MP3s and the security headers were checked there.
 
 ## Summary
 
@@ -29,7 +31,7 @@ The handoff work from 19 Nov (tasks A, C–G, I, J) is committed locally (`d5560
 | PWA | Done; install and offline checked on a production build in desktop Chrome. **Not tested on a phone** |
 | Security headers | Done (`web/next.config.ts`); no Content-Security-Policy yet |
 | AI features | Not built (task H: needs the owner to choose and approve a provider) |
-| Deployment | **Waiting for the owner** (`DEPLOYMENT.md`) |
+| Deployment | Done: https://ielts-6-8.vercel.app (pushes to `main` redeploy automatically) |
 
 ## Verified on 19 Nov 2026
 
@@ -62,10 +64,11 @@ The handoff work from 19 Nov (tasks A, C–G, I, J) is committed locally (`d5560
    `writing_own` policy; it was dropped again before 0004.)
 2. Optional: replace the placeholder listening MP3s with better recordings (same file names).
 3. Two-account test: friend request, privacy toggles, messages (status line should say "Live"), speaking-room call.
-4. Deploy following `DEPLOYMENT.md` (Vercel root `web`, two environment variables, Supabase redirect URLs).
+4. ~~Deploy~~ Done 19 Nov. Note: finish the Google account chooser within a few minutes, or Supabase rejects the
+   sign-in ("OAuth state has expired") and you land back on the login page.
 5. Decide on optional items: an AI provider (task H), a TURN relay for strict networks (may cost money), a
    Content-Security-Policy.
-6. Review the 19 Nov commit (`d556057`) and push it to GitHub when you set up Vercel.
+6. ~~Push to GitHub~~ Done 19 Nov (`echo05w/ielts-6-8`, private).
 
 ## Decisions taken without asking
 

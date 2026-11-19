@@ -4,7 +4,7 @@ A private, structured six-month IELTS Academic programme (Band 6 → Band 8 targ
 learners. The 180-day plan follows the Mindset for IELTS books by page reference; all practice text in the app is
 original. Read `PROJECT_STATUS.md` for what works, what is tested and what is not.
 
-**Not deployed yet.** See `DEPLOYMENT.md` for the checklist.
+**Live at https://ielts-6-8.vercel.app** (deployed 19 Nov 2026; pushes to `main` redeploy). See `DEPLOYMENT.md`.
 
 ## What the app does
 
