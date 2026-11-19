@@ -38,6 +38,16 @@ export function aiModel(): string {
 
 type JsonSchema = Record<string, unknown>;
 
+/**
+ * Logs Google's error status and a short message. Google's error bodies describe the request problem
+ * (model, quota, schema); they do not echo the key. The learner's text is never logged.
+ */
+async function logProviderError(res: Response, model: string, ms: number): Promise<void> {
+  const err = (await res.json().catch(() => null)) as { error?: { status?: string; message?: string } } | null;
+  const message = String(err?.error?.message ?? "").replace(/\s+/g, " ").slice(0, 300);
+  console.error(`Gemini request failed: HTTP ${res.status} ${err?.error?.status ?? ""} model=${model} ms=${ms} ${message}`);
+}
+
 /** Collects the final text from an Interactions response (or a legacy generateContent shape, defensively). */
 function extractText(data: unknown): string {
   const d = data as {
@@ -74,37 +84,52 @@ export async function generateJson(opts: {
   if (!aiConfigured()) throw new AiError("AI feedback is not switched on for this site.", "unavailable");
   const model = aiModel();
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const body = JSON.stringify({
+    model,
+    system_instruction: opts.system,
+    input: opts.input,
+    store: false,
+    response_format: { type: "text", mime_type: "application/json", schema: opts.schema },
+    generation_config: { max_output_tokens: opts.maxOutputTokens ?? 2048 },
+  });
+  const started = Date.now();
+
+  const send = async (timeoutMs: number): Promise<Response> => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      return await fetch(ENDPOINT, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-goog-api-key": process.env.AI_API_KEY as string,
+          "Api-Revision": API_REVISION,
+        },
+        body,
+        signal: controller.signal,
+        cache: "no-store",
+      });
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
   let res: Response;
   try {
-    res = await fetch(ENDPOINT, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "x-goog-api-key": process.env.AI_API_KEY as string,
-        "Api-Revision": API_REVISION,
-      },
-      body: JSON.stringify({
-        model,
-        system_instruction: opts.system,
-        input: opts.input,
-        store: false,
-        response_format: { type: "text", mime_type: "application/json", schema: opts.schema },
-        generation_config: { max_output_tokens: opts.maxOutputTokens ?? 2048 },
-      }),
-      signal: controller.signal,
-      cache: "no-store",
-    });
+    res = await send(TIMEOUT_MS);
+    // One retry for a temporary overload, if there is time left.
+    const left = TIMEOUT_MS - (Date.now() - started);
+    if ((res.status === 500 || res.status === 503) && left > 10_000) {
+      await logProviderError(res, model, Date.now() - started);
+      await new Promise((r) => setTimeout(r, 1500));
+      res = await send(left - 1500);
+    }
   } catch {
     throw new AiError("The AI service did not respond. Please try again in a minute.", "provider");
-  } finally {
-    clearTimeout(timer);
   }
 
   if (!res.ok) {
-    // Log status only (never the key or the learner's text).
-    console.error(`Gemini request failed: HTTP ${res.status}`);
+    await logProviderError(res, model, Date.now() - started);
     const msg =
       res.status === 429
         ? "The AI service is busy or today's free limit was reached. Please try again later."
