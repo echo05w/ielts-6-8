@@ -21,6 +21,7 @@ MIGRATIONS = [
     os.path.join(ROOT, "supabase", "migrations", "0002_seed_curriculum.sql"),
     os.path.join(ROOT, "supabase", "migrations", "0003_activity_workspace.sql"),
     os.path.join(ROOT, "supabase", "migrations", "0004_reading_vocabulary.sql"),
+    os.path.join(ROOT, "supabase", "migrations", "0005_friends.sql"),
 ]
 
 DATA_DIR = os.path.join(os.environ.get("TEMP", r"C:\Temp"), "ielts_pg_data")
@@ -115,7 +116,9 @@ def as_anon():
     cur.execute("select set_config('request.jwt.claims', '{}', false)")
 
 def reset_role():
+    """Back to the admin role with no user context (like the SQL editor or service role)."""
     cur.execute("reset role")
+    cur.execute("select set_config('request.jwt.claims', '', false)")
 
 # ---- Membership and isolation ---------------------------------------------
 as_user(A, "alice@example.com")
@@ -281,6 +284,86 @@ cur.execute("select count(*) from public.user_vocabulary")
 check("another learner cannot read private vocabulary status", cur.fetchone()[0] == 0)
 cur.execute("update public.user_vocabulary set status = 'difficult' where user_id = %s", (A,))
 check("another learner cannot change vocabulary status", cur.rowcount == 0)
+reset_role()
+
+# ---- Friends workflow (migration 0005) -------------------------------------
+reset_role()
+E = str(uuid.uuid4())
+cur.execute("insert into auth.users (id, email, raw_user_meta_data) values (%s, 'erin@example.com', '{}')", (E,))
+cur.execute("insert into public.allowed_emails (email) values ('erin@example.com')")
+cur.execute("update public.user_profiles set username = 'alice_l', invitation_code = 'code-alice-1' where id = %s", (A,))
+cur.execute("update public.user_profiles set username = 'erin_e' where id = %s", (E,))
+# E sends A a request (E is requester, A is addressee)
+as_user(E, "erin@example.com")
+cur.execute("select user_id, username from public.find_member('alice_l')")
+found = cur.fetchall()
+check("member can find another member by username", len(found) == 1 and str(found[0][0]) == A, str(found))
+cur.execute("select count(*) from public.find_member('no_such_user')")
+check("unknown username returns nothing", cur.fetchone()[0] == 0)
+cur.execute("select user_id from public.find_member('code-alice-1')")
+check("member can find another member by invitation code", cur.fetchone() is not None)
+cur.execute("insert into public.friendships (requester_id, addressee_id) values (%s, %s)", (E, A))
+check("requester can send a request", cur.rowcount == 1)
+try:
+    cur.execute("insert into public.friendships (requester_id, addressee_id) values (%s, %s)", (A, E))
+    check("reverse request is refused while one is pending", False, "insert succeeded")
+except psycopg.Error:
+    check("reverse request is refused while one is pending", True)
+    conn.rollback(); cur = conn.cursor()
+    as_user(E, "erin@example.com")
+reset_role()
+
+# Requester cannot accept their own request
+as_user(E, "erin@example.com")
+try:
+    cur.execute("update public.friendships set status = 'accepted' where requester_id = %s and addressee_id = %s", (E, A))
+    check("requester cannot accept their own request", False, "update succeeded")
+except psycopg.Error:
+    check("requester cannot accept their own request", True)
+    conn.rollback(); cur = conn.cursor()
+reset_role()
+
+# Addressee A accepts
+as_user(A, "alice@example.com")
+cur.execute("update public.friendships set status = 'accepted' where requester_id = %s and addressee_id = %s", (E, A))
+check("addressee can accept", cur.rowcount == 1)
+cur.execute("select other_username, status from public.my_friendships()")
+rows = cur.fetchall()
+check("my_friendships shows the friend's public name", rows == [("erin_e", "accepted")], str(rows))
+reset_role()
+
+# Admin path (no user context) still works
+cur.execute("update public.friendships set status = 'accepted' where requester_id = %s and addressee_id = %s", (E, A))
+check("administrative update without user context is not restricted", cur.rowcount == 1)
+
+# A blocks E: recorded as blocked by A, E loses access and cannot re-request
+as_user(A, "alice@example.com")
+cur.execute("update public.friendships set status = 'blocked' where requester_id = %s and addressee_id = %s", (E, A))
+check("either party can block", cur.rowcount == 1)
+cur.execute("select blocked_by from public.friendships where requester_id = %s and addressee_id = %s", (E, A))
+check("block records who blocked", str(cur.fetchone()[0]) == A)
+reset_role()
+as_user(E, "erin@example.com")
+cur.execute("select count(*) from public.my_friendships()")
+check("blocked person does not see the block in their list", cur.fetchone()[0] == 0)
+cur.execute("select count(*) from public.friend_cards where user_id = %s", (A,))
+check("blocked person loses access to the blocker's card", cur.fetchone()[0] == 0)
+try:
+    cur.execute("insert into public.friendships (requester_id, addressee_id) values (%s, %s)", (E, A))
+    check("blocked person cannot send a new request", False, "insert succeeded")
+except psycopg.Error:
+    check("blocked person cannot send a new request", True)
+    conn.rollback(); cur = conn.cursor()
+reset_role()
+
+# Blocked row cannot be changed back to accepted by a party (must be deleted to unblock)
+as_user(E, "erin@example.com")
+try:
+    cur.execute("update public.friendships set status = 'accepted' where requester_id = %s and addressee_id = %s", (E, A))
+    check("blocked status cannot be overwritten by the other party", False, "update succeeded")
+except psycopg.Error:
+    check("blocked status cannot be overwritten by the other party", True)
+    conn.rollback(); cur = conn.cursor()
 reset_role()
 
 # ---- Summary ---------------------------------------------------------------

@@ -18,13 +18,13 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/writing", label: "Writing" },
       { href: "/speaking", label: "Speaking" },
       { href: "/vocabulary", label: "Vocabulary" },
-      { href: "/progress", label: "Progress", availableIn: "Milestone 4" },
+      { href: "/progress", label: "Progress" },
     ],
   },
   {
     title: "Community",
     items: [
-      { href: "/friends", label: "Friends", availableIn: "Milestone 5" },
+      { href: "/friends", label: "Friends" },
       { href: "/messages", label: "Messages", availableIn: "Milestone 5" },
       { href: "/speaking-rooms", label: "Speaking Rooms", availableIn: "Milestone 6" },
       { href: "/leaderboard", label: "Leaderboard", availableIn: "Milestone 5" },
@@ -44,6 +44,6 @@ export const MOBILE_NAV: NavItem[] = [
   { href: "/dashboard", label: "Today" },
   { href: "/programme", label: "Programme" },
   { href: "/writing", label: "Writing" },
-  { href: "/friends", label: "Friends", availableIn: "Milestone 5" },
+  { href: "/friends", label: "Friends" },
   { href: "/profile", label: "Profile" },
 ];
