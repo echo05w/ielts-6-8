@@ -16,6 +16,8 @@ const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions"
 const API_REVISION = "2026-05-20";
 /** Stable, low-cost model; override with AI_MODEL (for example gemini-3.8-flash). */
 const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+/** Stable free-tier models tried in order when the main one is overloaded (checked 19 Nov 2026). */
+const FALLBACK_MODELS = ["gemini-3.6-flash", "gemini-3.8-flash"];
 const TIMEOUT_MS = 45_000;
 
 export class AiError extends Error {
@@ -84,17 +86,17 @@ export async function generateJson(opts: {
   if (!aiConfigured()) throw new AiError("AI feedback is not switched on for this site.", "unavailable");
   const model = aiModel();
 
-  const body = JSON.stringify({
-    model,
-    system_instruction: opts.system,
-    input: opts.input,
-    store: false,
-    response_format: { type: "text", mime_type: "application/json", schema: opts.schema },
-    generation_config: { max_output_tokens: opts.maxOutputTokens ?? 2048 },
-  });
   const started = Date.now();
 
-  const send = async (timeoutMs: number): Promise<Response> => {
+  const send = async (m: string, timeoutMs: number): Promise<Response> => {
+    const body = JSON.stringify({
+      model: m,
+      system_instruction: opts.system,
+      input: opts.input,
+      store: false,
+      response_format: { type: "text", mime_type: "application/json", schema: opts.schema },
+      generation_config: { max_output_tokens: opts.maxOutputTokens ?? 2048 },
+    });
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
@@ -114,22 +116,30 @@ export async function generateJson(opts: {
     }
   };
 
-  let res: Response;
+  // Free-tier models are often briefly overloaded (HTTP 503 in well under a second). Fall back to the
+  // next stable model instead of waiting, within one overall time budget.
+  const models = [model, ...FALLBACK_MODELS.filter((m) => m !== model)];
+  let res: Response | null = null;
+  let used = model;
   try {
-    res = await send(TIMEOUT_MS);
-    // One retry for a temporary overload, if there is time left.
-    const left = TIMEOUT_MS - (Date.now() - started);
-    if ((res.status === 500 || res.status === 503) && left > 10_000) {
-      await logProviderError(res, model, Date.now() - started);
-      await new Promise((r) => setTimeout(r, 1500));
-      res = await send(left - 1500);
+    for (const m of models) {
+      const left = TIMEOUT_MS - (Date.now() - started);
+      if (left < 5_000) break;
+      used = m;
+      res = await send(m, left);
+      if (res.status !== 500 && res.status !== 503) break;
+      await logProviderError(res, m, Date.now() - started);
     }
   } catch {
     throw new AiError("The AI service did not respond. Please try again in a minute.", "provider");
   }
+  if (!res) throw new AiError("The AI service did not respond. Please try again in a minute.", "provider");
 
+  if (res.status === 500 || res.status === 503) {
+    throw new AiError("The AI service is busy right now. Please try again in a few minutes.", "provider");
+  }
   if (!res.ok) {
-    await logProviderError(res, model, Date.now() - started);
+    await logProviderError(res, used, Date.now() - started);
     const msg =
       res.status === 429
         ? "The AI service is busy or today's free limit was reached. Please try again later."
@@ -147,7 +157,7 @@ export async function generateJson(opts: {
   try {
     // Strip a Markdown fence if the model added one despite JSON mode.
     const cleaned = text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
-    return { value: JSON.parse(cleaned), model };
+    return { value: JSON.parse(cleaned), model: used };
   } catch {
     throw new AiError("The AI answer was not in the expected format. Please try again.", "format");
   }
