@@ -141,3 +141,21 @@ Production build and TypeScript check pass.
 Not built: speaking rooms and audio calls (WebRTC signalling), listening (no audio available), realtime message delivery (polling for now), sharing achievements with friends, AI features.
 
 Not verified in a browser: the new screens (friends, progress, leaderboard, messages, admin).
+
+## Update: build round 3
+
+Built and committed (apply migrations 0004–0009 in order in the Supabase SQL editor):
+- Speaking rooms (migration 0009): create a room, invite an accepted friend, one-to-one audio call via WebRTC. Signalling rows are deleted once read. Calls are not recorded. STUN only; no TURN relay, so some networks will fail to connect and the page says so.
+- Settings page: opt-in switch to share achievements with accepted friends (off by default). The friend-facing achievements view is NOT built yet; the data function exists (friend_achievements).
+- Database checks: 89 of 89 pass (tools/test_rls.py).
+- Production build and TypeScript check pass.
+
+Still not built:
+- Listening module (needs user-supplied audio; none is included).
+- Live message delivery (polling every 5 seconds for now).
+- Friend achievements view; writing an achievement row when a milestone is reached.
+- TURN relay server (needed for calls on strict networks).
+- AI features.
+- Vercel deployment and PWA testing on a device.
+
+Not verified in a browser: all new screens, and the live audio call (needs two real accounts and two devices).
