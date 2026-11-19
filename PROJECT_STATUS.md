@@ -45,6 +45,7 @@ Google sign-in works end to end on production; 23 routes, the MP3s and the secur
 | Secrets | None in tracked or untracked files; `.env.local` ignored | `git grep` for key patterns |
 | PWA | Manifest, icons (192/512, maskable safe zone), service worker active, cache holds only shell files, offline page served with the server stopped | `next start -p 3100`, Chrome |
 | AI vocabulary helper, live | Two examples and a gap-fill per word, saved; `gemini-3.5-flash-lite` returned 503 "high demand", fallback `gemini-3.6-flash` answered (about 9 s end to end) | https://ielts-6-8.vercel.app/programme/1/vocabulary, Vercel runtime log |
+| Two-account test, 20 Nov (A = production, B = localhost against the same database) | Friend request by invitation code and accept; privacy toggle seen by the friend and hidden again; messages both ways, realtime confirmed on production after the fix in b99a5e4; speaking room invite, call connected both ways with live remote audio tracks | Chrome "Browser 2", two origins so two sign-ins |
 | Screens in a browser (signed in, non-admin account) | Dashboard, programme, day pages, reading, writing, speaking, diagnostic, progress, profile with privacy toggles, friends, messages list, speaking-rooms list, 404, offline; light and dark; 375 px and desktop | Chrome ("Browser 2"), same-origin iframes for phone width |
 
 ## Not verified
@@ -53,8 +54,8 @@ Google sign-in works end to end on production; 23 routes, the MP3s and the secur
   signed-in test account then loaded profile (all privacy switches enabled), vocabulary, friends, messages, speaking
   rooms, diagnostic, leaderboard, achievements and progress without errors.
 - Submitting a diagnostic and saving a privacy toggle against the real database (would change real data).
-- The conversation view and a speaking-room call: the test account has no friends. Needs two approved accounts,
-  ideally on two devices and networks.
+- A call between two different devices and networks (the 20 Nov call ran on one machine, so it proves signalling
+  and audio, not NAT traversal without a relay).
 - Submitting a listening set (playback checked: all five MP3s decode in Chrome and day 1 shows the player).
 - PWA install and layout on a real Android phone and iPhone.
 - AI writing feedback and speaking comments live (need a real submitted answer and real notes; not made up for a
@@ -67,7 +68,7 @@ Google sign-in works end to end on production; 23 routes, the MP3s and the secur
 1. ~~Run migrations 0004–0012~~ Done 19 Nov. (0001 had been re-run after 0003, which brought back the broad
    `writing_own` policy; it was dropped again before 0004.)
 2. Optional: replace the placeholder listening MP3s with better recordings (same file names).
-3. Two-account test: friend request, privacy toggles, messages (status line should say "Live"), speaking-room call.
+3. ~~Two-account test~~ Done 20 Nov with soliyevazuhra03 (admin) and h.soliyev@newuu.uz.
 4. ~~Deploy~~ Done 19 Nov. Note: finish the Google account chooser within a few minutes, or Supabase rejects the
    sign-in ("OAuth state has expired") and you land back on the login page.
 5. ~~Choose an AI provider~~ Done 19 Nov (Gemini, free tier; Google may use free-tier prompts to improve its
@@ -101,6 +102,14 @@ Google sign-in works end to end on production; 23 routes, the MP3s and the secur
 - Vocabulary has no spaced-repetition schedule.
 - Speaking has no recording, playback or feedback.
 - Automated writing checks are heuristics, not marking.
+- Found in the two-account test (20 Nov), not fixed:
+  - Times are rendered on the server, so production shows UTC and US format (a message sent at 09:43 Tashkent time
+    shows 04:43; rooms show "11/19/2026, 7:16 PM").
+  - Call signals are deleted when read, so if the person being called reloads the page the offer is lost and the
+    caller must call again. Calls also poll only while the tab is visible.
+  - A friend who has left a room cannot be invited to it again (the participant row stays); the app now says so and
+    suggests a new room. Once, ending a call on the callee's side left them out of the room; the cause was not found.
+  - Signing out ends that account's sessions on every device (Supabase default sign-out scope).
 
 ## Handoff log (19 Nov 2026)
 

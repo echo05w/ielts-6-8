@@ -42,7 +42,13 @@ export async function inviteFriend(roomId: string, friendId: string): Promise<Ac
   const { error } = await supabase
     .from("speaking_room_participants")
     .insert({ room_id: roomId, user_id: friendId });
-  if (error) return { ok: false, message: "You can only invite accepted friends." };
+  if (error) {
+    // 23505: the friend already has a row in this room (for example they left it). Rooms are one-off.
+    if (error.code === "23505") {
+      return { ok: false, message: "This friend has already been in this room. Create a new room to talk again." };
+    }
+    return { ok: false, message: "You can only invite accepted friends." };
+  }
   revalidatePath(`/speaking-rooms/${roomId}`);
   return { ok: true, message: "Invitation added." };
 }
