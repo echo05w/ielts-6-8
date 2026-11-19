@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
 import { markRead, sendMessage } from "../actions";
 
 type Msg = { id: string; sender_id: string; body: string; created_at: string };
@@ -28,7 +29,24 @@ export function ConversationView({
     void markRead(conversationId);
   }, [conversationId, initial.length]);
 
-  // Poll for new messages. Realtime delivery can replace this later.
+  // Live delivery: refresh when a new message is inserted into this conversation.
+  // Polling below stays as a fallback if the realtime connection drops.
+  useEffect(() => {
+    const supabase = createClient();
+    const channel = supabase
+      .channel(`conversation-${conversationId}`)
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "messages", filter: `conversation_id=eq.${conversationId}` },
+        () => router.refresh(),
+      )
+      .subscribe();
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [conversationId, router]);
+
+  // Poll for new messages as a fallback.
   useEffect(() => {
     const id = setInterval(() => {
       if (document.visibilityState === "visible") router.refresh();

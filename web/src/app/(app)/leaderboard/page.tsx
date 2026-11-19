@@ -63,6 +63,27 @@ export default async function LeaderboardPage() {
     now: new Date(),
   });
 
+  // Store earned achievements once so friends can see them when sharing is on.
+  const toStore = earned.filter((a) => a.earned).map((a) => ({ user_id: user!.id, achievement_id: a.id }));
+  if (toStore.length > 0) {
+    await supabase.from("user_achievements").upsert(toStore, { onConflict: "user_id,achievement_id", ignoreDuplicates: true });
+  }
+
+  const [{ data: sharedRaw }, { data: friendList }] = await Promise.all([
+    supabase.rpc("friend_achievements"),
+    supabase.rpc("my_friendships"),
+  ]);
+  const friendNames = new Map<string, string>();
+  for (const f of (friendList ?? []) as { other_id: string; other_display_name: string; status: string }[]) {
+    if (f.status === "accepted") friendNames.set(f.other_id, f.other_display_name);
+  }
+  const sharedByFriend = new Map<string, string[]>();
+  for (const row of (sharedRaw ?? []) as { user_id: string; achievement_id: string }[]) {
+    if (!sharedByFriend.has(row.user_id)) sharedByFriend.set(row.user_id, []);
+    sharedByFriend.get(row.user_id)!.push(row.achievement_id);
+  }
+  const titles = new Map(earned.map((a) => [a.id, a.title]));
+
   return (
     <div className="space-y-8">
       <header>
@@ -104,8 +125,24 @@ export default async function LeaderboardPage() {
       )}
 
       <section className="space-y-3">
+        <h2 className="text-lg font-semibold">Friends&apos; achievements</h2>
+        <p className="text-xs text-[var(--text-faint)]">Only friends who chose to share their achievements appear here.</p>
+        {sharedByFriend.size === 0 ? (
+          <p className="card p-4 text-sm text-[var(--text-muted)]">No shared achievements yet.</p>
+        ) : null}
+        {[...sharedByFriend.entries()].map(([id, ids]) => (
+          <div key={id} className="card p-4">
+            <p className="font-medium">{friendNames.get(id) ?? "Friend"}</p>
+            <p className="mt-1 text-sm text-[var(--text-muted)]">
+              {ids.map((a) => titles.get(a) ?? a).join(" · ")}
+            </p>
+          </div>
+        ))}
+      </section>
+
+      <section className="space-y-3">
         <h2 className="text-lg font-semibold">Your achievements</h2>
-        <p className="text-xs text-[var(--text-faint)]">Awarded automatically from your saved activity. Only you see this list for now.</p>
+        <p className="text-xs text-[var(--text-faint)]">Awarded automatically from your saved activity. Friends see these only if you turn sharing on in Settings.</p>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {earned.map((a) => (
             <div key={a.id} className={`card p-4 ${a.earned ? "" : "opacity-60"}`}>

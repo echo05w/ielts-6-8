@@ -26,6 +26,7 @@ MIGRATIONS = [
     os.path.join(ROOT, "supabase", "migrations", "0007_messaging.sql"),
     os.path.join(ROOT, "supabase", "migrations", "0008_admin.sql"),
     os.path.join(ROOT, "supabase", "migrations", "0009_rooms_achievements.sql"),
+    os.path.join(ROOT, "supabase", "migrations", "0010_realtime_messages.sql"),
 ]
 
 DATA_DIR = os.path.join(os.environ.get("TEMP", r"C:\Temp"), "ielts_pg_data")
