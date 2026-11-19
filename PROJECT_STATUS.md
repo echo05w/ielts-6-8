@@ -102,14 +102,15 @@ Google sign-in works end to end on production; 23 routes, the MP3s and the secur
 - Vocabulary has no spaced-repetition schedule.
 - Speaking has no recording, playback or feedback.
 - Automated writing checks are heuristics, not marking.
-- Found in the two-account test (20 Nov), not fixed:
-  - Times are rendered on the server, so production shows UTC and US format (a message sent at 09:43 Tashkent time
-    shows 04:43; rooms show "11/19/2026, 7:16 PM").
-  - Call signals are deleted when read, so if the person being called reloads the page the offer is lost and the
-    caller must call again. Calls also poll only while the tab is visible.
-  - A friend who has left a room cannot be invited to it again (the participant row stays); the app now says so and
-    suggests a new room. Once, ending a call on the callee's side left them out of the room; the cause was not found.
-  - Signing out ends that account's sessions on every device (Supabase default sign-out scope).
+- Found in the two-account test (20 Nov):
+  - Fixed: server-drawn dates were in UTC (rooms showed "11/19/2026, 7:16 PM" for 00:16 Tashkent; message times
+    could be wrong on first load). `components/local-time.tsx` now formats in the viewer's zone.
+  - Fixed: a callee who reloaded lost the call (signals are deleted when read). The caller re-sends the offer every
+    4 s while ringing, rings for up to 60 s, and the 25 s connect timeout starts only after the answer.
+  - Fixed: "End call" marked the user as left, which removed the callee from the room. Only "Leave room" does now.
+  - Still open: calls poll only while the tab is visible. A friend who has left a room cannot be invited to it
+    again (the app says so and suggests a new room). Signing out ends that account's sessions on every device
+    (Supabase default sign-out scope).
 
 ## Handoff log (19 Nov 2026)
 

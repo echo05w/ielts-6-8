@@ -16,6 +16,8 @@ const POLL_MS = 1000;
  */
 const OFFER_RESEND_MS = 4000;
 const OFFER_MAX_AGE_MS = 30_000;
+/** How long the caller rings before giving up. The connect timeout only starts once both sides have answered. */
+const RING_TIMEOUT_MS = 60_000;
 /**
  * Calls use STUN only (no TURN relay: a relay can cost money and needs the owner's approval).
  * Networks that block direct peer-to-peer traffic therefore cannot connect.
@@ -88,9 +90,11 @@ export function CallRoom({
           setIncomingOffer(true);
           setStatus("waiting");
         } else if (s.kind === "answer") {
-          if (pc.current) {
+          if (pc.current && !hasRemote.current) {
             await pc.current.setRemoteDescription(s.payload as unknown as RTCSessionDescriptionInit);
             hasRemote.current = true;
+            armConnectTimeout(pc.current);
+            setStatus("connecting");
             for (const c of pendingIce.current) await pc.current.addIceCandidate(c);
             pendingIce.current = [];
           }
@@ -105,6 +109,8 @@ export function CallRoom({
       active = false;
       clearInterval(id);
     };
+    // armConnectTimeout only touches refs and state setters, so the first render's copy is safe to keep.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roomId]);
 
   // While ringing, re-send the offer until an answer arrives (see OFFER_RESEND_MS).
@@ -115,7 +121,16 @@ export function CallRoom({
       if (!desc || hasRemote.current) return;
       void sendSignal(roomId, otherId, "offer", desc.toJSON() as unknown as Record<string, unknown>);
     }, OFFER_RESEND_MS);
-    return () => clearInterval(id);
+    const giveUp = setTimeout(() => {
+      if (hasRemote.current) return;
+      teardown();
+      setStatus("ended");
+      setMessage("No answer. Try again when your friend is in the room.");
+    }, RING_TIMEOUT_MS);
+    return () => {
+      clearInterval(id);
+      clearTimeout(giveUp);
+    };
   }, [status, otherId, roomId]);
 
   // Clean up on leaving the page.
@@ -160,14 +175,19 @@ export function CallRoom({
       }
     };
 
+    return conn;
+  }
+
+  // Started once both descriptions are set (caller: answer received; callee: answer sent), not while ringing.
+  function armConnectTimeout(conn: RTCPeerConnection) {
+    if (timeout.current) clearTimeout(timeout.current);
     timeout.current = setTimeout(() => {
-      if (conn.connectionState !== "connected") {
+      if (pc.current === conn && conn.connectionState !== "connected") {
         teardown();
         setStatus("failed");
         setMessage(`The call did not connect in time. ${STRICT_NETWORK_HELP}`);
       }
     }, CONNECT_TIMEOUT_MS);
-    return conn;
   }
 
   async function getMicrophone() {
@@ -208,6 +228,7 @@ export function CallRoom({
       await sendSignal(roomId, otherId, "answer", answer as unknown as Record<string, unknown>);
       setIncomingOffer(false);
       setStatus("connecting");
+      armConnectTimeout(conn);
       await markJoined(roomId);
     } catch (err) {
       teardown();
