@@ -1,0 +1,129 @@
+/**
+ * Google Gemini client (Interactions API), SERVER ONLY.
+ *
+ * The key is read from the server-only env var AI_API_KEY and never reaches the browser: this module is
+ * imported only by "use server" actions. Nothing here runs unless the owner has set AI_PROVIDER=gemini
+ * and AI_API_KEY in the deployment.
+ *
+ * API: POST https://generativelanguage.googleapis.com/v1beta/interactions (Google's recommended API since
+ * 2026; generateContent is the legacy one). Output text is in steps[type=model_output].content[type=text].
+ */
+if (typeof window !== "undefined") {
+  throw new Error("lib/ai/gemini must only be imported on the server.");
+}
+
+const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions";
+const API_REVISION = "2026-05-20";
+/** Stable, low-cost model; override with AI_MODEL (for example gemini-3.8-flash). */
+const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+const TIMEOUT_MS = 45_000;
+
+export class AiError extends Error {
+  constructor(
+    message: string,
+    readonly kind: "unavailable" | "provider" | "format",
+  ) {
+    super(message);
+  }
+}
+
+export function aiConfigured(): boolean {
+  return (process.env.AI_PROVIDER ?? "gemini").toLowerCase() === "gemini" && Boolean(process.env.AI_API_KEY);
+}
+
+export function aiModel(): string {
+  const m = (process.env.AI_MODEL ?? "").trim();
+  return /^[a-z0-9.\-]{3,60}$/.test(m) ? m : DEFAULT_MODEL;
+}
+
+type JsonSchema = Record<string, unknown>;
+
+/** Collects the final text from an Interactions response (or a legacy generateContent shape, defensively). */
+function extractText(data: unknown): string {
+  const d = data as {
+    steps?: { type?: string; content?: { type?: string; text?: string }[] }[];
+    candidates?: { content?: { parts?: { text?: string }[] } }[];
+  };
+  if (Array.isArray(d?.steps)) {
+    const outputs = d.steps.filter((s) => s?.type === "model_output");
+    const last = outputs[outputs.length - 1];
+    const text = (last?.content ?? [])
+      .filter((c) => c?.type === "text" && typeof c.text === "string")
+      .map((c) => c.text)
+      .join("");
+    if (text) return text;
+  }
+  const parts = d?.candidates?.[0]?.content?.parts;
+  if (Array.isArray(parts)) {
+    const text = parts.map((p) => p?.text ?? "").join("");
+    if (text) return text;
+  }
+  return "";
+}
+
+/**
+ * Sends one stateless request and returns the parsed JSON object the model produced.
+ * The caller validates the shape; this function only guarantees valid JSON.
+ */
+export async function generateJson(opts: {
+  system: string;
+  input: string;
+  schema: JsonSchema;
+  maxOutputTokens?: number;
+}): Promise<{ value: unknown; model: string }> {
+  if (!aiConfigured()) throw new AiError("AI feedback is not switched on for this site.", "unavailable");
+  const model = aiModel();
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  let res: Response;
+  try {
+    res = await fetch(ENDPOINT, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-goog-api-key": process.env.AI_API_KEY as string,
+        "Api-Revision": API_REVISION,
+      },
+      body: JSON.stringify({
+        model,
+        system_instruction: opts.system,
+        input: opts.input,
+        store: false,
+        response_format: { type: "text", mime_type: "application/json", schema: opts.schema },
+        generation_config: { max_output_tokens: opts.maxOutputTokens ?? 2048 },
+      }),
+      signal: controller.signal,
+      cache: "no-store",
+    });
+  } catch {
+    throw new AiError("The AI service did not respond. Please try again in a minute.", "provider");
+  } finally {
+    clearTimeout(timer);
+  }
+
+  if (!res.ok) {
+    // Log status only (never the key or the learner's text).
+    console.error(`Gemini request failed: HTTP ${res.status}`);
+    const msg =
+      res.status === 429
+        ? "The AI service is busy or today's free limit was reached. Please try again later."
+        : res.status === 400 || res.status === 404
+          ? "The AI service rejected the request (check AI_MODEL in the deployment settings)."
+          : res.status === 401 || res.status === 403
+            ? "The AI service key is missing or invalid (owner: check AI_API_KEY)."
+            : "The AI service returned an error. Please try again later.";
+    throw new AiError(msg, "provider");
+  }
+
+  const data = await res.json().catch(() => null);
+  const text = extractText(data).trim();
+  if (!text) throw new AiError("The AI service returned an empty answer. Please try again.", "format");
+  try {
+    // Strip a Markdown fence if the model added one despite JSON mode.
+    const cleaned = text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+    return { value: JSON.parse(cleaned), model };
+  } catch {
+    throw new AiError("The AI answer was not in the expected format. Please try again.", "format");
+  }
+}

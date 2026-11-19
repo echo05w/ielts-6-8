@@ -7,6 +7,9 @@ import { promptForDay, taskForDay } from "@/lib/writing-prompts";
 import { WritingEditor } from "./writing-editor";
 import { WritingFeedbackPanel } from "./writing-feedback-panel";
 import { StartOnMount } from "../start-on-mount";
+import { AiWritingFeedback } from "../ai-panels";
+import { aiConfigured } from "@/lib/ai/gemini";
+import { validateWriting } from "@/lib/ai/feedback";
 
 export const metadata: Metadata = { title: "Writing" };
 
@@ -44,7 +47,7 @@ export default async function WritingPage({ params }: { params: Promise<{ day: s
     // Latest submitted answer for this day's task, for the automated checks.
     supabase
       .from("writing_submissions")
-      .select("body")
+      .select("id, body")
       .eq("user_id", user!.id)
       .eq("day_number", day)
       .eq("task_type", task)
@@ -53,6 +56,22 @@ export default async function WritingPage({ params }: { params: Promise<{ day: s
       .limit(1)
       .maybeSingle(),
   ]);
+
+  // Saved AI feedback for the latest submission (only when the owner switched AI on).
+  const aiOn = aiConfigured();
+  let savedAi = null;
+  if (aiOn && lastSubmitted?.id) {
+    const { data } = await supabase
+      .from("ai_feedback")
+      .select("output")
+      .eq("user_id", user!.id)
+      .eq("kind", "writing")
+      .eq("ref_id", lastSubmitted.id)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    savedAi = data ? validateWriting(data.output) : null;
+  }
 
   return (
     <div className="space-y-8">
@@ -85,6 +104,8 @@ export default async function WritingPage({ params }: { params: Promise<{ day: s
         />
       ) : null}
 
+      {aiOn ? <AiWritingFeedback day={day} hasSubmission={Boolean(lastSubmitted?.body)} initial={savedAi} /> : null}
+
       <WritingEditor
         task={task}
         day={day}
@@ -112,8 +133,8 @@ export default async function WritingPage({ params }: { params: Promise<{ day: s
           <p className="text-sm text-[var(--text-muted)]">No submitted attempts yet.</p>
         )}
         <p className="mt-4 text-xs text-[var(--text-faint)]">
-          Feedback here is automated text checking (length, paragraphs, common phrases), not an IELTS band
-          score. Teacher or AI feedback is not available.
+          The checks above are automated text checking (length, paragraphs, common phrases), not an IELTS band
+          score. {aiOn ? "AI feedback is an automated estimate, not teacher marking." : "AI feedback is not switched on for this site."}
         </p>
       </section>
     </div>

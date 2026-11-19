@@ -5,6 +5,9 @@ import { PROGRAMME_DAYS, loadCurriculumDay } from "@/lib/programme";
 import { cueForDay, part1ForDay } from "@/lib/speaking-prompts";
 import { SpeakingTimer } from "./speaking-timer";
 import { StartOnMount } from "../start-on-mount";
+import { AiSpeakingFeedback } from "../ai-panels";
+import { aiConfigured } from "@/lib/ai/gemini";
+import { SPEAKING_MIN_WORDS } from "@/lib/ai/feedback";
 
 export const metadata: Metadata = { title: "Speaking" };
 
@@ -46,6 +49,8 @@ export default async function SpeakingPage({ params }: { params: Promise<{ day: 
 
       <SpeakingTimer day={day} />
 
+      {aiConfigured() ? <AiSpeakingFeedback day={day} minWords={SPEAKING_MIN_WORDS} /> : null}
+
       <section className="grid gap-4 md:grid-cols-2">
         <div className="card p-5">
           <p className="eyebrow mb-3">Part 1 warm-up · {part1.topic} (authored)</p>
@@ -62,8 +67,8 @@ export default async function SpeakingPage({ params }: { params: Promise<{ day: 
       </section>
 
       <p className="text-xs text-[var(--text-faint)]">
-        Audio recording and automated speaking feedback are not available yet. Completion here is a self-report that
-        you finished the task aloud, and it is labelled as such.
+        Audio is never recorded. Completion here is a self-report that you finished the task aloud, and it is labelled
+        as such.
       </p>
     </div>
   );

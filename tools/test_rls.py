@@ -29,6 +29,7 @@ MIGRATIONS = [
     os.path.join(ROOT, "supabase", "migrations", "0010_realtime_messages.sql"),
     os.path.join(ROOT, "supabase", "migrations", "0011_diagnostic.sql"),
     os.path.join(ROOT, "supabase", "migrations", "0012_privacy_toggles.sql"),
+    os.path.join(ROOT, "supabase", "migrations", "0013_ai_feedback.sql"),
 ]
 
 DATA_DIR = os.path.join(os.environ.get("TEMP", r"C:\Temp"), "ielts_pg_data")
@@ -732,6 +733,53 @@ cur.execute("update public.user_privacy_settings set share_streak = false where 
 reset_role()
 row = card_of(A, "alice@example.com", G)
 check("switching streak sharing off hides it again", row is not None and row[2] is None, str(row))
+
+# ---- AI feedback (migration 0013) ------------------------------------------
+AIF = ("insert into public.ai_feedback (user_id, kind, day_number, ref_id, model, output) "
+       "values (%s, %s, 1, 'ref-1', 'gemini-test', '{\"summary\": \"ok\"}'::jsonb)")
+
+def aif_insert_fails(name, uid, email, params):
+    as_user(uid, email)
+    global cur
+    try:
+        cur.execute(AIF, params)
+        check(name, False, "insert succeeded")
+    except psycopg.Error:
+        check(name, True)
+        conn.rollback(); cur = conn.cursor()
+    reset_role()
+
+as_user(A, "alice@example.com")
+cur.execute(AIF, (A, "writing"))
+check("learner can save own AI feedback", cur.rowcount == 1)
+cur.execute(AIF, (A, "vocabulary"))
+cur.execute("select count(*) from public.ai_feedback")
+check("learner reads own AI feedback", cur.fetchone()[0] == 2)
+cur.execute("update public.ai_feedback set output = '{}'::jsonb where user_id = %s", (A,))
+check("learner cannot edit saved AI feedback", cur.rowcount == 0, f"rowcount={cur.rowcount}")
+reset_role()
+
+as_user(B, "bob@example.com")
+cur.execute("select count(*) from public.ai_feedback")
+check("friend cannot read another learner's AI feedback", cur.fetchone()[0] == 0)
+cur.execute("delete from public.ai_feedback where user_id = %s", (A,))
+check("friend cannot delete another learner's AI feedback", cur.rowcount == 0, f"rowcount={cur.rowcount}")
+reset_role()
+
+aif_insert_fails("cannot save AI feedback for another learner", B, "bob@example.com", (A, "writing"))
+aif_insert_fails("non-member cannot save AI feedback", C, "mallory@example.com", (C, "writing"))
+aif_insert_fails("revoked member cannot save AI feedback", D, "dave@example.com", (D, "writing"))
+aif_insert_fails("AI feedback kind must be known", A, "alice@example.com", (A, "essay-marking"))
+
+as_anon()
+cur.execute("select count(*) from public.ai_feedback")
+check("anonymous role sees no AI feedback", cur.fetchone()[0] == 0)
+reset_role()
+
+as_user(A, "alice@example.com")
+cur.execute("delete from public.ai_feedback where user_id = %s and kind = 'vocabulary'", (A,))
+check("learner can delete own AI feedback", cur.rowcount == 1, f"rowcount={cur.rowcount}")
+reset_role()
 
 # ---- Summary ---------------------------------------------------------------
 conn.close()
