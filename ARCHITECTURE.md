@@ -13,7 +13,7 @@ Next.js 16 (App Router, TypeScript, Tailwind)  ── web/
 Supabase
    ├─ Auth (Google OAuth only; before-user-created hook = allowlist)
    ├─ PostgreSQL (Row Level Security on every table)
-   └─ Realtime / Storage  (planned: messaging, speaking-room signalling)
+   └─ Realtime  (live message delivery; the owner enables it for `messages`; polling is the fallback)
 Local-only (not deployed)
    └─ knowledge/  extracted book text + indexes (copyright; see MATERIALS_INVENTORY.md)
 ```
@@ -32,7 +32,8 @@ Local-only (not deployed)
 | PWA | Manifest + minimal service worker | Installable; caches only the shell, icons and offline page, never authenticated HTML or API responses (shared devices) |
 | Curriculum | Data (`curriculum/programme_180.json` → migration 0002), not components | Matches the requirement to keep the 180-day structure out of the UI code |
 | Source material | Book text kept local and gitignored; app stores page references only | Commercial textbooks; avoids redistributing copyrighted text |
-| Calls (planned) | WebRTC audio; Supabase Realtime for signalling; STUN by default, TURN optional | TURN relays can cost money; calls are not recorded by default |
+| Messages | Server actions write; Supabase Realtime `postgres_changes` pushes inserts; the page polls every 5 s while realtime is down (30 s once it is up) and shows which mode it is in | Works before the owner enables realtime; the status line confirms when it does |
+| Calls | One-to-one WebRTC audio; signalling rows in `room_signals` polled once a second and deleted once read; **STUN only, no TURN** | A TURN relay can cost money and needs the owner's approval. Calls are not recorded |
 | AI (planned) | Provider interface; disabled unless configured | No mandatory paid API |
 
 ## Security model
@@ -49,7 +50,7 @@ Local-only (not deployed)
 
 - **Supabase free**: a project pauses after a period of inactivity. Database and storage quotas apply. Realtime connection and message limits apply.
 - **Vercel Hobby**: intended for personal, non-commercial use. Bandwidth and function limits apply.
-- **TURN**: the free tier of public STUN servers does not relay traffic. Some networks (corporate, mobile carrier NAT) will fail without TURN, which can cost money. Calls show a clear connection error in that case.
+- **TURN**: STUN servers only help peers find each other; they do not relay audio. Networks that block direct peer-to-peer traffic (office, school or hotel Wi-Fi, some mobile carrier NAT, many VPNs) will fail. The rooms page, the call card and the failure message all say so and suggest another network. Adding TURN (`TURN_URL`, `TURN_USERNAME`, `TURN_CREDENTIAL`) is an owner decision because relays can cost money.
 - **AI**: off by default. Any paid call requires explicit configuration.
 
 ## Folder layout

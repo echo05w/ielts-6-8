@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { ACTIVITIES, PROGRAMME_DAYS } from "@/lib/programme";
+import { formatBand } from "@/lib/diagnostic";
+import Link from "next/link";
 
 export const metadata: Metadata = { title: "Progress" };
 
@@ -25,13 +27,21 @@ export default async function ProgressPage() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const [{ data: completionRows }, { data: writing }, { data: vocab }] = await Promise.all([
+  const [{ data: completionRows }, { data: writing }, { data: vocab }, { data: diagnostic }] = await Promise.all([
     supabase
       .from("activity_completions")
       .select("day_number, activity, status, completed_at, duration_seconds, score_objective")
       .eq("user_id", user!.id),
     supabase.from("writing_submissions").select("word_count").eq("user_id", user!.id).eq("status", "submitted"),
     supabase.from("user_vocabulary").select("status").eq("user_id", user!.id),
+    // Latest diagnostic estimate (null if none yet, or if migration 0011 is not applied).
+    supabase
+      .from("diagnostic_attempts")
+      .select("band_low, band_high, completed_at, listening_total")
+      .eq("user_id", user!.id)
+      .order("completed_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
   ]);
 
   const done = ((completionRows ?? []) as Completion[]).filter((c) => c.status === "completed");
@@ -86,7 +96,18 @@ export default async function ProgressPage() {
         <Stat label="Full days" value={`${fullDays} / ${PROGRAMME_DAYS}`} hint={`${percent}% of the programme`} />
         <Stat label="Study streak" value={`${streak} day${streak === 1 ? "" : "s"}`} hint="Ends today or yesterday" />
         <Stat label="Last 7 days" value={`${weekMinutes} min`} hint="Recorded activity time" />
-        <Stat label="Estimated band" value="Not measured" hint="Needs a diagnostic assessment" />
+        {diagnostic ? (
+          <Stat
+            label="Estimated band"
+            value={`${formatBand(Number(diagnostic.band_low))}–${formatBand(Number(diagnostic.band_high))}`}
+            hint={`Estimate from the ${new Date(diagnostic.completed_at).toLocaleDateString()} diagnostic${
+              diagnostic.listening_total ? "" : " (reading only)"
+            } · not an official result`}
+            href="/diagnostic"
+          />
+        ) : (
+          <Stat label="Estimated band" value="Not measured" hint="Take the diagnostic to get an estimate" href="/diagnostic" />
+        )}
       </section>
 
       <section className="grid gap-4 md:grid-cols-2">
@@ -97,7 +118,7 @@ export default async function ProgressPage() {
         <Card title="Writing">
           <Row label="Submitted tasks" value={String(wordCounts.length)} />
           <Row label="Average length" value={writingAvg === null ? "—" : `${writingAvg} words`} />
-          <p className="mt-3 text-xs text-[var(--text-faint)]">Writing feedback is not available yet.</p>
+          <p className="mt-3 text-xs text-[var(--text-faint)]">Each submitted task gets automated checks on its writing page (not an IELTS band).</p>
         </Card>
         <Card title="Speaking">
           <Row label="Completed tasks" value={String(speakingCount)} />
@@ -114,13 +135,20 @@ export default async function ProgressPage() {
   );
 }
 
-function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
-  return (
-    <div className="card p-5">
+function Stat({ label, value, hint, href }: { label: string; value: string; hint?: string; href?: string }) {
+  const inner = (
+    <>
       <p className="eyebrow">{label}</p>
       <p className="mt-2 text-2xl font-semibold tracking-tight">{value}</p>
       {hint ? <p className="mt-1 text-xs text-[var(--text-faint)]">{hint}</p> : null}
-    </div>
+    </>
+  );
+  return href ? (
+    <Link href={href} className="card block p-5 transition-colors hover:border-[var(--border-strong)]">
+      {inner}
+    </Link>
+  ) : (
+    <div className="card p-5">{inner}</div>
   );
 }
 

@@ -2,6 +2,7 @@
  * Authored reading passages (original text written for this programme).
  * Not IELTS examination material. Labelled "authored" wherever shown.
  */
+import { READING_BANK_2 } from "@/lib/content/reading-bank-2";
 export type ReadingQuestion =
   | { id: string; type: "tfng"; text: string; answer: "TRUE" | "FALSE" | "NOT GIVEN"; explanation: string }
   | { id: string; type: "mcq"; text: string; options: string[]; answer: number; explanation: string };
@@ -46,7 +47,7 @@ export const READING_PASSAGES: ReadingPassage[] = [
       { id: "sv2", type: "mcq", text: "What difference did the study find for the song group?", options: ["They had better grammar", "They remembered more words a month later", "They finished the term earlier", "They wrote more essays"], answer: 1, explanation: "The song group remembered noticeably more words when tested a month later." },
       { id: "sv3", type: "tfng", text: "Students in the song group did better with abstract words.", answer: "FALSE", explanation: "Abstract words showed little difference between the groups." },
       { id: "sv4", type: "mcq", text: "Which limitation do the authors mention?", options: ["The study lasted only one day", "The sample was small", "The students were too young", "The songs were too difficult"], answer: 1, explanation: "The authors caution that the sample was small." },
-      { id: "sv5", type: "tfng", text: "The study was conducted in a university.", answer: "NOT GIVEN", explanation: "The study took place in a secondary school." },
+      { id: "sv5", type: "tfng", text: "The study was conducted in a university.", answer: "FALSE", explanation: "The passage says the study took place in a secondary school, which contradicts the statement." },
     ],
   },
   {
@@ -66,10 +67,15 @@ export const READING_PASSAGES: ReadingPassage[] = [
       { id: "ut5", type: "tfng", text: "The city later chose different tree varieties because of earlier problems.", answer: "TRUE", explanation: "It chose hardier varieties after some species were damaged." },
     ],
   },
+  ...READING_BANK_2,
 ];
 
 export function passageForDay(day: number): ReadingPassage {
   return READING_PASSAGES[day % READING_PASSAGES.length];
+}
+
+export function passageById(id: string): ReadingPassage | undefined {
+  return READING_PASSAGES.find((p) => p.id === id);
 }
 
 /** Scores answers. Missing answers count as wrong. */

@@ -10,6 +10,12 @@ type Status = "idle" | "waiting" | "calling" | "connecting" | "connected" | "fai
 const ICE_SERVERS: RTCIceServer[] = [{ urls: "stun:stun.l.google.com:19302" }];
 const CONNECT_TIMEOUT_MS = 25_000;
 const POLL_MS = 1000;
+/**
+ * Calls use STUN only (no TURN relay: a relay can cost money and needs the owner's approval).
+ * Networks that block direct peer-to-peer traffic therefore cannot connect.
+ */
+const STRICT_NETWORK_HELP =
+  "Your network or your friend's may block direct audio connections. This is common on office, school or hotel Wi-Fi, some mobile data networks and VPNs. A relay server is not set up, so try a home Wi-Fi or a different network.";
 
 export function CallRoom({
   roomId,
@@ -52,10 +58,22 @@ export function CallRoom({
   // Poll for signalling messages addressed to me.
   useEffect(() => {
     let active = true;
+    let busy = false; // a slow poll must not overlap the next one, or signals could be applied twice
     const id = setInterval(async () => {
-      if (!active || document.visibilityState !== "visible") return;
+      if (!active || busy || document.visibilityState !== "visible") return;
+      busy = true;
+      try {
+        await pollOnce();
+      } catch {
+        // Network blip or a stale candidate; the next poll tries again.
+      } finally {
+        busy = false;
+      }
+    }, POLL_MS);
+
+    async function pollOnce() {
       const res = await receiveSignals(roomId);
-      if (!res.ok) return;
+      if (!res.ok || !active) return;
       for (const s of res.signals) {
         if (s.kind === "offer") {
           offerSdp.current = s.payload as unknown as RTCSessionDescriptionInit;
@@ -74,7 +92,7 @@ export function CallRoom({
           else pendingIce.current.push(cand);
         }
       }
-    }, POLL_MS);
+    }
     return () => {
       active = false;
       clearInterval(id);
@@ -113,18 +131,19 @@ export function CallRoom({
         if (timeout.current) clearTimeout(timeout.current);
         setStatus("connected");
         setMessage("");
-      } else if (conn.connectionState === "failed" || conn.connectionState === "disconnected") {
+      } else if (conn.connectionState === "disconnected") {
+        // Often temporary (Wi-Fi hand-over); WebRTC may recover on its own, and "failed" follows if not.
+        setMessage("The connection dropped. Trying to recover…");
+      } else if (conn.connectionState === "failed") {
         setStatus("failed");
-        setMessage(
-          "The audio could not connect directly. Your network may block direct connections, and a relay server is not set up yet. Try another network, or ask your friend to try.",
-        );
+        setMessage(STRICT_NETWORK_HELP);
       }
     };
 
     timeout.current = setTimeout(() => {
       if (conn.connectionState !== "connected") {
         setStatus("failed");
-        setMessage("The call did not connect in time. A relay server may be needed for this network.");
+        setMessage(`The call did not connect in time. ${STRICT_NETWORK_HELP}`);
       }
     }, CONNECT_TIMEOUT_MS);
     return conn;
@@ -228,7 +247,8 @@ export function CallRoom({
         {message ? <p role="status" className="text-sm text-[var(--danger)]">{message}</p> : null}
         <audio ref={remoteAudio} autoPlay />
         <p className="text-xs text-[var(--text-faint)]">
-          Calls are not recorded. Both of you need to allow microphone access. Calls use a direct connection, so some networks will not connect.
+          Calls are not recorded. Both of you need to allow microphone access. Audio goes directly between your devices
+          with no relay server, so strict networks (office, school or hotel Wi-Fi, some mobile data, VPNs) may not connect.
         </p>
       </section>
 

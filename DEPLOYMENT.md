@@ -1,0 +1,62 @@
+# Deployment checklist (Vercel + Supabase)
+
+Prepared and checked locally on 19 Nov 2026. **Nothing has been deployed.** Every step below that touches an
+account (Supabase, Google Cloud, Vercel) is for the owner.
+
+## 1. What was checked locally
+
+| Check | Result |
+|---|---|
+| `next build` (Next 16.4.6, Turbopack) | Passes; 33 routes, no warnings. Learner pages are partial prerenders whose dynamic parts stream per request |
+| Environment variables used by the code | Only `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (`web/src/lib/env.ts`). Both are in `web/.env.example` |
+| Secrets in the repository | None. `web/.env.local` is git-ignored and untracked; a scan of tracked and untracked files for JWTs, Supabase secret keys, API keys and private keys found nothing |
+| Copyrighted material | `*.pdf`, `knowledge/extracted/` and `knowledge/toc/` are git-ignored. `knowledge/index*.json` (page numbers, unit titles, PDF file names, no book text) is not ignored and lives outside `web/`, so it is never deployed |
+| OAuth redirect | Built from the request origin (`window.location.origin`, `new URL(request.url).origin`), so the same code works on localhost, preview and production URLs |
+| Security headers | Added in `web/next.config.ts`: `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options: SAMEORIGIN`, `Permissions-Policy` (microphone for speaking rooms only). `X-Powered-By` removed. Vercel adds HSTS |
+| Authenticated HTML caching | `Cache-Control: private, no-store` on pages such as `/login` and `/offline` |
+
+## 2. PWA check (production build, `next start -p 3100`, Chrome)
+
+| Item | Result |
+|---|---|
+| Manifest | `/manifest.webmanifest` served as `application/manifest+json`; name, short name, `start_url: /dashboard`, standalone, theme colour; linked from every page with `theme-color` and `viewport-fit=cover` |
+| Icons | `icon-192.png` is 192×192, `icon-512.png` is 512×512; the maskable artwork sits inside the 80 % safe zone. Also used as `apple-touch-icon` |
+| Service worker | Registers in production only, scope `/`, controls the page. `sw.js` is served `Cache-Control: no-cache`, so updates reach installed apps |
+| What is cached | Only `/offline`, the manifest and the two icons (cache `shell-v1`). No authenticated pages, API or Supabase responses |
+| Offline | With the server stopped, navigating to `/progress` showed the "You are offline" page |
+
+Not verified: installing on a real phone (Android "Add to Home screen", iOS Safari), and the offline page's styling on a
+device that has never loaded the site's CSS (its stylesheet is not precached; the text still shows). Test both on
+devices after the first deploy.
+
+## 3. Owner steps, in order
+
+1. **Supabase database.** In the SQL editor run `supabase/migrations/0004` … `0012` in order (whole files). Then check the
+   items `PROJECT_STATUS.md` lists as needing the live service (sign-in, the auth hook, the new-member trigger).
+2. **Supabase realtime.** Migration 0010 adds `messages` to the `supabase_realtime` publication, so no dashboard
+   switch is needed. Check under Database → Publications that `messages` is listed. A conversation page then shows
+   "Live · new messages arrive instantly" once the first message arrives that way.
+3. **Vercel project.** Import the repository, set **Root Directory = `web`**, framework Next.js (defaults for build and
+   output). Node 20 or newer.
+4. **Vercel environment variables** (Production and Preview):
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY` (the anon / publishable key, never the service-role key)
+
+   Nothing else is required. Leave `SUPABASE_SERVICE_ROLE_KEY`, `AI_*` and `TURN_*` unset; the app does not read them.
+5. **Supabase Auth → URL configuration.** Site URL = the production URL. Redirect URLs: add
+   `https://<production-domain>/auth/callback` and, for previews, `https://*-<team>.vercel.app/auth/callback`
+   (keep `http://localhost:3000/auth/callback` for local work).
+6. **Google Cloud OAuth client.** The authorised redirect URI stays the Supabase one
+   (`https://<project-ref>.supabase.co/auth/v1/callback`); add the production domain to authorised JavaScript origins
+   if the consent screen asks for it.
+7. **Smoke test after deploy:** sign in with an approved account, an unapproved account (must reach
+   `/not-approved`), open the offline page, install the PWA on a phone, and do the two-account messaging and call test.
+
+## 4. Known limits for production
+
+- **Content-Security-Policy** is not set. Next inlines bootstrap scripts, so a strict CSP needs per-request nonces and
+  testing with Google sign-in and Supabase; add it as a separate change.
+- **Calls** use STUN only. Strict networks will not connect. A TURN relay may cost money and needs the owner's approval.
+- **Vercel Hobby** is for personal, non-commercial use; Supabase free projects pause after inactivity.
+- **Listening audio** files are not in the repo; add them to `web/public/audio/` (see its README) before relying on
+  Listening or the listening part of the diagnostic.

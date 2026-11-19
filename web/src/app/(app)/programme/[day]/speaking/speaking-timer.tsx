@@ -12,35 +12,31 @@ function fmt(total: number) {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
 }
 
+function tick(t: { phase: Phase; elapsed: number }): { phase: Phase; elapsed: number } {
+  const elapsed = t.elapsed + 1;
+  if (t.phase === "prep" && elapsed >= PREP_SECONDS) return { phase: "speak", elapsed: 0 };
+  if (t.phase === "speak" && elapsed >= SPEAK_SECONDS) return { phase: "done", elapsed: 0 };
+  return { ...t, elapsed };
+}
+
 /** Part 2 timers: 1 minute to prepare, 2 minutes to speak. Completion is saved only on button press. */
 export function SpeakingTimer({ day }: { day: number }) {
-  const [phase, setPhase] = useState<Phase>("ready");
-  const [elapsed, setElapsed] = useState(0);
+  // Phase and elapsed time change together, so they live in one state value.
+  const [timer, setTimer] = useState<{ phase: Phase; elapsed: number }>({ phase: "ready", elapsed: 0 });
+  const { phase, elapsed } = timer;
   const [message, setMessage] = useState("");
   const [pending, startTransition] = useTransition();
 
-  // One tick per second while preparing or speaking.
+  // One tick per second while preparing or speaking; the tick itself moves to the next phase.
   useEffect(() => {
     if (phase !== "prep" && phase !== "speak") return;
-    const id = setInterval(() => setElapsed((e) => e + 1), 1000);
+    const id = setInterval(() => setTimer(tick), 1000);
     return () => clearInterval(id);
   }, [phase]);
 
-  // Phase transitions driven by elapsed time.
-  useEffect(() => {
-    if (phase === "prep" && elapsed >= PREP_SECONDS) {
-      setPhase("speak");
-      setElapsed(0);
-    } else if (phase === "speak" && elapsed >= SPEAK_SECONDS) {
-      setPhase("done");
-      setElapsed(0);
-    }
-  }, [phase, elapsed]);
-
   function start() {
     setMessage("");
-    setElapsed(0);
-    setPhase("prep");
+    setTimer({ phase: "prep", elapsed: 0 });
   }
 
   function complete() {

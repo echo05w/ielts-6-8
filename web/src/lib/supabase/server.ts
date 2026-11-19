@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { publicEnv } from "@/lib/env";
 
 /**
@@ -8,6 +9,9 @@ import { publicEnv } from "@/lib/env";
  * Never use the service-role key in this file.
  */
 export async function createClient() {
+  // Supabase auth reads the clock (Date.now) to check token expiry. Under Cache Components
+  // that must happen at request time, so stop prerendering here (dev "Blocking Route" insight).
+  await connection();
   const cookieStore = await cookies();
   return createServerClient(publicEnv.supabaseUrl, publicEnv.supabaseAnonKey, {
     cookies: {

@@ -2,6 +2,7 @@
  * Authored vocabulary bank (original definitions and examples written for this programme).
  * Not an official IELTS word list. Labelled "authored" wherever shown.
  */
+import { VOCABULARY_BANK_2 } from "@/lib/content/vocabulary-bank-2";
 export type VocabItem = {
   id: string;
   word: string;
@@ -32,6 +33,7 @@ export const VOCABULARY: VocabItem[] = [
   { id: "v-deteriorate", word: "deteriorate", partOfSpeech: "verb", definition: "to become worse", example: "Her health deteriorated over the winter.", collocations: ["rapidly deteriorate", "deteriorate further"] },
   { id: "v-incentive", word: "incentive", partOfSpeech: "noun", definition: "something that encourages a person to act", example: "Tax breaks are an incentive for businesses to invest.", collocations: ["provide an incentive", "financial incentive"] },
   { id: "v-coherent", word: "coherent", partOfSpeech: "adjective", definition: "logical and clearly connected", example: "Her essay presented a coherent argument.", collocations: ["coherent argument", "coherent plan"] },
+  ...VOCABULARY_BANK_2,
 ];
 
 /** Five words per day, cycling through the bank. */

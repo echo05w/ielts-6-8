@@ -10,6 +10,7 @@ import {
   loadCurriculumDay,
   programmeDayFor,
 } from "@/lib/programme";
+import { diagnosticDue } from "@/lib/diagnostic";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -46,6 +47,17 @@ export default async function DashboardPage() {
   const progressPct = Math.round((completedKeys.size / ACTIVITIES.length) * 100);
   const firstName = (profile?.display_name || "there").split(" ")[0];
 
+  // Diagnostic prompt: Day 1 and checkpoint days. Hidden if the table is not set up yet (migration 0011).
+  const { data: lastDiag, error: diagError } = await supabase
+    .from("diagnostic_attempts")
+    .select("completed_at")
+    .eq("user_id", user!.id)
+    .order("completed_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const showDiagnostic =
+    !diagError && diagnosticDue(day, lastDiag ? new Date(lastDiag.completed_at) : null, new Date());
+
   return (
     <div className="space-y-8">
       <header>
@@ -62,6 +74,23 @@ export default async function DashboardPage() {
           </p>
           <Link href="/profile" className="btn-primary mt-5 inline-block">
             Go to profile
+          </Link>
+        </section>
+      ) : null}
+
+      {showDiagnostic ? (
+        <section className="card flex flex-col gap-4 p-6 md:flex-row md:items-center md:justify-between">
+          <div className="min-w-0">
+            <p className="eyebrow">Diagnostic</p>
+            <h2 className="mt-2 text-lg font-semibold">
+              {lastDiag ? "Time for a check-in diagnostic" : "Start with a diagnostic"}
+            </h2>
+            <p className="mt-1 text-sm text-[var(--text-muted)]">
+              About an hour: one reading, one listening, one essay. Gives an estimated band range, not an official result.
+            </p>
+          </div>
+          <Link href="/diagnostic" className="btn-primary shrink-0 self-start md:self-center">
+            Open diagnostic
           </Link>
         </section>
       ) : null}

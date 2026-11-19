@@ -3,6 +3,7 @@
  * They are labelled "authored" everywhere they appear. They are not IELTS
  * examination questions and must not be presented as such.
  */
+import { WRITING_BANK_2 } from "@/lib/content/writing-bank-2";
 export type WritingPrompt = {
   id: string;
   task: "task1" | "task2";
@@ -61,12 +62,18 @@ export const WRITING_PROMPTS: WritingPrompt[] = [
     minWords: 150,
     source: "authored",
   },
+  ...WRITING_BANK_2,
 ];
 
-/** Deterministic choice: the same day always gets the same prompt for a given task. */
+/**
+ * Deterministic choice: the same day always gets the same prompt for a given task.
+ * Each task runs on alternate days, so count only that task's days: day 1 → 0, day 3 → 1, …
+ * (Using day % pool.length here would only ever reach half the prompts.)
+ */
 export function promptForDay(day: number, task: "task1" | "task2"): WritingPrompt {
   const pool = WRITING_PROMPTS.filter((p) => p.task === task);
-  return pool[day % pool.length];
+  const nth = Math.floor((day - 1) / 2);
+  return pool[nth % pool.length];
 }
 
 /** Task 1 on odd days, Task 2 on even days, so both tasks are practised. */

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { PROGRAMME_DAYS, loadCurriculumDay } from "@/lib/programme";
-import { passageForDay } from "@/lib/reading-passages";
+import { passageById, passageForDay } from "@/lib/reading-passages";
 import { ReadingForm } from "./reading-form";
 import { StartOnMount } from "../start-on-mount";
 
@@ -16,7 +16,6 @@ export default async function ReadingPage({ params }: { params: Promise<{ day: s
   const curriculum = await loadCurriculumDay(day);
   if (!curriculum) notFound();
 
-  const passage = passageForDay(day);
   const supabase = await createClient();
   const {
     data: { user },
@@ -31,8 +30,10 @@ export default async function ReadingPage({ params }: { params: Promise<{ day: s
 
   const done = completion?.status === "completed";
   const result = done
-    ? (completion!.details as { correct: number; total: number; answers: { id: string; given: string; isCorrect: boolean }[] })
+    ? (completion!.details as { passage_id?: string; correct: number; total: number; answers: { id: string; given: string; isCorrect: boolean }[] })
     : null;
+  // A finished day keeps the passage it was answered on, even if the rotation has grown since.
+  const passage = (result?.passage_id && passageById(result.passage_id)) || passageForDay(day);
 
   return (
     <div className="space-y-8">

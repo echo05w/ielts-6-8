@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PROGRAMME_DAYS, loadCurriculumDay } from "@/lib/programme";
-import { PART1_QUESTIONS, PART3_QUESTIONS, cueForDay } from "@/lib/speaking-prompts";
+import { cueForDay, part1ForDay } from "@/lib/speaking-prompts";
 import { SpeakingTimer } from "./speaking-timer";
 import { StartOnMount } from "../start-on-mount";
 
@@ -16,6 +16,7 @@ export default async function SpeakingPage({ params }: { params: Promise<{ day: 
   if (!curriculum) notFound();
 
   const cue = cueForDay(day);
+  const part1 = part1ForDay(day);
 
   return (
     <div className="space-y-8">
@@ -47,15 +48,15 @@ export default async function SpeakingPage({ params }: { params: Promise<{ day: 
 
       <section className="grid gap-4 md:grid-cols-2">
         <div className="card p-5">
-          <p className="eyebrow mb-3">Part 1 follow-ups (authored)</p>
+          <p className="eyebrow mb-3">Part 1 warm-up · {part1.topic} (authored)</p>
           <ul className="list-disc space-y-2 pl-5 text-sm text-[var(--text-muted)]">
-            {PART1_QUESTIONS.map((q) => <li key={q}>{q}</li>)}
+            {part1.questions.map((q) => <li key={q}>{q}</li>)}
           </ul>
         </div>
         <div className="card p-5">
-          <p className="eyebrow mb-3">Part 3 discussion (authored)</p>
+          <p className="eyebrow mb-3">Part 3 discussion on this topic (authored)</p>
           <ul className="list-disc space-y-2 pl-5 text-sm text-[var(--text-muted)]">
-            {PART3_QUESTIONS.map((q) => <li key={q}>{q}</li>)}
+            {cue.part3.map((q) => <li key={q}>{q}</li>)}
           </ul>
         </div>
       </section>

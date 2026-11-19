@@ -20,7 +20,8 @@ export default async function SpeakingRoomsPage() {
         <h1 className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">Speaking Rooms</h1>
         <p className="mt-3 max-w-2xl text-[var(--text-muted)]">
           One-to-one audio practice with accepted friends. Calls are <strong>not recorded</strong>. Audio travels directly
-          between your devices when the network allows it. Some networks need a relay server, which is not set up yet, so some calls will not connect.
+          between your devices when the network allows it. There is no relay server, so calls on strict networks (office,
+          school or hotel Wi-Fi, some mobile data, VPNs) may not connect.
         </p>
       </header>
 

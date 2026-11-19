@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { MOBILE_NAV, NAV_GROUPS, type NavItem } from "@/lib/nav";
 
 function isActive(pathname: string, href: string) {
@@ -18,6 +19,20 @@ export function AppShell({
   signOut: React.ReactNode;
 }) {
   const pathname = usePathname();
+  // The sheet remembers the page it was opened on, so navigating closes it.
+  const [moreOpenOn, setMoreOpenOn] = useState<string | null>(null);
+  const moreOpen = moreOpenOn === pathname;
+  const setMoreOpen = (open: boolean) => setMoreOpenOn(open ? pathname : null);
+  // Highlight "More" when the current page is not one of the bottom-bar items.
+  const moreActive = !MOBILE_NAV.some((item) => isActive(pathname, item.href));
+
+  // Close on Escape.
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMoreOpenOn(null);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [moreOpen]);
 
   return (
     <div className="min-h-dvh md:flex">
@@ -56,7 +71,7 @@ export function AppShell({
         aria-label="Main"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border)] bg-[var(--bg-elevated)]/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur md:hidden"
       >
-        <ul className="grid grid-cols-5 gap-1">
+        <ul className="grid grid-cols-6 gap-1">
           {MOBILE_NAV.map((item) => {
             const active = isActive(pathname, item.href);
             return (
@@ -74,8 +89,56 @@ export function AppShell({
               </li>
             );
           })}
+          <li>
+            <button
+              type="button"
+              onClick={() => setMoreOpen(true)}
+              aria-expanded={moreOpen}
+              aria-controls="mobile-more"
+              className={`flex min-h-12 w-full flex-col items-center justify-center rounded-xl text-[11px] font-medium ${
+                moreActive ? "text-[var(--accent)]" : "text-[var(--text-muted)]"
+              }`}
+            >
+              More
+            </button>
+          </li>
         </ul>
       </nav>
+
+      {/* Mobile "More" sheet: every section, so nothing is desktop-only */}
+      {moreOpen ? (
+        <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="All sections" id="mobile-more">
+          <button
+            type="button"
+            aria-label="Close menu"
+            className="absolute inset-0 bg-black/50"
+            onClick={() => setMoreOpen(false)}
+          />
+          <div className="absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-3xl border-t border-[var(--border)] bg-[var(--bg-elevated)] px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">
+            <div className="flex items-center justify-between">
+              <p className="truncate text-sm text-[var(--text-muted)]">{displayName}</p>
+              <button type="button" onClick={() => setMoreOpen(false)} className="btn-ghost text-sm">
+                Close
+              </button>
+            </div>
+            <nav className="mt-4 flex flex-col gap-5" aria-label="All sections">
+              {NAV_GROUPS.map((group) => (
+                <div key={group.title}>
+                  <p className="eyebrow px-3 pb-2">{group.title}</p>
+                  <ul className="grid grid-cols-2 gap-1">
+                    {group.items.map((item) => (
+                      <li key={item.href}>
+                        <NavLink item={item} active={isActive(pathname, item.href)} />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </nav>
+            <div className="mt-5 border-t border-[var(--border)] pt-4">{signOut}</div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

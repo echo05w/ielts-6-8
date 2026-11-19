@@ -27,6 +27,8 @@ MIGRATIONS = [
     os.path.join(ROOT, "supabase", "migrations", "0008_admin.sql"),
     os.path.join(ROOT, "supabase", "migrations", "0009_rooms_achievements.sql"),
     os.path.join(ROOT, "supabase", "migrations", "0010_realtime_messages.sql"),
+    os.path.join(ROOT, "supabase", "migrations", "0011_diagnostic.sql"),
+    os.path.join(ROOT, "supabase", "migrations", "0012_privacy_toggles.sql"),
 ]
 
 DATA_DIR = os.path.join(os.environ.get("TEMP", r"C:\Temp"), "ielts_pg_data")
@@ -572,6 +574,164 @@ as_user(G, "gina@example.com")
 cur.execute("select count(*) from public.friend_achievements()")
 check("achievements stay private when sharing is off", cur.fetchone()[0] == 0)
 reset_role()
+
+# ---- Diagnostic attempts (migration 0011) ----------------------------------
+DIAG = ("insert into public.diagnostic_attempts (user_id, form_id, programme_day, reading_correct, reading_total, "
+        "listening_correct, listening_total, writing_words, writing_checks_met, writing_checks_total, band_low, band_high) "
+        "values (%s, 'diag-a', 1, %s, 8, %s, %s, 120, 5, 9, %s, %s)")
+
+def diag_insert_fails(name, uid, email, params):
+    as_user(uid, email)
+    global cur
+    try:
+        cur.execute(DIAG, params)
+        check(name, False, "insert succeeded")
+    except psycopg.Error:
+        check(name, True)
+        conn.rollback(); cur = conn.cursor()
+    reset_role()
+
+as_user(A, "alice@example.com")
+cur.execute(DIAG, (A, 6, 5, 6, 6.0, 7.0))
+check("learner can save own diagnostic attempt", cur.rowcount == 1)
+cur.execute(DIAG, (A, 4, None, None, 5.0, 6.5))
+check("diagnostic can be saved without listening (no audio)", cur.rowcount == 1)
+cur.execute("select count(*) from public.diagnostic_attempts")
+check("learner reads own diagnostic attempts", cur.fetchone()[0] == 2)
+cur.execute("update public.diagnostic_attempts set band_high = 9.0 where user_id = %s", (A,))
+check("learner cannot change a saved diagnostic result", cur.rowcount == 0, f"rowcount={cur.rowcount}")
+cur.execute("delete from public.diagnostic_attempts where user_id = %s", (A,))
+check("learner cannot delete a saved diagnostic result", cur.rowcount == 0, f"rowcount={cur.rowcount}")
+reset_role()
+
+as_user(B, "bob@example.com")
+cur.execute("select count(*) from public.diagnostic_attempts")
+check("friend cannot read another learner's diagnostic", cur.fetchone()[0] == 0)
+reset_role()
+diag_insert_fails("cannot save a diagnostic for another learner", B, "bob@example.com", (A, 8, 6, 6, 8.5, 9.0))
+diag_insert_fails("non-member cannot save a diagnostic", C, "mallory@example.com", (C, 8, 6, 6, 8.5, 9.0))
+diag_insert_fails("revoked member cannot save a diagnostic", D, "dave@example.com", (D, 8, 6, 6, 8.5, 9.0))
+diag_insert_fails("band range must be low <= high", A, "alice@example.com", (A, 6, 5, 6, 7.0, 6.0))
+diag_insert_fails("correct answers cannot exceed total", A, "alice@example.com", (A, 9, 5, 6, 6.0, 7.0))
+diag_insert_fails("listening score needs both correct and total", A, "alice@example.com", (A, 6, 5, None, 6.0, 7.0))
+diag_insert_fails("band outside 0-9 is rejected", A, "alice@example.com", (A, 6, 5, 6, 6.0, 9.5))
+
+as_anon()
+cur.execute("select count(*) from public.diagnostic_attempts")
+check("anonymous role sees no diagnostic attempts", cur.fetchone()[0] == 0)
+reset_role()
+
+# The estimate must not leak through the friend-facing view.
+cur.execute("select column_name from information_schema.columns where table_schema = 'public' and table_name = 'friend_cards'")
+cols = {r[0] for r in cur.fetchall()}
+check("friend_cards exposes no diagnostic band columns", not any("band_low" in c or "band_high" in c or "diagnostic" in c for c in cols), str(sorted(cols)))
+
+# ---- Privacy toggles (migration 0012) --------------------------------------
+# A <-> G and A <-> F are accepted friends; E is a member but nobody's friend now.
+check("friend_cards exposes exactly the share-approved columns",
+      cols == {"user_id", "display_name", "avatar_url", "username", "target_band", "programme_day", "study_streak"},
+      str(sorted(cols)))
+
+reset_role()
+cur.execute("update public.user_profiles set display_name = 'Gina G', invitation_code = 'code-gina-1' where id = %s", (G,))
+for days_ago, day in ((0, 10), (1, 9), (2, 8), (5, 7)):  # 3 consecutive days ending today, then a gap
+    cur.execute("insert into public.activity_completions (user_id, day_number, activity, status, completed_at) "
+                "values (%s, %s, 'reading', 'completed', now() - make_interval(days => %s))", (G, day, days_ago))
+
+def card_of(viewer, email, uid):
+    as_user(viewer, email)
+    cur.execute("select display_name, username, study_streak from public.friend_cards where user_id = %s", (uid,))
+    row = cur.fetchone()
+    reset_role()
+    return row
+
+def friendship_name(viewer, email, uid):
+    as_user(viewer, email)
+    cur.execute("select other_display_name, other_username from public.my_friendships() where other_id = %s", (uid,))
+    row = cur.fetchone()
+    reset_role()
+    return row
+
+row = card_of(A, "alice@example.com", G)
+check("by default a friend sees display name and username", row is not None and row[0] == "Gina G" and row[1] == "gina_g", str(row))
+check("study streak is private by default", row is not None and row[2] is None, str(row))
+
+# Only the owner can change their own privacy settings.
+as_user(A, "alice@example.com")
+cur.execute("update public.user_privacy_settings set share_display_name = false where user_id = %s", (G,))
+check("a friend cannot change someone else's privacy settings", cur.rowcount == 0, f"rowcount={cur.rowcount}")
+reset_role()
+as_user(E, "erin@example.com")
+cur.execute("select count(*) from public.user_privacy_settings where user_id = %s", (G,))
+check("other members cannot read someone's privacy settings", cur.fetchone()[0] == 0)
+reset_role()
+
+as_user(G, "gina@example.com")
+cur.execute("update public.user_privacy_settings set share_streak = true where user_id = %s", (G,))
+check("owner can switch on streak sharing", cur.rowcount == 1)
+reset_role()
+row = card_of(A, "alice@example.com", G)
+check("friend sees a shared streak (consecutive days ending today)", row is not None and row[2] == 3, str(row))
+
+as_user(G, "gina@example.com")
+cur.execute("update public.user_privacy_settings set share_display_name = false where user_id = %s", (G,))
+reset_role()
+row = card_of(A, "alice@example.com", G)
+check("hidden display name is null in friend_cards", row is not None and row[0] is None and row[1] == "gina_g", str(row))
+check("hidden display name falls back to @username in my_friendships",
+      friendship_name(A, "alice@example.com", G) == ("@gina_g", "gina_g"), str(friendship_name(A, "alice@example.com", G)))
+
+as_user(G, "gina@example.com")
+cur.execute("update public.user_privacy_settings set share_username = false where user_id = %s", (G,))
+reset_role()
+row = card_of(A, "alice@example.com", G)
+check("hidden username is null in friend_cards", row is not None and row[1] is None, str(row))
+check("name and username both hidden shows a neutral label",
+      friendship_name(A, "alice@example.com", G) == ("A learner", None), str(friendship_name(A, "alice@example.com", G)))
+
+as_user(E, "erin@example.com")
+cur.execute("select count(*) from public.find_member('gina_g')")
+check("a hidden username cannot be searched", cur.fetchone()[0] == 0)
+cur.execute("select user_id, username, display_name from public.find_member('code-gina-1')")
+found = cur.fetchall()
+check("invitation code still finds the member, without hidden fields",
+      len(found) == 1 and str(found[0][0]) == G and found[0][1] is None and found[0][2] == "A learner", str(found))
+cur.execute("select count(*) from public.friend_cards where user_id = %s", (G,))
+check("non-friend still sees no card", cur.fetchone()[0] == 0)
+reset_role()
+
+row = card_of(G, "gina@example.com", G)
+check("owner always sees their own name and username", row is not None and row[0] == "Gina G" and row[1] == "gina_g", str(row))
+
+# Names in conversations and the leaderboard follow the same rule (F is A's friend with a conversation).
+reset_role()
+cur.execute("update public.user_profiles set display_name = 'Fran F' where id = %s", (F,))
+as_user(F, "fran@example.com")
+cur.execute("update public.user_privacy_settings set share_display_name = false where user_id = %s", (F,))
+reset_role()
+as_user(A, "alice@example.com")
+cur.execute("select other_display_name from public.my_conversations() where other_id = %s", (F,))
+check("conversation list respects a hidden display name", [r[0] for r in cur.fetchall()] == ["@fran_f"])
+reset_role()
+# F was blocked by A in the messaging section, so use G (accepted friend, name and username hidden).
+cur.execute("update public.user_privacy_settings set leaderboard_opt_in = true where user_id = %s", (G,))
+as_user(A, "alice@example.com")
+cur.execute("select display_name, username from public.friend_leaderboard() where user_id = %s", (G,))
+check("leaderboard respects hidden name and username", cur.fetchall() == [("A learner", None)])
+cur.execute("select display_name from public.friend_leaderboard() where is_me")
+check("own leaderboard row keeps the real display name", [r[0] for r in cur.fetchall()] != ["A learner"])
+reset_role()
+
+# Streak resets when the latest study day is older than yesterday.
+cur.execute("update public.activity_completions set completed_at = completed_at - interval '3 days' where user_id = %s", (G,))
+row = card_of(A, "alice@example.com", G)
+check("a broken streak shows 0", row is not None and row[2] == 0, str(row))
+
+as_user(G, "gina@example.com")
+cur.execute("update public.user_privacy_settings set share_streak = false where user_id = %s", (G,))
+reset_role()
+row = card_of(A, "alice@example.com", G)
+check("switching streak sharing off hides it again", row is not None and row[2] is None, str(row))
 
 # ---- Summary ---------------------------------------------------------------
 conn.close()

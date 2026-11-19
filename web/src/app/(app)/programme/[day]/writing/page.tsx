@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { PROGRAMME_DAYS, loadCurriculumDay } from "@/lib/programme";
 import { promptForDay, taskForDay } from "@/lib/writing-prompts";
 import { WritingEditor } from "./writing-editor";
+import { WritingFeedbackPanel } from "./writing-feedback-panel";
 import { StartOnMount } from "../start-on-mount";
 
 export const metadata: Metadata = { title: "Writing" };
@@ -24,7 +25,7 @@ export default async function WritingPage({ params }: { params: Promise<{ day: s
     data: { user },
   } = await supabase.auth.getUser();
 
-  const [{ data: draft }, { data: history }] = await Promise.all([
+  const [{ data: draft }, { data: history }, { data: lastSubmitted }] = await Promise.all([
     supabase
       .from("writing_submissions")
       .select("body, time_spent_seconds")
@@ -40,6 +41,17 @@ export default async function WritingPage({ params }: { params: Promise<{ day: s
       .eq("status", "submitted")
       .order("submitted_at", { ascending: false })
       .limit(10),
+    // Latest submitted answer for this day's task, for the automated checks.
+    supabase
+      .from("writing_submissions")
+      .select("body")
+      .eq("user_id", user!.id)
+      .eq("day_number", day)
+      .eq("task_type", task)
+      .eq("status", "submitted")
+      .order("submitted_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
   ]);
 
   return (
@@ -64,7 +76,17 @@ export default async function WritingPage({ params }: { params: Promise<{ day: s
         <p className="whitespace-pre-line leading-relaxed">{prompt.prompt}</p>
       </section>
 
+      {lastSubmitted?.body ? (
+        <WritingFeedbackPanel
+          text={lastSubmitted.body}
+          task={task}
+          minWords={prompt.minWords}
+          title="Feedback on your submitted answer"
+        />
+      ) : null}
+
       <WritingEditor
+        task={task}
         day={day}
         minWords={prompt.minWords}
         initialBody={draft?.body ?? ""}
@@ -90,7 +112,8 @@ export default async function WritingPage({ params }: { params: Promise<{ day: s
           <p className="text-sm text-[var(--text-muted)]">No submitted attempts yet.</p>
         )}
         <p className="mt-4 text-xs text-[var(--text-faint)]">
-          Feedback on these attempts is not available yet. Automated estimates will be labelled as such when added.
+          Feedback here is automated text checking (length, paragraphs, common phrases), not an IELTS band
+          score. Teacher or AI feedback is not available.
         </p>
       </section>
     </div>

@@ -3,9 +3,11 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { saveWritingDraft, submitWriting } from "../actions";
 import { countWords } from "@/lib/writing-prompts";
+import { WritingFeedbackPanel } from "./writing-feedback-panel";
 
 type Props = {
   day: number;
+  task: "task1" | "task2";
   minWords: number;
   initialBody: string;
   initialSeconds: number;
@@ -19,7 +21,7 @@ function fmt(total: number) {
   return `${m}:${s}`;
 }
 
-export function WritingEditor({ day, minWords, initialBody, initialSeconds }: Props) {
+export function WritingEditor({ day, task, minWords, initialBody, initialSeconds }: Props) {
   const [body, setBody] = useState(initialBody);
   const [savedSeconds, setSavedSeconds] = useState(initialSeconds);
   const [sessionSeconds, setSessionSeconds] = useState(0);
@@ -69,7 +71,15 @@ export function WritingEditor({ day, minWords, initialBody, initialSeconds }: Pr
     if (!dirty.current) return;
     setStatus("saving");
     const snapshot = latest.current;
-    const res = await saveWritingDraft(day, snapshot.body, snapshot.seconds);
+    let res: Awaited<ReturnType<typeof saveWritingDraft>>;
+    try {
+      res = await saveWritingDraft(day, snapshot.body, snapshot.seconds);
+    } catch {
+      // Network drop or server unreachable: keep the text and say so.
+      setStatus("error");
+      setMessage("Could not reach the server. Your text is still here; it will save when you type again.");
+      return;
+    }
     if (res.ok) {
       dirty.current = false;
       setSavedSeconds(snapshot.seconds);
@@ -91,7 +101,14 @@ export function WritingEditor({ day, minWords, initialBody, initialSeconds }: Pr
     if (timer.current) clearTimeout(timer.current);
     setMessage("");
     startTransition(async () => {
-      const res = await submitWriting(day, body, totalSeconds);
+      let res: Awaited<ReturnType<typeof submitWriting>>;
+      try {
+        res = await submitWriting(day, body, totalSeconds);
+      } catch {
+        setStatus("error");
+        setMessage("Could not reach the server. Nothing was submitted; please try again.");
+        return;
+      }
       setMessage(res.message);
       if (res.ok) {
         dirty.current = false;
@@ -141,6 +158,17 @@ export function WritingEditor({ day, minWords, initialBody, initialSeconds }: Pr
 
       {message && status !== "error" ? (
         <p className={`text-sm ${submitted ? "text-[var(--success)]" : "text-[var(--danger)]"}`}>{message}</p>
+      ) : null}
+
+      {!submitted && words > 0 ? (
+        <details className="group rounded-xl border border-[var(--border)]">
+          <summary className="cursor-pointer select-none px-4 py-3 text-sm font-medium text-[var(--text-muted)] hover:text-[var(--text)]">
+            Automated checks while you write
+          </summary>
+          <div className="border-t border-[var(--border)]">
+            <WritingFeedbackPanel text={body} task={task} minWords={minWords} title="Live checks" bare />
+          </div>
+        </details>
       ) : null}
     </section>
   );

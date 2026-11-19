@@ -22,7 +22,13 @@ export type FriendRow = {
   i_blocked: boolean;
 };
 
-export type CardRow = { user_id: string; target_band: number | null; programme_day: number | null };
+export type CardRow = {
+  user_id: string;
+  target_band: number | null;
+  programme_day: number | null;
+  /** Null when the friend keeps it private, or before migration 0012. */
+  study_streak?: number | null;
+};
 
 type Found = { user_id: string; username: string | null; display_name: string };
 
@@ -101,7 +107,9 @@ export function FriendsClient({
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border)] p-4">
               <div>
                 <p className="font-medium">{found.display_name}</p>
-                <p className="text-sm text-[var(--text-muted)]">{found.username ? `@${found.username}` : "No username set"}</p>
+                {found.username && found.display_name !== `@${found.username}` ? (
+                  <p className="text-sm text-[var(--text-muted)]">@{found.username}</p>
+                ) : null}
               </div>
               <button
                 type="button"
@@ -161,6 +169,7 @@ export function FriendsClient({
                   ? [
                       card.target_band !== null ? `Target band ${card.target_band}` : null,
                       card.programme_day !== null ? `Day ${card.programme_day}` : null,
+                      card.study_streak != null ? `${card.study_streak}-day streak` : null,
                     ]
                       .filter(Boolean)
                       .join(" · ") || "Nothing shared"
@@ -202,7 +211,8 @@ function Row({
     <div className="card flex flex-wrap items-center justify-between gap-3 p-4">
       <div>
         <p className="font-medium">{name}</p>
-        <p className="text-sm text-[var(--text-muted)]">{username ? `@${username}` : "No username"}</p>
+        {/* The name is already "@username" when the display name is hidden; do not repeat it. */}
+        {username && name !== `@${username}` ? <p className="text-sm text-[var(--text-muted)]">@{username}</p> : null}
         {detail ? <p className="mt-1 text-xs text-[var(--text-faint)]">{detail}</p> : null}
       </div>
       <div className="flex flex-wrap gap-2">{children}</div>

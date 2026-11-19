@@ -23,15 +23,12 @@ export default async function RoomPage({ params }: { params: Promise<{ id: strin
     supabase.rpc("my_friendships"),
   ]);
 
-  const names = await supabase.rpc("my_friendships");
+  const friendList = (friends ?? []) as { other_id: string; other_display_name: string; status: string }[];
   const nameById = new Map<string, string>();
-  for (const f of (names.data ?? []) as { other_id: string; other_display_name: string }[]) {
-    nameById.set(f.other_id, f.other_display_name);
-  }
+  for (const f of friendList) nameById.set(f.other_id, f.other_display_name);
   const active = (participants ?? []).filter((p) => p.left_at === null);
   const others = active.filter((p) => p.user_id !== user!.id);
-  const invitable = ((friends ?? []) as { other_id: string; other_display_name: string; status: string }[])
-    .filter((f) => f.status === "accepted" && !(participants ?? []).some((p) => p.user_id === f.other_id && p.left_at === null));
+  const invitable = friendList.filter((f) => f.status === "accepted" && !(participants ?? []).some((p) => p.user_id === f.other_id && p.left_at === null));
 
   return (
     <div className="space-y-8">

@@ -1,161 +1,111 @@
 ﻿# Project Status
 
-Last updated: 17 Nov 2026.
+Last updated: 19 Nov 2026 (after handoff tasks A, C–G, I and J).
 
-**Not deployed.** No public URL exists yet. Deployment needs accounts only the owner can create (see Blockers).
+**Not deployed.** No public URL exists yet. The remaining steps need the owner's accounts (see "Owner steps").
+**Not all work is committed.** The handoff work from 19 Nov (tasks A, C–G, I, J) is in the working tree, uncommitted.
 
 ## Summary
 
 | Area | Status |
 |---|---|
-| Materials inspection and inventory | Done |
-| Extracted knowledge base and unit index | Done (automated; page ranges need spot-checking) |
+| Materials inventory, extracted knowledge base, unit index | Done (automated; page ranges need spot-checking) |
 | 180-day curriculum data | Done (generated; 112 unit, 54 revision, 8 review, 5 mock, 1 readiness day) |
-| Database schema, RLS and access gate | Done and tested locally (28/28). **Not applied to a live Supabase project.** |
-| Next.js app shell, design system, auth routes | Done. Builds. **Not run against a live Supabase project.** |
-| Dashboard (real data) | Done. Shows nothing until a start date is set. |
-| Programme overview and day page | Done. Activities cannot be completed yet. |
-| Profile (username, bio, target band, start date) | Done. Saves to the database through RLS. |
-| PWA manifest, icons, service worker, offline page | Done. **Install and offline behaviour not tested in a browser.** |
-| Listening, Reading, Writing, Speaking, Vocabulary workspaces | **Not built** (shown as "coming soon") |
-| Progress, adaptive engine, diagnostics | Not built |
-| Friends, messages, leaderboard, achievements | Not built (schema for friends is in place) |
-| Speaking rooms, WebRTC calls | Not built |
-| AI assistant and AI assessment | Not built (optional by design) |
-| Admin dashboard | Not built (admin bootstrap SQL template exists) |
-| Deployment (Vercel), Google OAuth, Supabase project | **Blocked on owner accounts** |
+| Database schema and RLS, migrations 0001–0012 | Done; **124 / 124** checks pass locally. **Not applied to a live Supabase project** |
+| App shell, design system, navigation (desktop sidebar, mobile bar with "More" sheet), light and dark themes | Done; checked at phone and desktop width in a desktop browser |
+| Dashboard, programme overview, day page with explicit completion | Done |
+| Reading | Done: 30 original passages, 150 questions, server scoring |
+| Listening | Built: 3 original scripts, server scoring, transcript after submit. **Unusable until the MP3s are supplied** |
+| Writing | Done: 60 prompts (30 per task), drafts, submit, history, automated checks (not a band) |
+| Speaking | Done: 30 cue cards with Part 3, 30 Part 1 sets, timers, self-reported completion. No recording |
+| Vocabulary | Done: 104 words, five a day, learned/difficult status. No spaced repetition |
+| Diagnostic and estimated band range | Done (migration 0011). Listening part needs its two MP3s |
+| Progress | Done, from saved activity only |
+| Friends, privacy toggles | Done (0005, 0012) |
+| Messages | Done (0007); realtime via 0010 with polling fallback and a status line |
+| Speaking rooms (WebRTC audio) | Done (0009); STUN only. **Never tested with two real accounts** |
+| Leaderboard and achievements | Done (0006, 0009); opt-in |
+| Admin | Done (0008) at `/admin`, administrators only |
+| PWA | Done; install and offline checked on a production build in desktop Chrome. **Not tested on a phone** |
+| Security headers | Done (`web/next.config.ts`); no Content-Security-Policy yet |
+| AI features | Not built (task H: needs the owner to choose and approve a provider) |
+| Deployment | **Waiting for the owner** (`DEPLOYMENT.md`) |
 
-## Milestones
-
-### Milestone 1: Discovery and planning, done
-- [x] Inspected Downloads; identified four Mindset for IELTS PDFs from 17 Nov 2026, 09:17–09:18 (`MATERIALS_INVENTORY.md`).
-- [x] Extracted all text (766 pages, real text layer, no OCR). Kept originals untouched.
-- [x] Built unit and skill page index for Levels 1–3 (`knowledge/index/units.json`).
-- [x] Curriculum architecture and 180-day plan (`CURRICULUM_PLAN.md`, `curriculum/programme_180.json`).
-- [x] Database design (`DATABASE_DESIGN.md`) and architecture (`ARCHITECTURE.md`).
-
-### Milestone 2: Foundation, mostly done
-- [x] Next.js 16, TypeScript, Tailwind, Dark Neo tokens.
-- [x] Supabase Auth code (Google sign-in, callback, sign-out), access gate, not-approved page.
-- [x] Allowlist: `allowed_emails`, `is_member()`, `before-user-created` hook (SQL).
-- [x] Migrations 0001 (schema, RLS) and 0002 (curriculum seed). Parsed with pglast; RLS tested on PostgreSQL.
-- [x] Responsive navigation: sidebar on desktop, bottom bar on mobile.
-- [ ] Live Supabase project, migrations applied, hook registered.
-- [ ] Google OAuth configured in Google Cloud and Supabase.
-
-### Milestone 3: Daily learning, partly done
-- [x] Daily dashboard, programme overview, day page with activity status.
-- [x] Activity start (in_progress) and explicit completion (migration 0003 + actions).
-- [x] Writing workspace: autosave drafts, word count against IELTS minimum, time on task, submit, submitted history. Authored prompts only.
-- [x] Speaking: Part 2 cue card, 1 + 2 minute timers, completion as self-report. Authored prompts only.
-- [ ] Listening and Reading: no content loaded, so no completion is possible.
-- [ ] Vocabulary (spaced repetition): no vocabulary set yet.
-
-### Milestone 4: Progress and adaptation, not started
-### Milestone 5: Community (friends, messages, leaderboard, achievements), not started
-### Milestone 6: Speaking rooms and calls, not started
-### Milestone 7: AI features (optional), not started
-### Milestone 8: Testing, partly done
-- [x] RLS and migrations: `tools/test_rls.py` (28 checks, pass).
-- [x] TypeScript check and production build pass.
-- [x] Unauthenticated routing: protected routes redirect to `/login` (307); public pages return 200.
-- [ ] Google sign-in end to end.
-- [ ] Access restriction with a real unapproved Google account.
-- [ ] Mobile layout visually checked on a phone-width viewport. Attempted in Chrome (Browser 1): page navigation worked, but screenshots timed out, so not verified.
-- [ ] PWA install and offline checks.
-### Milestone 9: Production deployment, not done
-
-## Verified
+## Verified on 19 Nov 2026
 
 | Check | Result | How |
 |---|---|---|
-| TypeScript | Pass | `npx tsc --noEmit` |
-| Production build | Pass | `npx next build` (Next 16.4.6) |
-| SQL parses | Pass | `pglast` on 0001 and 0002 |
-| RLS, isolation, membership, hook, friendships, blocks, private writing | 28 / 28 pass | `python -I tools/test_rls.py` against embedded PostgreSQL |
-| Unauthenticated routes | As expected | Built server on port 3100: `/dashboard`, `/programme`, `/listening` → 307; `/login`, `/offline`, `/not-approved`, manifest, icons, `sw.js` → 200 |
+| Database rules (membership, isolation, auth hook, friendships, blocks, cards, writing, reading, vocabulary, leaderboard, messaging, admin, rooms, achievements, diagnostic, privacy toggles) | **124 / 124 pass** | `python -I tools\test_rls.py` (embedded PostgreSQL with a simulated `auth` schema) |
+| Authored content (30 passages, 150 questions, 104 words, 30 cue cards, 30 Part 1 sets, 30 + 30 writing prompts; unique ids; valid answers; every item reached in 180 days) | 0 failures | `node ..\tools\check_content.mjs` from `web/` |
+| TypeScript | Pass | `tsc --noEmit` |
+| Lint | 0 errors, 3 warnings (unused `myId` prop and a stale disable comment in `speaking-rooms/[id]/call-room.tsx`; `window.location.href` in `login/login-button.tsx`). The speaking-timer effect error was fixed in task J | `eslint src` |
+| Production build | Pass, 33 routes, no warnings | `next build` (Next 16.4.6) |
+| Secrets | None in tracked or untracked files; `.env.local` ignored | `git grep` for key patterns |
+| PWA | Manifest, icons (192/512, maskable safe zone), service worker active, cache holds only shell files, offline page served with the server stopped | `next start -p 3100`, Chrome |
+| Screens in a browser (signed in, non-admin account) | Dashboard, programme, day pages, reading, writing, speaking, diagnostic, progress, profile with privacy toggles, friends, messages list, speaking-rooms list, 404, offline; light and dark; 375 px and desktop | Chrome ("Browser 2"), same-origin iframes for phone width |
 
 ## Not verified
 
-- Anything that needs the live Supabase service: sign-in, the auth hook, the `handle_new_member` trigger on real `auth.users`, Supabase's own RLS behaviour, real JWT claims.
-- Any visual layout (desktop or mobile). The build passes, but no screenshot has been reviewed.
-- PWA installation prompt, service worker caching in a real browser.
+- Anything that needs the live Supabase service: Google sign-in end to end, the auth hook, the `handle_new_member`
+  trigger on real `auth.users`, Supabase's own RLS and Realtime behaviour, real JWT claims. (The test account in the
+  browser was signed in against the owner's project, but migrations 0004–0012 are not applied there yet, so new tables
+  show their "not switched on yet" states.)
+- Submitting a diagnostic and saving a privacy toggle against the real database (would change real data).
+- The conversation view and a speaking-room call: the test account has no friends. Needs two approved accounts,
+  ideally on two devices and networks.
+- Listening playback (no audio).
+- PWA install and layout on a real Android phone and iPhone.
+- `/admin` with an administrator account (the test account is not an admin, so it correctly gets 404).
 
-## Blockers (owner action required)
+## Owner steps
 
-1. **Supabase project (free).** Create one at supabase.com. Then:
-   - Copy the project URL and anon/publishable key into `web/.env.local` (see `web/.env.example`).
-   - Run `supabase/migrations/0001_init.sql`, then `0002_seed_curriculum.sql` in the SQL editor.
-   - Edit `supabase/seed_admin.template.sql` with your admin email (lower case), run it, and sign in once with that Google account.
-2. **Auth hook.** Supabase → Authentication → Hooks → *Before user created* → `public.hook_before_user_created`. This stops anyone outside the allowlist from creating an account.
-3. **Google sign-in (free).** Google Cloud Console → OAuth client (Web). Redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback`. Paste the client ID and secret into Supabase → Authentication → Providers → Google. Enable the provider.
-4. **Supabase redirect URLs.** Add `http://localhost:3000/auth/callback` and the Vercel URL `https://<your-app>.vercel.app/auth/callback`. Set the Site URL to the Vercel URL.
-5. **Hosting (free).** A Vercel Hobby account, and a GitHub repository (or Vercel CLI deploy). Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in Vercel project settings. Vercel Hobby is for personal, non-commercial use.
-6. **Copyright decision.** The Mindset books are commercial. The plan keeps book text out of the deployed app and out of the repository. Confirm this approach before going further.
-7. **Audio.** Listening exercises can play only audio you provide. No recordings were found in the downloads.
+1. Supabase SQL editor: run migrations `0004` … `0012` in order, whole files (0001–0003 are already applied).
+   Then confirm `messages` is in Database → Publications (`supabase_realtime`).
+2. Add the listening MP3s listed in `web/public/audio/README.txt` (three practice sets and `diagnostic-a`/`-b`).
+   This also unblocks task B's remaining check.
+3. Two-account test: friend request, privacy toggles, messages (status line should say "Live"), speaking-room call.
+4. Deploy following `DEPLOYMENT.md` (Vercel root `web`, two environment variables, Supabase redirect URLs).
+5. Decide on optional items: an AI provider (task H), a TURN relay for strict networks (may cost money), a
+   Content-Security-Policy.
+6. Commit the 19 Nov work after review.
 
 ## Decisions taken without asking
 
-- Target path for the app: `C:\Users\hasan.soliyev\ielts-6-8`.
-- Node 26 LTS installed as a portable zip under `tools\node`, not system-wide (the MSI installer was waiting on an administrator prompt).
-- The four Mindset books (Foundation, Levels 1–3) are the course source. The Solutions general-English books were excluded.
-- Levels 2 and 3 carry the 180 days; Level 1 is for review; Foundation is reference only.
-- Citations use PDF page indices, not printed folio numbers (not yet verified against the printed numbers).
-- Unit 5 titles came from the contents pages (OCR read them as "OS").
-- Auth uses `proxy.ts` (Next 16) for redirects; RLS is the security boundary.
-- Every page is request-time rendered (`cacheComponents` requires it).
-- Service worker caches no authenticated content.
-- Friend cards come from a view that filters on `is_member()` and friendship, not from direct table reads.
+- Target path for the app: `C:\Users\hasan.soliyev\ielts-6-8`. Node 26 and Git are portable installs under
+  `C:\Users\hasan.soliyev\tools`, not on PATH.
+- The four Mindset books (Foundation, Levels 1–3) are the course source; Levels 2 and 3 carry the 180 days, Level 1 is
+  review, Foundation is reference only. Citations use PDF page indices.
+- No book text in the app or the repository; every passage, prompt, word example and script is original and labelled
+  "authored".
+- RLS is the security boundary; `proxy.ts` only redirects. Friends read only `friend_cards` and functions that apply
+  the owner's privacy settings.
+- The service worker caches no authenticated content.
+- Estimated bands are always a range at least one band wide, labelled as not an official result, and never shared
+  with friends or used for ranking.
+- Display name and username default to visible (as before 0012); every other sharing option defaults to private.
+- Calls stay STUN-only until the owner approves a relay.
 
 ## Known gaps
 
-- Git is not installed, so the project is not under version control yet. Install Git and run `git init` before the first commit.
-- Vocabulary items not yet extracted or reviewed. No vocabulary is shown.
-- Some units (for example Level 2 Unit 1) have no Listening pages in the parser's output. The fallback needs implementing in the curriculum loader.
-- Day timing uses the server's calendar date, not the learner's time zone.
-- Mock exams and full-length papers do not exist yet. Any that are added must be labelled as supplementary.
-- The `hook_before_user_created` function has not been run against Supabase's real auth service.
+- Day counting uses the server's calendar date, not each learner's time zone; friends' streaks count UTC days.
+- Some units (for example Level 2 Unit 1) have no Listening pages in the parser's output; curriculum citations for
+  those days need checking.
+- Mock exams and full-length papers do not exist. Any that are added must be labelled supplementary.
+- Vocabulary has no spaced-repetition schedule.
+- Speaking has no recording, playback or feedback.
+- Automated writing checks are heuristics, not marking.
 
-## Next steps (in order)
+## Handoff log (19 Nov 2026)
 
-1. Owner completes blockers 1–4 (about 20 minutes on free accounts).
-2. Verify sign-in with an approved Google account, then with an unapproved one.
-3. Milestone 3: activity workspace with explicit completion; Listening, Reading, Writing first.
-4. Deploy to Vercel and test from a separate browser session and a phone.
-
-
-## Update: 19 Nov 2026 (build round 2)
-
-Built and committed (migrations 0004–0008 must be applied in order in the Supabase SQL editor):
-- Reading: three authored passages, scored on the server, objective score saved on submit.
-- Vocabulary: five authored words per day, per-word learned/difficult status, completion gate.
-- Friends: search by username or invitation code, requests, accept/decline/cancel, remove, block/unblock. Rules enforced by a database trigger (migration 0005).
-- Progress page from saved activity only.
-- Leaderboard: friends-only, opt-in, aggregate counts only (migration 0006). Achievements derived from saved activity.
-- Messaging between accepted, unblocked friends with read markers; polling every 5 seconds (migration 0007).
-- Administrator overview and member approval at /admin (migration 0008). Admin is not linked from the menu and is hidden from non-admins.
-
-Database checks: 79 of 79 pass (tools/test_rls.py).
-Production build and TypeScript check pass.
-
-Not built: speaking rooms and audio calls (WebRTC signalling), listening (no audio available), realtime message delivery (polling for now), sharing achievements with friends, AI features.
-
-Not verified in a browser: the new screens (friends, progress, leaderboard, messages, admin).
-
-## Update: build round 3
-
-Built and committed (apply migrations 0004–0009 in order in the Supabase SQL editor):
-- Speaking rooms (migration 0009): create a room, invite an accepted friend, one-to-one audio call via WebRTC. Signalling rows are deleted once read. Calls are not recorded. STUN only; no TURN relay, so some networks will fail to connect and the page says so.
-- Settings page: opt-in switch to share achievements with accepted friends (off by default). The friend-facing achievements view is NOT built yet; the data function exists (friend_achievements).
-- Database checks: 89 of 89 pass (tools/test_rls.py).
-- Production build and TypeScript check pass.
-
-Still not built:
-- Listening module (needs user-supplied audio; none is included).
-- Live message delivery (polling every 5 seconds for now).
-- Friend achievements view; writing an achievement row when a milestone is reached.
-- TURN relay server (needed for calls on strict networks).
-- AI features.
-- Vercel deployment and PWA testing on a device.
-
-Not verified in a browser: all new screens, and the live audio call (needs two real accounts and two devices).
+| Task | Result |
+|---|---|
+| A. Screen checks | Contrast tokens fixed, mobile "More" sheet, themed 404, route loading skeleton, request-time fix for Supabase auth |
+| B. Listening | Built earlier; waiting for the owner's MP3s |
+| C. Writing feedback | `lib/writing-feedback.ts`, live and post-submit panels; network errors handled |
+| D. Diagnostic | Migration 0011, two forms, band-range estimate, `/diagnostic`, Progress tile, Dashboard prompt |
+| E. Content | Reading 30, vocabulary 104, speaking 30 + 30, writing 30 + 30; `tools/check_content.mjs`; writing rotation now reaches every prompt |
+| F. Messages and rooms | Duplicate query removed, safer call polling, strict-network wording, realtime status line, Enter to send |
+| G. Privacy | Migration 0012, profile toggles, 20 new database checks |
+| H. AI | Not started (needs owner approval) |
+| I. Deployment and PWA | `DEPLOYMENT.md`, security headers, production build and offline check |
+| J. Documentation | `README.md` and this file rewritten |
