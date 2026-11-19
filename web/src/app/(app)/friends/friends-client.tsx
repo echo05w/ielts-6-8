@@ -60,7 +60,11 @@ export function FriendsClient({
     startTransition(async () => {
       const res = await fn();
       setMessage(res.message);
-      if (res.ok) router.refresh();
+      if (res.ok) {
+        // The search result's "Send request" button is stale once any action succeeds.
+        setFound(null);
+        router.refresh();
+      }
     });
   }
 

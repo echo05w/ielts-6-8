@@ -44,22 +44,37 @@ export function ConversationView({
   // Polling below stays as a fallback if the realtime connection drops.
   useEffect(() => {
     const supabase = createClient();
-    const channel = supabase
-      .channel(`conversation-${conversationId}`)
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "messages", filter: `conversation_id=eq.${conversationId}` },
-        () => {
-          setConfirmed(true);
-          router.refresh();
-        },
-      )
-      .subscribe((status) => {
-        if (status === "SUBSCRIBED") setLive("live");
-        else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") setLive("polling");
-      });
+    let cancelled = false;
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+
+    void (async () => {
+      // Realtime applies RLS as the signed-in user, so the socket must carry the user's access token.
+      // Without it the channel still reports SUBSCRIBED but every INSERT is filtered out (seen live on
+      // 20 Nov 2026: messages only arrived through the 30 s safety poll).
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (session?.access_token) await supabase.realtime.setAuth(session.access_token);
+      if (cancelled) return;
+      channel = supabase
+        .channel(`conversation-${conversationId}`)
+        .on(
+          "postgres_changes",
+          { event: "INSERT", schema: "public", table: "messages", filter: `conversation_id=eq.${conversationId}` },
+          () => {
+            setConfirmed(true);
+            router.refresh();
+          },
+        )
+        .subscribe((status) => {
+          if (status === "SUBSCRIBED") setLive("live");
+          else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") setLive("polling");
+        });
+    })();
+
     return () => {
-      void supabase.removeChannel(channel);
+      cancelled = true;
+      if (channel) void supabase.removeChannel(channel);
     };
   }, [conversationId, router]);
 
