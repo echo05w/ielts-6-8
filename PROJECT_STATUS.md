@@ -123,3 +123,21 @@ Last updated: 17 Nov 2026.
 3. Milestone 3: activity workspace with explicit completion; Listening, Reading, Writing first.
 4. Deploy to Vercel and test from a separate browser session and a phone.
 
+
+## Update: 19 Nov 2026 (build round 2)
+
+Built and committed (migrations 0004–0008 must be applied in order in the Supabase SQL editor):
+- Reading: three authored passages, scored on the server, objective score saved on submit.
+- Vocabulary: five authored words per day, per-word learned/difficult status, completion gate.
+- Friends: search by username or invitation code, requests, accept/decline/cancel, remove, block/unblock. Rules enforced by a database trigger (migration 0005).
+- Progress page from saved activity only.
+- Leaderboard: friends-only, opt-in, aggregate counts only (migration 0006). Achievements derived from saved activity.
+- Messaging between accepted, unblocked friends with read markers; polling every 5 seconds (migration 0007).
+- Administrator overview and member approval at /admin (migration 0008). Admin is not linked from the menu and is hidden from non-admins.
+
+Database checks: 79 of 79 pass (tools/test_rls.py).
+Production build and TypeScript check pass.
+
+Not built: speaking rooms and audio calls (WebRTC signalling), listening (no audio available), realtime message delivery (polling for now), sharing achievements with friends, AI features.
+
+Not verified in a browser: the new screens (friends, progress, leaderboard, messages, admin).
