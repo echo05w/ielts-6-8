@@ -11,15 +11,15 @@ The handoff work from 19 Nov (tasks A, C–G, I, J) is committed locally (`d5560
 |---|---|
 | Materials inventory, extracted knowledge base, unit index | Done (automated; page ranges need spot-checking) |
 | 180-day curriculum data | Done (generated; 112 unit, 54 revision, 8 review, 5 mock, 1 readiness day) |
-| Database schema and RLS, migrations 0001–0012 | Done; **124 / 124** checks pass locally. **Not applied to a live Supabase project** |
+| Database schema and RLS, migrations 0001–0012 | Done; **124 / 124** checks pass locally. **Applied to the live project on 19 Nov** (17 tables, all with RLS; `messages` in `supabase_realtime`) |
 | App shell, design system, navigation (desktop sidebar, mobile bar with "More" sheet), light and dark themes | Done; checked at phone and desktop width in a desktop browser |
 | Dashboard, programme overview, day page with explicit completion | Done |
 | Reading | Done: 30 original passages, 150 questions, server scoring |
-| Listening | Built: 3 original scripts, server scoring, transcript after submit. **Unusable until the MP3s are supplied** |
+| Listening | Done: 3 original scripts, server scoring, transcript after submit. Audio is a **placeholder** (Windows "Zira" voice, `tools/audio/`); replace with better recordings |
 | Writing | Done: 60 prompts (30 per task), drafts, submit, history, automated checks (not a band) |
 | Speaking | Done: 30 cue cards with Part 3, 30 Part 1 sets, timers, self-reported completion. No recording |
 | Vocabulary | Done: 104 words, five a day, learned/difficult status. No spaced repetition |
-| Diagnostic and estimated band range | Done (migration 0011). Listening part needs its two MP3s |
+| Diagnostic and estimated band range | Done (migration 0011), with placeholder listening audio |
 | Progress | Done, from saved activity only |
 | Friends, privacy toggles | Done (0005, 0012) |
 | Messages | Done (0007); realtime via 0010 with polling fallback and a status line |
@@ -46,23 +46,21 @@ The handoff work from 19 Nov (tasks A, C–G, I, J) is committed locally (`d5560
 
 ## Not verified
 
-- Anything that needs the live Supabase service: Google sign-in end to end, the auth hook, the `handle_new_member`
-  trigger on real `auth.users`, Supabase's own RLS and Realtime behaviour, real JWT claims. (The test account in the
-  browser was signed in against the owner's project, but migrations 0004–0012 are not applied there yet, so new tables
-  show their "not switched on yet" states.)
+- Supabase's own RLS and Realtime behaviour with two real accounts. Migrations 0004–0012 were applied on 19 Nov; the
+  signed-in test account then loaded profile (all privacy switches enabled), vocabulary, friends, messages, speaking
+  rooms, diagnostic, leaderboard, achievements and progress without errors.
 - Submitting a diagnostic and saving a privacy toggle against the real database (would change real data).
 - The conversation view and a speaking-room call: the test account has no friends. Needs two approved accounts,
   ideally on two devices and networks.
-- Listening playback (no audio).
+- Submitting a listening set (playback checked: all five MP3s decode in Chrome and day 1 shows the player).
 - PWA install and layout on a real Android phone and iPhone.
 - `/admin` with an administrator account (the test account is not an admin, so it correctly gets 404).
 
 ## Owner steps
 
-1. Supabase SQL editor: run migrations `0004` … `0012` in order, whole files (0001–0003 are already applied).
-   Then confirm `messages` is in Database → Publications (`supabase_realtime`).
-2. Add the listening MP3s listed in `web/public/audio/README.txt` (three practice sets and `diagnostic-a`/`-b`).
-   This also unblocks task B's remaining check.
+1. ~~Run migrations 0004–0012~~ Done 19 Nov. (0001 had been re-run after 0003, which brought back the broad
+   `writing_own` policy; it was dropped again before 0004.)
+2. Optional: replace the placeholder listening MP3s with better recordings (same file names).
 3. Two-account test: friend request, privacy toggles, messages (status line should say "Live"), speaking-room call.
 4. Deploy following `DEPLOYMENT.md` (Vercel root `web`, two environment variables, Supabase redirect URLs).
 5. Decide on optional items: an AI provider (task H), a TURN relay for strict networks (may cost money), a
