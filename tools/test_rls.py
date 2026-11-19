@@ -25,6 +25,7 @@ MIGRATIONS = [
     os.path.join(ROOT, "supabase", "migrations", "0006_leaderboard.sql"),
     os.path.join(ROOT, "supabase", "migrations", "0007_messaging.sql"),
     os.path.join(ROOT, "supabase", "migrations", "0008_admin.sql"),
+    os.path.join(ROOT, "supabase", "migrations", "0009_rooms_achievements.sql"),
 ]
 
 DATA_DIR = os.path.join(os.environ.get("TEMP", r"C:\Temp"), "ielts_pg_data")
@@ -510,6 +511,66 @@ except psycopg.Error:
 reset_role()
 cur.execute("select count(*) from public.user_profiles where role = 'admin'")
 check("exactly one administrator in the test data", cur.fetchone()[0] == 1)
+
+# ---- Speaking rooms and achievements (migration 0009) ----------------------
+reset_role()
+G = str(uuid.uuid4())
+cur.execute("insert into auth.users (id, email, raw_user_meta_data) values (%s, 'gina@example.com', '{}')", (G,))
+cur.execute("insert into public.allowed_emails (email) values ('gina@example.com')")
+cur.execute("update public.user_profiles set username = 'gina_g' where id = %s", (G,))
+cur.execute("insert into public.friendships (requester_id, addressee_id, status) values (%s, %s, 'accepted')", (A, G))
+
+as_user(A, "alice@example.com")
+cur.execute("insert into public.speaking_rooms (created_by) values (%s) returning id", (A,))
+room = cur.fetchone()[0]
+cur.execute("insert into public.speaking_room_participants (room_id, user_id, joined_at) values (%s, %s, now())", (room, A))
+cur.execute("insert into public.speaking_room_participants (room_id, user_id) values (%s, %s)", (room, G))
+check("creator can invite an accepted friend", cur.rowcount == 1)
+try:
+    cur.execute("insert into public.speaking_room_participants (room_id, user_id) values (%s, %s)", (room, E))
+    check("creator cannot invite a non-friend", False, "insert succeeded")
+except psycopg.Error:
+    check("creator cannot invite a non-friend", True)
+    conn.rollback(); cur = conn.cursor()
+    as_user(A, "alice@example.com")
+cur.execute("insert into public.room_signals (room_id, from_user, to_user, kind, payload) values (%s, %s, %s, 'offer', '{\"sdp\":\"x\"}')", (room, A, G))
+check("participant can send call signalling to another participant", cur.rowcount == 1)
+reset_role()
+
+as_user(G, "gina@example.com")
+cur.execute("select kind from public.room_signals where room_id = %s", (room,))
+check("recipient reads the signal", [r[0] for r in cur.fetchall()] == ["offer"])
+cur.execute("select count(*) from public.speaking_rooms where id = %s", (room,))
+check("invited friend can see the room", cur.fetchone()[0] == 1)
+cur.execute("delete from public.room_signals where room_id = %s", (room,))
+check("recipient can delete a consumed signal", cur.rowcount == 1)
+reset_role()
+
+as_user(E, "erin@example.com")
+cur.execute("select count(*) from public.speaking_rooms where id = %s", (room,))
+check("non-participant cannot see the room", cur.fetchone()[0] == 0)
+try:
+    cur.execute("insert into public.room_signals (room_id, from_user, to_user, kind, payload) values (%s, %s, %s, 'ice', '{}')", (room, E, G))
+    check("non-participant cannot send signals into a room", False, "insert succeeded")
+except psycopg.Error:
+    check("non-participant cannot send signals into a room", True)
+    conn.rollback(); cur = conn.cursor()
+reset_role()
+
+# Shared achievements: only visible to accepted friends when sharing is on
+as_user(A, "alice@example.com")
+cur.execute("insert into public.user_achievements (user_id, achievement_id) values (%s, 'first-day')", (A,))
+reset_role()
+cur.execute("update public.user_privacy_settings set share_achievements = true where user_id = %s", (A,))
+as_user(G, "gina@example.com")
+cur.execute("select achievement_id from public.friend_achievements()")
+check("friend sees achievements the owner chose to share", [r[0] for r in cur.fetchall()] == ["first-day"])
+reset_role()
+cur.execute("update public.user_privacy_settings set share_achievements = false where user_id = %s", (A,))
+as_user(G, "gina@example.com")
+cur.execute("select count(*) from public.friend_achievements()")
+check("achievements stay private when sharing is off", cur.fetchone()[0] == 0)
+reset_role()
 
 # ---- Summary ---------------------------------------------------------------
 conn.close()
