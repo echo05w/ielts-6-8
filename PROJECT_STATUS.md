@@ -108,7 +108,10 @@ Google sign-in works end to end on production; 23 routes, the MP3s and the secur
   - Fixed: a callee who reloaded lost the call (signals are deleted when read). The caller re-sends the offer every
     4 s while ringing, rings for up to 60 s, and the 25 s connect timeout starts only after the answer.
   - Fixed: "End call" marked the user as left, which removed the callee from the room. Only "Leave room" does now.
-  - Still open: calls poll only while the tab is visible. A friend who has left a room cannot be invited to it
+  - Verified live (20 Nov, deploy 055f92b): callee reloaded while ringing, the re-sent call arrived about 20 s
+    later, both sides reached Connected with live remote audio, and the callee stayed in the room after the call.
+  - Still open: there is no hang-up signal. When one person ends the call, the other sees "Trying to recover…"
+    and then the strict-network message, which is wrong in that case. Calls poll only while the tab is visible. A friend who has left a room cannot be invited to it
     again (the app says so and suggests a new room). Signing out ends that account's sessions on every device
     (Supabase default sign-out scope).
 
