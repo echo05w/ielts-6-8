@@ -34,7 +34,7 @@ export const NAV_GROUPS: NavGroup[] = [
     title: "Account",
     items: [
       { href: "/profile", label: "Profile" },
-      { href: "/settings", label: "Settings", availableIn: "Milestone 5" },
+      { href: "/settings", label: "Settings" },
     ],
   },
 ];
