@@ -1,4 +1,5 @@
 import { formById, formatBand } from "@/lib/diagnostic";
+import { LocalTime } from "@/components/local-time";
 import { WritingFeedbackPanel } from "../programme/[day]/writing/writing-feedback-panel";
 
 type Answer = { id: string; given: string; isCorrect: boolean };
@@ -31,7 +32,7 @@ export function LatestResult({ attempt }: { attempt: Attempt }) {
     <section className="card space-y-6 p-5 md:p-6" aria-labelledby="diag-result">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="diag-result" className="eyebrow">
-          Latest result · {new Date(attempt.completed_at).toLocaleDateString()}
+          Latest result · <LocalTime iso={attempt.completed_at} mode="date" />
         </h2>
         <span className="rounded-md border border-[var(--border)] px-2 py-0.5 text-xs text-[var(--text-muted)]">
           Estimate · not an official IELTS result

@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ACTIVITIES, PROGRAMME_DAYS } from "@/lib/programme";
 import { formatBand } from "@/lib/diagnostic";
 import Link from "next/link";
+import { LocalTime } from "@/components/local-time";
 
 export const metadata: Metadata = { title: "Progress" };
 
@@ -100,9 +101,12 @@ export default async function ProgressPage() {
           <Stat
             label="Estimated band"
             value={`${formatBand(Number(diagnostic.band_low))}–${formatBand(Number(diagnostic.band_high))}`}
-            hint={`Estimate from the ${new Date(diagnostic.completed_at).toLocaleDateString()} diagnostic${
-              diagnostic.listening_total ? "" : " (reading only)"
-            } · not an official result`}
+            hint={
+              <>
+                Estimate from the <LocalTime iso={diagnostic.completed_at} mode="date" /> diagnostic
+                {diagnostic.listening_total ? "" : " (reading only)"} · not an official result
+              </>
+            }
             href="/diagnostic"
           />
         ) : (
@@ -135,7 +139,7 @@ export default async function ProgressPage() {
   );
 }
 
-function Stat({ label, value, hint, href }: { label: string; value: string; hint?: string; href?: string }) {
+function Stat({ label, value, hint, href }: { label: string; value: string; hint?: React.ReactNode; href?: string }) {
   const inner = (
     <>
       <p className="eyebrow">{label}</p>

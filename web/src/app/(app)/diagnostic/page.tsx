@@ -12,6 +12,7 @@ import {
 } from "@/lib/diagnostic";
 import { DiagnosticRunner } from "./diagnostic-runner";
 import { LatestResult, type Attempt } from "./result-card";
+import { LocalTime } from "@/components/local-time";
 
 export const metadata: Metadata = { title: "Diagnostic" };
 
@@ -78,7 +79,7 @@ export default async function DiagnosticPage({ searchParams }: { searchParams: P
                   {formatBand(a.band_low)}–{formatBand(a.band_high)} estimated
                   {a.programme_day ? ` · day ${a.programme_day}` : ""}
                 </span>
-                <span className="text-[var(--text-muted)]">{new Date(a.completed_at).toLocaleDateString()}</span>
+                <span className="text-[var(--text-muted)]"><LocalTime iso={a.completed_at} mode="date" /></span>
               </li>
             ))}
           </ul>

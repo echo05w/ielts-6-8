@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { markRead, sendMessage } from "../actions";
+import { LocalTime } from "@/components/local-time";
 
 type Msg = { id: string; sender_id: string; body: string; created_at: string };
 
@@ -141,7 +142,7 @@ export function ConversationView({
               >
                 <p>{m.body}</p>
                 <p className="mt-1 text-[10px] text-[var(--text-faint)]">
-                  {new Date(m.created_at).toLocaleString()}
+                  <LocalTime iso={m.created_at} />
                 </p>
               </div>
             </div>

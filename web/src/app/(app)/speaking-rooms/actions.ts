@@ -100,14 +100,21 @@ export async function sendSignal(
 /** Reads and removes the signals addressed to the caller in this room. */
 export async function receiveSignals(roomId: string): Promise<{
   ok: boolean;
-  signals: { id: number; from_user: string; kind: "offer" | "answer" | "ice"; payload: Record<string, unknown> }[];
+  signals: {
+    id: number;
+    from_user: string;
+    kind: "offer" | "answer" | "ice";
+    payload: Record<string, unknown>;
+    /** Milliseconds since the signal was stored (server clock), so the browser can skip stale offers. */
+    age_ms: number;
+  }[];
 }> {
   const { supabase, userId } = await currentUserId();
   if (!userId) return { ok: false, signals: [] };
 
   const { data, error } = await supabase
     .from("room_signals")
-    .select("id, from_user, kind, payload")
+    .select("id, from_user, kind, payload, created_at")
     .eq("room_id", roomId)
     .eq("to_user", userId)
     .order("id", { ascending: true })
@@ -120,5 +127,12 @@ export async function receiveSignals(roomId: string): Promise<{
       .delete()
       .in("id", data.map((s) => s.id));
   }
-  return { ok: true, signals: data as never };
+  const now = Date.now();
+  return {
+    ok: true,
+    signals: data.map(({ created_at, ...s }) => ({
+      ...s,
+      age_ms: Math.max(0, now - Date.parse(created_at as string)),
+    })) as never,
+  };
 }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { CreateRoomButton } from "./create-room-button";
+import { LocalTime } from "@/components/local-time";
 
 export const metadata: Metadata = { title: "Speaking Rooms" };
 
@@ -34,7 +35,7 @@ export default async function SpeakingRoomsPage() {
         ) : null}
         {(rooms ?? []).map((r) => (
           <Link key={r.id} href={`/speaking-rooms/${r.id}`} className="card flex items-center justify-between p-4 hover:bg-[var(--surface)]">
-            <span className="font-medium">Room from {new Date(r.created_at).toLocaleString()}</span>
+            <span className="font-medium">Room from <LocalTime iso={r.created_at} /></span>
             <span className="text-sm text-[var(--accent)]">Open</span>
           </Link>
         ))}

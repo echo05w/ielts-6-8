@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { setMemberApproval } from "./actions";
+import { LocalTime } from "@/components/local-time";
 
 type Member = { email: string; note: string | null; approved: boolean; added_at: string };
 
@@ -57,7 +58,7 @@ export function AdminMembers({ members }: { members: Member[] }) {
             <div className="min-w-0">
               <p className="truncate font-medium">{m.email}</p>
               <p className="text-xs text-[var(--text-faint)]">
-                {m.approved ? "Approved" : "Revoked"} · added {new Date(m.added_at).toLocaleDateString()}
+                {m.approved ? "Approved" : "Revoked"} · added <LocalTime iso={m.added_at} mode="date" />
               </p>
             </div>
             {m.approved ? (

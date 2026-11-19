@@ -11,6 +11,12 @@ const ICE_SERVERS: RTCIceServer[] = [{ urls: "stun:stun.l.google.com:19302" }];
 const CONNECT_TIMEOUT_MS = 25_000;
 const POLL_MS = 1000;
 /**
+ * Signals are deleted once read, so a callee who reloads would lose the offer. While ringing, the caller re-sends
+ * its local description (which by then carries the gathered ICE candidates) so a reloaded callee still sees the call.
+ */
+const OFFER_RESEND_MS = 4000;
+const OFFER_MAX_AGE_MS = 30_000;
+/**
  * Calls use STUN only (no TURN relay: a relay can cost money and needs the owner's approval).
  * Networks that block direct peer-to-peer traffic therefore cannot connect.
  */
@@ -76,6 +82,8 @@ export function CallRoom({
       if (!res.ok || !active) return;
       for (const s of res.signals) {
         if (s.kind === "offer") {
+          // Ignore offers while already in a call, and offers from a caller who has probably given up.
+          if (pc.current || s.age_ms > OFFER_MAX_AGE_MS) continue;
           offerSdp.current = s.payload as unknown as RTCSessionDescriptionInit;
           setIncomingOffer(true);
           setStatus("waiting");
@@ -98,6 +106,17 @@ export function CallRoom({
       clearInterval(id);
     };
   }, [roomId]);
+
+  // While ringing, re-send the offer until an answer arrives (see OFFER_RESEND_MS).
+  useEffect(() => {
+    if (status !== "calling" || !otherId) return;
+    const id = setInterval(() => {
+      const desc = pc.current?.localDescription;
+      if (!desc || hasRemote.current) return;
+      void sendSignal(roomId, otherId, "offer", desc.toJSON() as unknown as Record<string, unknown>);
+    }, OFFER_RESEND_MS);
+    return () => clearInterval(id);
+  }, [status, otherId, roomId]);
 
   // Clean up on leaving the page.
   useEffect(() => {
@@ -135,6 +154,7 @@ export function CallRoom({
         // Often temporary (Wi-Fi hand-over); WebRTC may recover on its own, and "failed" follows if not.
         setMessage("The connection dropped. Trying to recover…");
       } else if (conn.connectionState === "failed") {
+        teardown();
         setStatus("failed");
         setMessage(STRICT_NETWORK_HELP);
       }
@@ -142,6 +162,7 @@ export function CallRoom({
 
     timeout.current = setTimeout(() => {
       if (conn.connectionState !== "connected") {
+        teardown();
         setStatus("failed");
         setMessage(`The call did not connect in time. ${STRICT_NETWORK_HELP}`);
       }
@@ -195,14 +216,13 @@ export function CallRoom({
     }
   }
 
+  // Ending a call keeps both people in the room so they can call again; "Leave room" is the way out.
+  // (Before 20 Nov this also marked the user as left, which removed the callee from the room.)
   function endCall() {
     teardown();
     setStatus("ended");
     setSeconds(0);
-    startTransition(async () => {
-      await markLeft(roomId);
-      router.refresh();
-    });
+    setIncomingOffer(false);
   }
 
   function toggleMute() {
@@ -230,7 +250,7 @@ export function CallRoom({
         {status === "connected" ? <p className="font-mono text-2xl tabular-nums">{mm}:{ss}</p> : null}
 
         <div className="flex flex-wrap gap-3">
-          {otherId && (status === "idle" || status === "ended") ? (
+          {otherId && !incomingOffer && (status === "idle" || status === "ended" || status === "failed") ? (
             <button type="button" onClick={startCall} disabled={pending} className="btn-primary">Start call</button>
           ) : null}
           {incomingOffer ? (
@@ -239,7 +259,7 @@ export function CallRoom({
           {status === "connected" || status === "calling" || status === "connecting" ? (
             <button type="button" onClick={toggleMute} className="btn-ghost">{muted ? "Unmute" : "Mute"}</button>
           ) : null}
-          {status !== "idle" && status !== "waiting" && status !== "ended" ? (
+          {status === "calling" || status === "connecting" || status === "connected" ? (
             <button type="button" onClick={endCall} className="btn-ghost">End call</button>
           ) : null}
         </div>

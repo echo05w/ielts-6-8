@@ -10,6 +10,7 @@ import { StartOnMount } from "../start-on-mount";
 import { AiWritingFeedback } from "../ai-panels";
 import { aiConfigured } from "@/lib/ai/gemini";
 import { validateWriting } from "@/lib/ai/feedback";
+import { LocalTime } from "@/components/local-time";
 
 export const metadata: Metadata = { title: "Writing" };
 
@@ -124,7 +125,7 @@ export default async function WritingPage({ params }: { params: Promise<{ day: s
                   Day {h.day_number} · {h.task_type === "task1" ? "Task 1" : "Task 2"} · {h.word_count} words
                 </span>
                 <span className="text-[var(--text-muted)]">
-                  {h.submitted_at ? new Date(h.submitted_at).toLocaleDateString() : ""}
+                  {h.submitted_at ? <LocalTime iso={h.submitted_at} mode="date" /> : ""}
                 </span>
               </li>
             ))}
