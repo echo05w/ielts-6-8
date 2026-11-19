@@ -44,6 +44,7 @@ Google sign-in works end to end on production; 23 routes, the MP3s and the secur
 | Production build | Pass, 33 routes, no warnings | `next build` (Next 16.4.6) |
 | Secrets | None in tracked or untracked files; `.env.local` ignored | `git grep` for key patterns |
 | PWA | Manifest, icons (192/512, maskable safe zone), service worker active, cache holds only shell files, offline page served with the server stopped | `next start -p 3100`, Chrome |
+| AI vocabulary helper, live | Two examples and a gap-fill per word, saved; `gemini-3.5-flash-lite` returned 503 "high demand", fallback `gemini-3.6-flash` answered (about 9 s end to end) | https://ielts-6-8.vercel.app/programme/1/vocabulary, Vercel runtime log |
 | Screens in a browser (signed in, non-admin account) | Dashboard, programme, day pages, reading, writing, speaking, diagnostic, progress, profile with privacy toggles, friends, messages list, speaking-rooms list, 404, offline; light and dark; 375 px and desktop | Chrome ("Browser 2"), same-origin iframes for phone width |
 
 ## Not verified
@@ -56,6 +57,8 @@ Google sign-in works end to end on production; 23 routes, the MP3s and the secur
   ideally on two devices and networks.
 - Submitting a listening set (playback checked: all five MP3s decode in Chrome and day 1 shows the player).
 - PWA install and layout on a real Android phone and iPhone.
+- AI writing feedback and speaking comments live (need a real submitted answer and real notes; not made up for a
+  test). Free-tier Gemini capacity varies; a busy model now falls back to the next one.
 - `/admin` with an administrator account (soliyevazuhra03@gmail.com was given the admin role on 19 Nov; not yet
   opened in a browser).
 

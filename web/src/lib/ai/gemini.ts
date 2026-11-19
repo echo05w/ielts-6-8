@@ -14,10 +14,13 @@ if (typeof window !== "undefined") {
 
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions";
 const API_REVISION = "2026-05-20";
-/** Stable, low-cost model; override with AI_MODEL (for example gemini-3.8-flash). */
-const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+/**
+ * Stable free-tier model; override with AI_MODEL. On 19 Nov 2026 gemini-3.5-flash-lite answered every live
+ * request with 503 "high demand", while gemini-3.6-flash answered in about 5 s with minimal thinking.
+ */
+const DEFAULT_MODEL = "gemini-3.6-flash";
 /** Stable free-tier models tried in order when the main one is overloaded (checked 19 Nov 2026). */
-const FALLBACK_MODELS = ["gemini-3.6-flash", "gemini-3.8-flash"];
+const FALLBACK_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
 /** Overall budget for one learner request. Flash models think before answering; 45 s was too short live. */
 const TIMEOUT_MS = 100_000;
 /** Cap for any attempt that is not the last, so one slow model cannot use the whole budget. */
