@@ -1,0 +1,70 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
+import { PROGRAMME_DAYS } from "@/lib/programme";
+import { listeningSetForDay, scoreListening } from "@/lib/listening-items";
+import { audioAvailable } from "@/lib/listening-audio";
+
+export type ActionResult = { ok: boolean; message: string };
+
+function validDay(day: number) {
+  return Number.isInteger(day) && day >= 1 && day <= PROGRAMME_DAYS;
+}
+
+/** Scores the listening answers on the server and records completion. Refused until the audio exists. */
+export async function submitListening(
+  day: number,
+  answers: Record<string, string>,
+  seconds: number,
+): Promise<ActionResult> {
+  if (!validDay(day)) return { ok: false, message: "Unknown day." };
+  const set = listeningSetForDay(day);
+  if (!audioAvailable(set.audioFile)) {
+    return { ok: false, message: "This listening recording has not been added yet, so it cannot be submitted." };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, message: "Please sign in again." };
+
+  const { data: existing } = await supabase
+    .from("activity_completions")
+    .select("status")
+    .eq("user_id", user.id)
+    .eq("day_number", day)
+    .eq("activity", "listening")
+    .maybeSingle();
+  if (existing?.status === "completed") {
+    return { ok: false, message: "Listening for this day is already submitted." };
+  }
+
+  const cleaned: Record<string, string> = {};
+  for (const q of set.questions) {
+    const v = answers[q.id];
+    if (typeof v === "string" && v.length <= 2 && /^\d+$/.test(v) && Number(v) < q.options.length) cleaned[q.id] = v;
+  }
+  const result = scoreListening(set, cleaned);
+
+  const { error } = await supabase.from("activity_completions").upsert(
+    {
+      user_id: user.id,
+      day_number: day,
+      activity: "listening",
+      status: "completed",
+      completed_at: new Date().toISOString(),
+      duration_seconds: Math.min(Math.max(Math.round(seconds), 0), 4 * 60 * 60),
+      score_objective: result.percent,
+      details: { set_id: set.id, correct: result.correct, total: result.total, answers: result.detail },
+    },
+    { onConflict: "user_id,day_number,activity" },
+  );
+  if (error) return { ok: false, message: "Could not record your listening result." };
+
+  revalidatePath("/dashboard");
+  revalidatePath(`/programme/${day}`);
+  revalidatePath(`/programme/${day}/listening`);
+  return { ok: true, message: `Submitted: ${result.correct} of ${result.total} correct.` };
+}

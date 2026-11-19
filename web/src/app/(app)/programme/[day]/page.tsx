@@ -33,6 +33,7 @@ export default async function ProgrammeDayPage({
 
   // Which activities have a working workspace today.
   const WORKSPACE: Record<string, string> = {
+    listening: `/programme/${day}/listening`,
     reading: `/programme/${day}/reading`,
     writing: `/programme/${day}/writing`,
     speaking: `/programme/${day}/speaking`,

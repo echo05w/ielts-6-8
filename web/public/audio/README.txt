@@ -1,0 +1,13 @@
+Listening recordings go in this folder, in subfolders named "listening".
+
+The scripts are in web/src/lib/listening-items.ts (see audioFile for each set):
+  listening/library-join.mp3
+  listening/botanic-garden.mp3
+  listening/train-change.mp3
+
+Each set's script is in the same file. Record it yourself, or generate speech
+from the script, and save it as an MP3 with exactly that name.
+Only add audio you have the right to use.
+
+Until a file is present the page says the recording is missing and learners
+cannot submit that day's listening. No audio is included with this project.

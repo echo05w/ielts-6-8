@@ -13,7 +13,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/dashboard", label: "Dashboard" },
       { href: "/programme", label: "My Programme" },
-      { href: "/listening", label: "Listening", availableIn: "Milestone 3" },
+      { href: "/listening", label: "Listening" },
       { href: "/reading", label: "Reading" },
       { href: "/writing", label: "Writing" },
       { href: "/speaking", label: "Speaking" },
