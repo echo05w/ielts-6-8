@@ -24,6 +24,7 @@ MIGRATIONS = [
     os.path.join(ROOT, "supabase", "migrations", "0005_friends.sql"),
     os.path.join(ROOT, "supabase", "migrations", "0006_leaderboard.sql"),
     os.path.join(ROOT, "supabase", "migrations", "0007_messaging.sql"),
+    os.path.join(ROOT, "supabase", "migrations", "0008_admin.sql"),
 ]
 
 DATA_DIR = os.path.join(os.environ.get("TEMP", r"C:\Temp"), "ielts_pg_data")
@@ -462,6 +463,53 @@ except psycopg.Error:
     check("blocked pair cannot exchange messages", True)
     conn.rollback(); cur = conn.cursor()
 reset_role()
+
+# ---- Administrator tools (migration 0008) ----------------------------------
+# A learner cannot promote themselves
+as_user(E, "erin@example.com")
+try:
+    cur.execute("update public.user_profiles set role = 'admin' where id = %s", (E,))
+    check("learner cannot grant themselves the admin role", cur.rowcount == 0, f"rowcount={cur.rowcount}")
+except psycopg.Error:
+    check("learner cannot grant themselves the admin role", True)
+    conn.rollback(); cur = conn.cursor()
+reset_role()
+cur.execute("select role from public.user_profiles where id = %s", (E,))
+check("learner role is still 'learner'", cur.fetchone()[0] == "learner")
+
+as_user(E, "erin@example.com")
+try:
+    cur.execute("select public.admin_overview()")
+    check("non-admin cannot read admin totals", False, "call succeeded")
+except psycopg.Error:
+    check("non-admin cannot read admin totals", True)
+    conn.rollback(); cur = conn.cursor()
+reset_role()
+
+# Make A the administrator (as the SQL editor would)
+cur.execute("update public.user_profiles set role = 'admin' where id = %s", (A,))
+as_user(A, "alice@example.com")
+cur.execute("select public.admin_overview()")
+overview = cur.fetchone()[0]
+check("administrator gets aggregate totals", isinstance(overview, dict) and "approved_members" in overview and "messages_7d" in overview, str(overview))
+check("totals contain no person-level fields", all(not isinstance(v, (list, dict)) for v in overview.values()))
+cur.execute("select public.admin_set_member(%s, true)", ("new.person@example.com",))
+cur.execute("select email, approved from public.admin_list_members() where email = 'new.person@example.com'")
+row = cur.fetchone()
+check("administrator can approve a new member", row == ("new.person@example.com", True), str(row))
+cur.execute("select public.admin_set_member(%s, false)", ("new.person@example.com",))
+cur.execute("select approved from public.admin_list_members() where email = 'new.person@example.com'")
+check("administrator can revoke a member", cur.fetchone()[0] is False)
+try:
+    cur.execute("select public.admin_set_member(%s, true)", ("not-an-email",))
+    check("invalid email is refused", False, "call succeeded")
+except psycopg.Error:
+    check("invalid email is refused", True)
+    conn.rollback(); cur = conn.cursor()
+    as_user(A, "alice@example.com")
+reset_role()
+cur.execute("select count(*) from public.user_profiles where role = 'admin'")
+check("exactly one administrator in the test data", cur.fetchone()[0] == 1)
 
 # ---- Summary ---------------------------------------------------------------
 conn.close()
