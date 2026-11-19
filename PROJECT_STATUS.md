@@ -30,14 +30,14 @@ Google sign-in works end to end on production; 23 routes, the MP3s and the secur
 | Admin | Done (0008) at `/admin`, administrators only |
 | PWA | Done; install and offline checked on a production build in desktop Chrome. **Not tested on a phone** |
 | Security headers | Done (`web/next.config.ts`); no Content-Security-Policy yet |
-| AI features | Not built (task H: needs the owner to choose and approve a provider) |
+| AI features | Done (0013, task H): Google Gemini writing feedback, speaking comments on typed notes, vocabulary helper. Server-only `AI_API_KEY` set in Vercel (Production) on 19 Nov |
 | Deployment | Done: https://ielts-6-8.vercel.app (pushes to `main` redeploy automatically) |
 
 ## Verified on 19 Nov 2026
 
 | Check | Result | How |
 |---|---|---|
-| Database rules (membership, isolation, auth hook, friendships, blocks, cards, writing, reading, vocabulary, leaderboard, messaging, admin, rooms, achievements, diagnostic, privacy toggles) | **124 / 124 pass** | `python -I tools\test_rls.py` (embedded PostgreSQL with a simulated `auth` schema) |
+| Database rules (membership, isolation, auth hook, friendships, blocks, cards, writing, reading, vocabulary, leaderboard, messaging, admin, rooms, achievements, diagnostic, privacy toggles, AI feedback) | **135 / 135 pass** | `python -I tools\test_rls.py` (embedded PostgreSQL with a simulated `auth` schema) |
 | Authored content (30 passages, 150 questions, 104 words, 30 cue cards, 30 Part 1 sets, 30 + 30 writing prompts; unique ids; valid answers; every item reached in 180 days) | 0 failures | `node ..\tools\check_content.mjs` from `web/` |
 | TypeScript | Pass | `tsc --noEmit` |
 | Lint | 0 errors, 3 warnings (unused `myId` prop and a stale disable comment in `speaking-rooms/[id]/call-room.tsx`; `window.location.href` in `login/login-button.tsx`). The speaking-timer effect error was fixed in task J | `eslint src` |
@@ -56,7 +56,8 @@ Google sign-in works end to end on production; 23 routes, the MP3s and the secur
   ideally on two devices and networks.
 - Submitting a listening set (playback checked: all five MP3s decode in Chrome and day 1 shows the player).
 - PWA install and layout on a real Android phone and iPhone.
-- `/admin` with an administrator account (the test account is not an admin, so it correctly gets 404).
+- `/admin` with an administrator account (soliyevazuhra03@gmail.com was given the admin role on 19 Nov; not yet
+  opened in a browser).
 
 ## Owner steps
 
@@ -66,9 +67,11 @@ Google sign-in works end to end on production; 23 routes, the MP3s and the secur
 3. Two-account test: friend request, privacy toggles, messages (status line should say "Live"), speaking-room call.
 4. ~~Deploy~~ Done 19 Nov. Note: finish the Google account chooser within a few minutes, or Supabase rejects the
    sign-in ("OAuth state has expired") and you land back on the login page.
-5. Decide on optional items: an AI provider (task H), a TURN relay for strict networks (may cost money), a
-   Content-Security-Policy.
+5. ~~Choose an AI provider~~ Done 19 Nov (Gemini, free tier; Google may use free-tier prompts to improve its
+   models). Still open: a TURN relay for strict networks (may cost money), a Content-Security-Policy.
 6. ~~Push to GitHub~~ Done 19 Nov (`echo05w/ielts-6-8`, private).
+7. Commits must be authored as the GitHub account (repo-local `user.email` is the echo05w no-reply address).
+   Vercel Hobby blocks deployments whose commit author it cannot match to a Git account.
 
 ## Decisions taken without asking
 
@@ -107,6 +110,6 @@ Google sign-in works end to end on production; 23 routes, the MP3s and the secur
 | E. Content | Reading 30, vocabulary 104, speaking 30 + 30, writing 30 + 30; `tools/check_content.mjs`; writing rotation now reaches every prompt |
 | F. Messages and rooms | Duplicate query removed, safer call polling, strict-network wording, realtime status line, Enter to send |
 | G. Privacy | Migration 0012, profile toggles, 20 new database checks |
-| H. AI | Not started (needs owner approval) |
+| H. AI | Owner chose Google Gemini. Migration 0013 (`ai_feedback`, owner-only), `lib/ai/*`, three panels, 20 requests per learner per day, `tools/check_ai.mjs` |
 | I. Deployment and PWA | `DEPLOYMENT.md`, security headers, production build and offline check |
 | J. Documentation | `README.md` and this file rewritten |
