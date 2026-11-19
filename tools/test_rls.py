@@ -23,6 +23,7 @@ MIGRATIONS = [
     os.path.join(ROOT, "supabase", "migrations", "0004_reading_vocabulary.sql"),
     os.path.join(ROOT, "supabase", "migrations", "0005_friends.sql"),
     os.path.join(ROOT, "supabase", "migrations", "0006_leaderboard.sql"),
+    os.path.join(ROOT, "supabase", "migrations", "0007_messaging.sql"),
 ]
 
 DATA_DIR = os.path.join(os.environ.get("TEMP", r"C:\Temp"), "ielts_pg_data")
@@ -404,6 +405,62 @@ as_user(E, "erin@example.com")
 cur.execute("select user_id from public.friend_leaderboard()")
 ids_e = {str(r[0]) for r in cur.fetchall()}
 check("non-friends (even opted in) are not shown to each other", ids_e == {E}, str(ids_e))
+reset_role()
+
+# ---- Messaging (migration 0007) --------------------------------------------
+# A and F are accepted friends (set in the leaderboard section); E is not a friend of either.
+as_user(A, "alice@example.com")
+cur.execute("select public.start_conversation(%s)", (F,))
+conv_id = cur.fetchone()[0]
+check("friends can open a conversation", conv_id is not None)
+cur.execute("select public.start_conversation(%s)", (F,))
+check("opening again returns the same conversation", cur.fetchone()[0] == conv_id)
+cur.execute("insert into public.messages (conversation_id, sender_id, body) values (%s, %s, 'hello fran')", (conv_id, A))
+check("participant can send a message", cur.rowcount == 1)
+reset_role()
+
+as_user(F, "fran@example.com")
+cur.execute("select unread_count, other_id from public.my_conversations()")
+rows = cur.fetchall()
+check("recipient sees one unread message", rows == [(1, uuid.UUID(A))], str(rows))
+cur.execute("select body from public.messages where conversation_id = %s", (conv_id,))
+check("recipient can read the message", [r[0] for r in cur.fetchall()] == ["hello fran"])
+cur.execute("update public.conversation_members set last_read_at = now() where conversation_id = %s and user_id = %s", (conv_id, F))
+cur.execute("select unread_count from public.my_conversations()")
+check("marking as read clears the unread count", cur.fetchone()[0] == 0)
+cur.execute("insert into public.messages (conversation_id, sender_id, body) values (%s, %s, 'reply')", (conv_id, F))
+check("recipient can reply", cur.rowcount == 1)
+reset_role()
+
+as_user(E, "erin@example.com")
+cur.execute("select count(*) from public.messages where conversation_id = %s", (conv_id,))
+check("non-participant cannot read messages", cur.fetchone()[0] == 0)
+cur.execute("select count(*) from public.conversation_members where conversation_id = %s", (conv_id,))
+check("non-participant cannot see conversation members", cur.fetchone()[0] == 0)
+try:
+    cur.execute("insert into public.messages (conversation_id, sender_id, body) values (%s, %s, 'intrude')", (conv_id, E))
+    check("non-participant cannot send messages", False, "insert succeeded")
+except psycopg.Error:
+    check("non-participant cannot send messages", True)
+    conn.rollback(); cur = conn.cursor()
+try:
+    cur.execute("select public.start_conversation(%s)", (F,))
+    check("cannot open a conversation without friendship", False, "function succeeded")
+except psycopg.Error:
+    check("cannot open a conversation without friendship", True)
+    conn.rollback(); cur = conn.cursor()
+reset_role()
+
+# Blocking ends messaging both ways
+as_user(A, "alice@example.com")
+cur.execute("update public.friendships set status = 'blocked' where requester_id = %s and addressee_id = %s", (A, F))
+check("A can block F", cur.rowcount == 1)
+try:
+    cur.execute("insert into public.messages (conversation_id, sender_id, body) values (%s, %s, 'after block')", (conv_id, A))
+    check("blocked pair cannot exchange messages", False, "insert succeeded")
+except psycopg.Error:
+    check("blocked pair cannot exchange messages", True)
+    conn.rollback(); cur = conn.cursor()
 reset_role()
 
 # ---- Summary ---------------------------------------------------------------
