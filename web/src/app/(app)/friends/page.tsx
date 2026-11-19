@@ -34,7 +34,7 @@ export default async function FriendsPage() {
         <p className="eyebrow">Community</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">Friends</h1>
         <p className="mt-3 max-w-2xl text-[var(--text-muted)]">
-          Friends can see only the details you choose to share in Profile → Privacy. Messages, writing, recordings and
+          Friends can see only the details you choose to share in Settings → Privacy. Messages, writing, recordings and
           feedback are never shared here.
         </p>
       </header>
