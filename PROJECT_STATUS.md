@@ -3,7 +3,7 @@
 Last updated: 19 Nov 2026 (after handoff tasks A, C–G, I and J).
 
 **Not deployed.** No public URL exists yet. The remaining steps need the owner's accounts (see "Owner steps").
-**Not all work is committed.** The handoff work from 19 Nov (tasks A, C–G, I, J) is in the working tree, uncommitted.
+The handoff work from 19 Nov (tasks A, C–G, I, J) is committed locally (`d556057`); nothing has been pushed to a remote.
 
 ## Summary
 
@@ -67,7 +67,7 @@ Last updated: 19 Nov 2026 (after handoff tasks A, C–G, I and J).
 4. Deploy following `DEPLOYMENT.md` (Vercel root `web`, two environment variables, Supabase redirect URLs).
 5. Decide on optional items: an AI provider (task H), a TURN relay for strict networks (may cost money), a
    Content-Security-Policy.
-6. Commit the 19 Nov work after review.
+6. Review the 19 Nov commit (`d556057`) and push it to GitHub when you set up Vercel.
 
 ## Decisions taken without asking
 
