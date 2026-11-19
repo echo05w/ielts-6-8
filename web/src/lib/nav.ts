@@ -27,7 +27,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/friends", label: "Friends" },
       { href: "/messages", label: "Messages", availableIn: "Milestone 5" },
       { href: "/speaking-rooms", label: "Speaking Rooms", availableIn: "Milestone 6" },
-      { href: "/leaderboard", label: "Leaderboard", availableIn: "Milestone 5" },
+      { href: "/leaderboard", label: "Leaderboard" },
     ],
   },
   {

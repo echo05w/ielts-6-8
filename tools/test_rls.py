@@ -22,6 +22,7 @@ MIGRATIONS = [
     os.path.join(ROOT, "supabase", "migrations", "0003_activity_workspace.sql"),
     os.path.join(ROOT, "supabase", "migrations", "0004_reading_vocabulary.sql"),
     os.path.join(ROOT, "supabase", "migrations", "0005_friends.sql"),
+    os.path.join(ROOT, "supabase", "migrations", "0006_leaderboard.sql"),
 ]
 
 DATA_DIR = os.path.join(os.environ.get("TEMP", r"C:\Temp"), "ielts_pg_data")
@@ -364,6 +365,45 @@ try:
 except psycopg.Error:
     check("blocked status cannot be overwritten by the other party", True)
     conn.rollback(); cur = conn.cursor()
+reset_role()
+
+# ---- Leaderboard (migration 0006) ------------------------------------------
+# State at this point: E and A are friends (accepted above, then blocked by A) -> not friends now.
+# Build a fresh accepted friendship A <-> F for the leaderboard test.
+reset_role()
+F = str(uuid.uuid4())
+cur.execute("insert into auth.users (id, email, raw_user_meta_data) values (%s, 'fran@example.com', '{}')", (F,))
+cur.execute("insert into public.allowed_emails (email) values ('fran@example.com')")
+cur.execute("update public.user_profiles set username = 'fran_f' where id = %s", (F,))
+cur.execute("insert into public.friendships (requester_id, addressee_id, status) values (%s, %s, 'accepted')", (A, F))
+cur.execute("insert into public.activity_completions (user_id, day_number, activity, status, completed_at) values (%s, 3, 'reading', 'completed', now())", (F,))
+cur.execute("insert into public.activity_completions (user_id, day_number, activity, status, completed_at) values (%s, 3, 'writing', 'completed', now())", (F,))
+
+as_user(A, "alice@example.com")
+cur.execute("select count(*) from public.friend_leaderboard()")
+check("leaderboard is empty when nobody has opted in", cur.fetchone()[0] == 0)
+reset_role()
+cur.execute("update public.user_privacy_settings set leaderboard_opt_in = true where user_id = %s", (F,))
+as_user(A, "alice@example.com")
+cur.execute("select user_id, sessions_completed from public.friend_leaderboard()")
+rows = {str(r[0]): r[1] for r in cur.fetchall()}
+check("opted-in friend appears with aggregate counts", rows == {F: 2}, str(rows))
+check("non-opted-in self does not appear", A not in rows)
+reset_role()
+cur.execute("update public.user_privacy_settings set leaderboard_opt_in = true where user_id = %s", (A,))
+as_user(A, "alice@example.com")
+cur.execute("select user_id from public.friend_leaderboard()")
+ids = {str(r[0]) for r in cur.fetchall()}
+check("own row appears once opted in", ids == {A, F}, str(ids))
+cur.execute("select count(*) from public.friend_leaderboard() where user_id = %s and is_me", (F,))
+check("friend's row is not marked as me", cur.fetchone()[0] == 0)
+reset_role()
+reset_role()
+cur.execute("update public.user_privacy_settings set leaderboard_opt_in = true where user_id = %s", (E,))
+as_user(E, "erin@example.com")
+cur.execute("select user_id from public.friend_leaderboard()")
+ids_e = {str(r[0]) for r in cur.fetchall()}
+check("non-friends (even opted in) are not shown to each other", ids_e == {E}, str(ids_e))
 reset_role()
 
 # ---- Summary ---------------------------------------------------------------
