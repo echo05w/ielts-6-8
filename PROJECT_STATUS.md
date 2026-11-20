@@ -113,6 +113,7 @@ Google sign-in works end to end on production; 23 routes, the MP3s and the secur
   - Fixed: there was no hang-up signal, so the other person saw "Trying to recover…" and then the strict-network
     message. Migration 0014 (applied live 20 Nov) adds a 'bye' signal, sent by End call, Leave room and the 60 s
     ring limit; the other side shows "The other person ended the call." (or the incoming call disappears).
+    Verified live (deploy ea4b5ed): B ended a connected call and A showed this within about 4 s.
   - Still open: calls poll only while the tab is visible. A friend who has left a room cannot be invited to it
     again (the app says so and suggests a new room). Signing out ends that account's sessions on every device
     (Supabase default sign-out scope).
