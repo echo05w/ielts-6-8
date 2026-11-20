@@ -30,6 +30,7 @@ MIGRATIONS = [
     os.path.join(ROOT, "supabase", "migrations", "0011_diagnostic.sql"),
     os.path.join(ROOT, "supabase", "migrations", "0012_privacy_toggles.sql"),
     os.path.join(ROOT, "supabase", "migrations", "0013_ai_feedback.sql"),
+    os.path.join(ROOT, "supabase", "migrations", "0014_call_hangup.sql"),
 ]
 
 DATA_DIR = os.path.join(os.environ.get("TEMP", r"C:\Temp"), "ielts_pg_data")
@@ -539,15 +540,23 @@ except psycopg.Error:
     as_user(A, "alice@example.com")
 cur.execute("insert into public.room_signals (room_id, from_user, to_user, kind, payload) values (%s, %s, %s, 'offer', '{\"sdp\":\"x\"}')", (room, A, G))
 check("participant can send call signalling to another participant", cur.rowcount == 1)
+cur.execute("insert into public.room_signals (room_id, from_user, to_user, kind, payload) values (%s, %s, %s, 'bye', '{}')", (room, A, G))
+check("participant can send a hang-up signal", cur.rowcount == 1)
+try:
+    cur.execute("insert into public.room_signals (room_id, from_user, to_user, kind, payload) values (%s, %s, %s, 'other', '{}')", (room, A, G))
+    check("unknown signal kinds are refused", False, "insert succeeded")
+except psycopg.Error:
+    check("unknown signal kinds are refused", True)
+    conn.rollback(); cur = conn.cursor()
 reset_role()
 
 as_user(G, "gina@example.com")
 cur.execute("select kind from public.room_signals where room_id = %s", (room,))
-check("recipient reads the signal", [r[0] for r in cur.fetchall()] == ["offer"])
+check("recipient reads the signals", sorted(r[0] for r in cur.fetchall()) == ["bye", "offer"])
 cur.execute("select count(*) from public.speaking_rooms where id = %s", (room,))
 check("invited friend can see the room", cur.fetchone()[0] == 1)
 cur.execute("delete from public.room_signals where room_id = %s", (room,))
-check("recipient can delete a consumed signal", cur.rowcount == 1)
+check("recipient can delete consumed signals", cur.rowcount == 2)
 reset_role()
 
 as_user(E, "erin@example.com")

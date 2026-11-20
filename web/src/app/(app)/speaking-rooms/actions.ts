@@ -78,11 +78,11 @@ export async function markLeft(roomId: string): Promise<ActionResult> {
   return { ok: true, message: "You left the room." };
 }
 
-/** Sends one signalling message (offer, answer or ICE candidate) to another participant. */
+/** Sends one signalling message (offer, answer, ICE candidate or hang-up) to another participant. */
 export async function sendSignal(
   roomId: string,
   toUser: string,
-  kind: "offer" | "answer" | "ice",
+  kind: "offer" | "answer" | "ice" | "bye",
   payload: Record<string, unknown>,
 ): Promise<ActionResult> {
   const { supabase, userId } = await currentUserId();
@@ -103,7 +103,7 @@ export async function receiveSignals(roomId: string): Promise<{
   signals: {
     id: number;
     from_user: string;
-    kind: "offer" | "answer" | "ice";
+    kind: "offer" | "answer" | "ice" | "bye";
     payload: Record<string, unknown>;
     /** Milliseconds since the signal was stored (server clock), so the browser can skip stale offers. */
     age_ms: number;

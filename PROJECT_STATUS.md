@@ -37,7 +37,7 @@ Google sign-in works end to end on production; 23 routes, the MP3s and the secur
 
 | Check | Result | How |
 |---|---|---|
-| Database rules (membership, isolation, auth hook, friendships, blocks, cards, writing, reading, vocabulary, leaderboard, messaging, admin, rooms, achievements, diagnostic, privacy toggles, AI feedback) | **135 / 135 pass** | `python -I tools\test_rls.py` (embedded PostgreSQL with a simulated `auth` schema) |
+| Database rules (membership, isolation, auth hook, friendships, blocks, cards, writing, reading, vocabulary, leaderboard, messaging, admin, rooms, achievements, diagnostic, privacy toggles, AI feedback, call hang-up) | **137 / 137 pass** | `python -I tools\test_rls.py` (embedded PostgreSQL with a simulated `auth` schema) |
 | Authored content (30 passages, 150 questions, 104 words, 30 cue cards, 30 Part 1 sets, 30 + 30 writing prompts; unique ids; valid answers; every item reached in 180 days) | 0 failures | `node ..\tools\check_content.mjs` from `web/` |
 | TypeScript | Pass | `tsc --noEmit` |
 | Lint | 0 errors, 3 warnings (unused `myId` prop and a stale disable comment in `speaking-rooms/[id]/call-room.tsx`; `window.location.href` in `login/login-button.tsx`). The speaking-timer effect error was fixed in task J | `eslint src` |
@@ -110,8 +110,10 @@ Google sign-in works end to end on production; 23 routes, the MP3s and the secur
   - Fixed: "End call" marked the user as left, which removed the callee from the room. Only "Leave room" does now.
   - Verified live (20 Nov, deploy 055f92b): callee reloaded while ringing, the re-sent call arrived about 20 s
     later, both sides reached Connected with live remote audio, and the callee stayed in the room after the call.
-  - Still open: there is no hang-up signal. When one person ends the call, the other sees "Trying to recover…"
-    and then the strict-network message, which is wrong in that case. Calls poll only while the tab is visible. A friend who has left a room cannot be invited to it
+  - Fixed: there was no hang-up signal, so the other person saw "Trying to recover…" and then the strict-network
+    message. Migration 0014 (applied live 20 Nov) adds a 'bye' signal, sent by End call, Leave room and the 60 s
+    ring limit; the other side shows "The other person ended the call." (or the incoming call disappears).
+  - Still open: calls poll only while the tab is visible. A friend who has left a room cannot be invited to it
     again (the app says so and suggests a new room). Signing out ends that account's sessions on every device
     (Supabase default sign-out scope).
 

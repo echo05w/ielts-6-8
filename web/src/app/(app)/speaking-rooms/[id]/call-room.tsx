@@ -98,6 +98,18 @@ export function CallRoom({
             for (const c of pendingIce.current) await pc.current.addIceCandidate(c);
             pendingIce.current = [];
           }
+        } else if (s.kind === "bye") {
+          // The other person hung up (or stopped ringing). Older 'bye's are harmless: they only clear state.
+          offerSdp.current = null;
+          setIncomingOffer(false);
+          if (pc.current) {
+            teardown();
+            setSeconds(0);
+            setStatus("ended");
+            setMessage("The other person ended the call.");
+          } else {
+            setStatus((st) => (st === "waiting" ? "idle" : st));
+          }
         } else if (s.kind === "ice") {
           const cand = s.payload as unknown as RTCIceCandidateInit;
           if (pc.current && hasRemote.current) await pc.current.addIceCandidate(cand);
@@ -124,6 +136,7 @@ export function CallRoom({
     const giveUp = setTimeout(() => {
       if (hasRemote.current) return;
       teardown();
+      void sendSignal(roomId, otherId, "bye", {});
       setStatus("ended");
       setMessage("No answer. Try again when your friend is in the room.");
     }, RING_TIMEOUT_MS);
@@ -240,7 +253,9 @@ export function CallRoom({
   // Ending a call keeps both people in the room so they can call again; "Leave room" is the way out.
   // (Before 20 Nov this also marked the user as left, which removed the callee from the room.)
   function endCall() {
+    if (otherId) void sendSignal(roomId, otherId, "bye", {});
     teardown();
+    setMessage("");
     setStatus("ended");
     setSeconds(0);
     setIncomingOffer(false);
@@ -313,7 +328,12 @@ export function CallRoom({
         <p className="text-xs text-[var(--text-faint)]">
           Practice tip: follow the IELTS speaking format. Part 2 gives one minute to prepare and up to two minutes to speak.
         </p>
-        <button type="button" onClick={() => startTransition(async () => { await markLeft(roomId); router.push("/speaking-rooms"); })} className="btn-ghost mt-4 text-sm">
+        <button type="button" onClick={() => startTransition(async () => {
+          if (otherId && pc.current) await sendSignal(roomId, otherId, "bye", {});
+          teardown();
+          await markLeft(roomId);
+          router.push("/speaking-rooms");
+        })} className="btn-ghost mt-4 text-sm">
           Leave room
         </button>
       </section>
