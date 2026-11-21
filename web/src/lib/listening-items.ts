@@ -6,6 +6,8 @@
  * page says so and no questions can be submitted. Learners never see the transcript before submitting.
  */
 
+import { spreadAnswer } from "@/lib/answer-spread";
+
 export type ListeningQuestion = {
   id: string;
   text: string;
@@ -181,9 +183,16 @@ export const LISTENING_SETS: ListeningSet[] = [
   },
 ];
 
+/** Moves correct answers off the always-second position (see answer-spread.ts). */
+export function withSpreadAnswers(set: ListeningSet): ListeningSet {
+  return { ...set, questions: set.questions.map((q) => spreadAnswer(`${set.id}:${q.id}`, q)) };
+}
+
+const SPREAD_SETS = LISTENING_SETS.map(withSpreadAnswers);
+
 /** Rotates through the sets so each day gets one. */
 export function listeningSetForDay(day: number): ListeningSet {
-  return LISTENING_SETS[(day - 1) % LISTENING_SETS.length];
+  return SPREAD_SETS[(day - 1) % SPREAD_SETS.length];
 }
 
 /** Scores answers against the answer key. Answers are option indexes as strings. */

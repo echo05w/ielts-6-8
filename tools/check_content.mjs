@@ -77,6 +77,26 @@ for (const t of ["task1", "task2"]) {
 }
 for (let d = 1; d <= 180; d++) check(!!promptForDay(d, taskForDay(d)), `day ${d} has no writing prompt`);
 
+// Answer positions: "always pick the same letter" must not beat chance by much.
+const { listeningSetForDay } = await imp("lib/listening-items.ts");
+const { DIAGNOSTIC_FORMS } = await imp("lib/diagnostic.ts");
+const choiceBanks = {
+  reading: READING_PASSAGES.flatMap((p) => p.questions.filter((q) => q.type === "mcq")),
+  listening: [1, 2, 3].flatMap((d) => listeningSetForDay(d).questions),
+  diagnostic: DIAGNOSTIC_FORMS.flatMap((f) => [...f.reading.questions.filter((q) => q.type === "mcq"), ...f.listening.questions]),
+};
+for (const [name, qs] of Object.entries(choiceBanks)) {
+  const counts = {};
+  for (const q of qs) {
+    check(new Set(q.options).size === q.options.length, `${q.id} duplicate options`);
+    check(q.answer >= 0 && q.answer < q.options.length, `${q.id} answer out of range`);
+    counts[q.answer] = (counts[q.answer] ?? 0) + 1;
+  }
+  const top = Math.max(...Object.values(counts));
+  console.log(`${name} answer positions`, counts);
+  check(top / qs.length <= 0.5, `${name}: ${Math.round((top / qs.length) * 100)}% of answers share one position`);
+}
+
 console.log(
   `reading ${READING_PASSAGES.length} passages / ${READING_PASSAGES.reduce((n, p) => n + p.questions.length, 0)} questions; ` +
     `vocab ${VOCABULARY.length}; cue cards ${CUE_CARDS.length}; part1 sets ${PART1_SETS.length}; ` +

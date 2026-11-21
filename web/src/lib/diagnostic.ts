@@ -10,8 +10,8 @@
  * must always be shown as a range with that warning. Writing is never turned into a band: it gets
  * the automated checks from writing-feedback.ts only.
  */
-import type { ReadingPassage, ReadingQuestion } from "@/lib/reading-passages";
-import type { ListeningSet } from "@/lib/listening-items";
+import { withSpreadReading, type ReadingPassage, type ReadingQuestion } from "@/lib/reading-passages";
+import { withSpreadAnswers, type ListeningSet } from "@/lib/listening-items";
 
 export type DiagnosticForm = {
   id: string;
@@ -20,7 +20,7 @@ export type DiagnosticForm = {
   writing: { task: "task2"; prompt: string; minWords: number };
 };
 
-export const DIAGNOSTIC_FORMS: DiagnosticForm[] = [
+const RAW_FORMS: DiagnosticForm[] = [
   {
     id: "diag-a",
     reading: {
@@ -131,6 +131,13 @@ export const DIAGNOSTIC_FORMS: DiagnosticForm[] = [
     },
   },
 ];
+
+/** Correct answers spread across positions (see answer-spread.ts); every use goes through this list. */
+export const DIAGNOSTIC_FORMS: DiagnosticForm[] = RAW_FORMS.map((f) => ({
+  ...f,
+  reading: withSpreadReading(f.reading),
+  listening: withSpreadAnswers(f.listening),
+}));
 
 /** Programme days on which the diagnostic is recommended. Learners may also take it at any time. */
 export const CHECKPOINT_DAYS = [1, 30, 60, 90, 120, 150, 180];

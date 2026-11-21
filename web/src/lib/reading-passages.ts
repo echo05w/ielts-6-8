@@ -3,6 +3,8 @@
  * Not IELTS examination material. Labelled "authored" wherever shown.
  */
 import { READING_BANK_2 } from "@/lib/content/reading-bank-2";
+import { spreadAnswer } from "@/lib/answer-spread";
+
 export type ReadingQuestion =
   | { id: string; type: "tfng"; text: string; answer: "TRUE" | "FALSE" | "NOT GIVEN"; explanation: string }
   | { id: string; type: "mcq"; text: string; options: string[]; answer: number; explanation: string };
@@ -15,7 +17,15 @@ export type ReadingPassage = {
   source: "authored";
 };
 
-export const READING_PASSAGES: ReadingPassage[] = [
+/** Moves multiple-choice answers off the always-second position (see answer-spread.ts). */
+export function withSpreadReading(p: ReadingPassage): ReadingPassage {
+  return {
+    ...p,
+    questions: p.questions.map((q) => (q.type === "mcq" ? spreadAnswer(`${p.id}:${q.id}`, q) : q)),
+  };
+}
+
+const RAW_PASSAGES: ReadingPassage[] = [
   {
     id: "night-market",
     title: "A Market After Dark",
@@ -69,6 +79,8 @@ export const READING_PASSAGES: ReadingPassage[] = [
   },
   ...READING_BANK_2,
 ];
+
+export const READING_PASSAGES: ReadingPassage[] = RAW_PASSAGES.map(withSpreadReading);
 
 export function passageForDay(day: number): ReadingPassage {
   return READING_PASSAGES[day % READING_PASSAGES.length];

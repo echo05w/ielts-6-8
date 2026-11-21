@@ -102,6 +102,12 @@ Google sign-in works end to end on production; 23 routes, the MP3s and the secur
 - Vocabulary has no spaced-repetition schedule.
 - Speaking has no recording, playback or feedback.
 - Automated writing checks are heuristics, not marking.
+- Fixed 21 Nov: the "Listening" menu link had no page and showed "Page not found"; it now opens today's set.
+- Fixed 21 Nov: most multiple-choice answers in reading, listening and the diagnostic were the second option,
+  so always picking it scored far above chance (5/5 on listening day 1). `lib/answer-spread.ts` now places each
+  correct option at a fixed position from the question id; `tools/check_content.mjs` fails if more than half the
+  answers in a bank share one position. No learner results existed yet, so no stored answers were affected.
+- Listening has only 3 sets, so the same three recordings repeat every three days across the programme.
 - Found in the two-account test (20 Nov):
   - Fixed: server-drawn dates were in UTC (rooms showed "11/19/2026, 7:16 PM" for 00:16 Tashkent; message times
     could be wrong on first load). `components/local-time.tsx` now formats in the viewer's zone.
