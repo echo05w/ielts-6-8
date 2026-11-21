@@ -1,0 +1,442 @@
+/**
+ * Telegram practice bot: reading, listening, vocabulary, writing and speaking in chat.
+ * Uses the same banks, scoring and tables as the website, so progress is shared.
+ * Runs with the service-role client (no browser session), so EVERY query filters by the linked user_id.
+ */
+import { createAdminClient } from "@/lib/supabase/admin";
+import { esc, send, sendAudio, answerCallback, clearButtons, siteUrl, type Keyboard } from "@/lib/telegram/api";
+import { activitiesForDay, focusForDay, programmeDayFor, type ActivityKey } from "@/lib/programme";
+import { passageForDay, scoreReading } from "@/lib/reading-passages";
+import { listeningSetForDay, scoreListening } from "@/lib/listening-items";
+import { VOCABULARY, wordsForDay } from "@/lib/vocabulary-items";
+import { promptForDay, taskForDay, countWords } from "@/lib/writing-prompts";
+import { cueForDay, part1ForDay } from "@/lib/speaking-prompts";
+import { writingFeedback } from "@/lib/writing-feedback";
+import { AiError, aiConfigured, generateJson } from "@/lib/ai/gemini";
+import {
+  AI_DAILY_LIMIT,
+  SPEAKING_MAX_CHARS,
+  SPEAKING_MIN_WORDS,
+  SPEAKING_SCHEMA,
+  WRITING_SCHEMA,
+  speakingPrompt,
+  validateSpeaking,
+  validateWriting,
+  writingPrompt,
+} from "@/lib/ai/feedback";
+
+type Msg = { chat: { id: number; type?: string }; text?: string; voice?: unknown; audio?: unknown };
+type Callback = { id: string; data?: string; message?: { message_id: number; chat: { id: number } } };
+export type Update = { message?: Msg; callback_query?: Callback };
+
+type Quiz = { id: string; text: string; options: string[]; correct: string; explanation: string; tf?: boolean };
+type QuizState = { act: "reading" | "listening" | "vocab"; day: number; qi: number; ans: Record<string, string>; t0: number };
+type TextState = { act: "writing" | "speaking"; day: number; t0: number };
+type State = QuizState | TextState | { act?: undefined };
+
+const TF = ["TRUE", "FALSE", "NOT GIVEN"];
+const LETTERS = ["A", "B", "C", "D", "E"];
+const ACT_OF: Record<string, ActivityKey> = { reading: "reading", listening: "listening", vocab: "vocabulary", writing: "writing", speaking: "speaking" };
+
+const db = () => createAdminClient();
+
+// ---------- state ----------
+async function getState(chat: number): Promise<State> {
+  const { data } = await db().from("telegram_state").select("state").eq("chat_id", chat).maybeSingle();
+  return (data?.state as State) ?? {};
+}
+async function setState(chat: number, state: State) {
+  await db().from("telegram_state").upsert({ chat_id: chat, state, updated_at: new Date().toISOString() });
+}
+
+// ---------- quiz builders ----------
+function readingQuiz(day: number) {
+  const p = passageForDay(day);
+  const qs: Quiz[] = p.questions.map((q) =>
+    q.type === "tfng"
+      ? { id: q.id, text: q.text, options: TF, correct: q.answer, explanation: q.explanation, tf: true }
+      : { id: q.id, text: q.text, options: q.options, correct: String(q.answer), explanation: q.explanation },
+  );
+  return { passage: p, qs };
+}
+function listeningQuiz(day: number) {
+  const s = listeningSetForDay(day);
+  const qs: Quiz[] = s.questions.map((q) => ({ id: q.id, text: q.text, options: q.options, correct: String(q.answer), explanation: q.explanation }));
+  return { set: s, qs };
+}
+function vocabQuiz(day: number) {
+  const words = wordsForDay(day);
+  const qs: Quiz[] = words.map((w, i) => {
+    const pool = VOCABULARY.filter((v) => v.id !== w.id);
+    const start = (day * 11 + i * 7) % pool.length;
+    const distractors = [0, 1, 2].map((k) => pool[(start + k * 13) % pool.length].word);
+    const at = (day + i) % 4;
+    const options = [...distractors];
+    options.splice(at, 0, w.word);
+    return { id: w.id, text: `Which word means: "${w.definition}"?`, options, correct: String(at), explanation: `${w.word}: ${w.example}` };
+  });
+  return { words, qs };
+}
+
+function renderQuestion(q: Quiz, i: number, total: number): { html: string; kb: Keyboard } {
+  const lines = q.tf ? "" : "\n\n" + q.options.map((o, k) => `${LETTERS[k]}. ${esc(o)}`).join("\n");
+  const html = `<b>Question ${i + 1} of ${total}</b>\n${esc(q.text)}${lines}`;
+  const kb: Keyboard = q.tf
+    ? [q.options.map((o, k) => ({ text: o, callback_data: `a:${i}:${k}` }))]
+    : [q.options.map((_, k) => ({ text: LETTERS[k], callback_data: `a:${i}:${k}` }))];
+  return { html, kb };
+}
+
+// ---------- user and day ----------
+async function linkedUser(chat: number): Promise<string | null> {
+  const { data } = await db().from("telegram_links").select("user_id").eq("chat_id", chat).maybeSingle();
+  return data?.user_id ?? null;
+}
+async function dayFor(userId: string): Promise<number | null> {
+  const { data } = await db().from("user_programmes").select("start_date").eq("user_id", userId).maybeSingle();
+  return programmeDayFor(data?.start_date ?? null);
+}
+async function completedSet(userId: string, day: number): Promise<Set<string>> {
+  const { data } = await db().from("activity_completions").select("activity, status").eq("user_id", userId).eq("day_number", day);
+  return new Set((data ?? []).filter((r) => r.status === "completed").map((r) => r.activity as string));
+}
+async function complete(userId: string, day: number, activity: ActivityKey, seconds: number, extra: { score?: number; details?: unknown } = {}) {
+  const done = await completedSet(userId, day);
+  if (done.has(activity)) return false; // already recorded on the website or earlier: this run is practice only
+  await db().from("activity_completions").upsert(
+    {
+      user_id: userId,
+      day_number: day,
+      activity,
+      status: "completed",
+      completed_at: new Date().toISOString(),
+      duration_seconds: Math.min(Math.max(Math.round(seconds), 0), 4 * 60 * 60),
+      ...(extra.score !== undefined ? { score_objective: extra.score } : {}),
+      ...(extra.details ? { details: extra.details } : {}),
+    },
+    { onConflict: "user_id,day_number,activity" },
+  );
+  return true;
+}
+
+async function aiAllowed(userId: string): Promise<string | null> {
+  if (!aiConfigured()) return "AI feedback is not switched on for this site.";
+  const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+  const { count, error } = await db().from("ai_feedback").select("id", { count: "exact", head: true }).eq("user_id", userId).gte("created_at", since);
+  if (error) return "AI feedback is not set up yet.";
+  if ((count ?? 0) >= AI_DAILY_LIMIT) return `You have used today's ${AI_DAILY_LIMIT} AI requests.`;
+  return null;
+}
+
+// ---------- screens ----------
+const HELP =
+  "<b>IELTS 6→8 bot</b>\n/today – today's 2-hour plan\n/reading /listening /vocab /writing /speaking – start an activity\n/progress – your numbers\n/reminders – daily reminder on or off\n/unlink – disconnect this chat\n\nAutomated practice only. Scores here are practice scores, not official IELTS results.";
+
+async function showToday(chat: number, userId: string) {
+  const day = await dayFor(userId);
+  if (!day) return send(chat, `Set your programme start date on the website first: ${siteUrl()}/profile`);
+  const done = await completedSet(userId, day);
+  const acts = activitiesForDay(day);
+  const list = acts.map((a) => `${done.has(a.key) ? "✅" : "▫️"} ${a.label} · ${a.minutes} min`).join("\n");
+  const cmd: Record<string, string> = { reading: "reading", listening: "listening", writing: "writing", speaking: "speaking", vocabulary: "vocab" };
+  await send(
+    chat,
+    `<b>Day ${day} · ${focusForDay(day)} + speaking + vocabulary</b>\n\n${list}\n\nTotal 120 minutes. Open the website for the full step-by-step session plan:\n${siteUrl()}/programme/${day}`,
+    acts.map((a) => [{ text: `${done.has(a.key) ? "Redo" : "Start"} ${a.label}`, callback_data: `go:${cmd[a.key]}` }]),
+  );
+}
+
+async function startQuiz(chat: number, userId: string, act: "reading" | "listening" | "vocab") {
+  const day = await dayFor(userId);
+  if (!day) return send(chat, `Set your programme start date on the website first: ${siteUrl()}/profile`);
+  let qs: Quiz[];
+  if (act === "reading") {
+    const r = readingQuiz(day);
+    qs = r.qs;
+    await send(chat, `<b>Reading · ${esc(r.passage.title)}</b>\nRead the passage, then answer ${qs.length} questions.\n\n${r.passage.paragraphs.map(esc).join("\n\n")}`);
+  } else if (act === "listening") {
+    const l = listeningQuiz(day);
+    qs = l.qs;
+    await send(chat, `<b>Listening · ${esc(l.set.title)}</b>\nListen once, like the exam, then answer ${qs.length} questions. Tip: for multi-voice playback open the website.`);
+    const ok = await sendAudio(chat, `${siteUrl()}/audio/${l.set.audioFile}`, l.set.title);
+    if (!ok) await send(chat, `The audio could not be sent here. Listen on the website: ${siteUrl()}/programme/${day}/listening`);
+  } else {
+    const v = vocabQuiz(day);
+    qs = v.qs;
+    await send(
+      chat,
+      `<b>Vocabulary · today's 5 words</b>\n\n` +
+        v.words.map((w) => `<b>${esc(w.word)}</b> (${esc(w.partOfSpeech)}): ${esc(w.definition)}\n<i>${esc(w.example)}</i>\nCollocations: ${esc(w.collocations.join(", "))}`).join("\n\n") +
+        "\n\nNow a quick quiz.",
+    );
+  }
+  await setState(chat, { act, day, qi: 0, ans: {}, t0: Date.now() });
+  const first = renderQuestion(qs[0], 0, qs.length);
+  await send(chat, first.html, first.kb);
+}
+
+async function startWriting(chat: number, userId: string) {
+  const day = await dayFor(userId);
+  if (!day) return send(chat, `Set your programme start date on the website first: ${siteUrl()}/profile`);
+  const task = taskForDay(day);
+  const p = promptForDay(day, task);
+  await setState(chat, { act: "writing", day, t0: Date.now() });
+  await send(
+    chat,
+    `<b>Writing · ${task === "task1" ? "Task 1" : "Task 2"} · ${task === "task1" ? 20 : 40} minutes</b>\n\n${esc(p.prompt)}\n\nWrite at least <b>${p.minWords} words</b>. Plan for 5 minutes first, then send your whole answer as ONE message (paragraphs separated by a blank line).`,
+  );
+}
+
+async function startSpeaking(chat: number, userId: string) {
+  const day = await dayFor(userId);
+  if (!day) return send(chat, `Set your programme start date on the website first: ${siteUrl()}/profile`);
+  const cue = cueForDay(day);
+  const p1 = part1ForDay(day);
+  await setState(chat, { act: "speaking", day, t0: Date.now() });
+  await send(
+    chat,
+    `<b>Speaking · 45 minutes</b>\n\n<b>Part 1: ${esc(p1.topic)}</b>\n${p1.questions.map((q) => "• " + esc(q)).join("\n")}\n\n<b>Part 2</b>: Describe ${esc(cue.topic)}\nYou should say:\n${cue.points.map((q) => "• " + esc(q)).join("\n")}\n(1 minute to prepare, 2 minutes to talk. Record yourself on your phone and listen back.)\n\n<b>Part 3</b>\n${cue.part3.map((q) => "• " + esc(q)).join("\n")}\n\nI cannot hear audio yet. For AI comments, type roughly what you said in Part 2 (at least ${SPEAKING_MIN_WORDS} words) and send it. When you finish, tap Done.`,
+    [[{ text: "Done (self-report)", callback_data: "spk:done" }]],
+  );
+}
+
+async function finishQuiz(chat: number, userId: string, st: QuizState, qs: Quiz[]) {
+  const seconds = (Date.now() - st.t0) / 1000;
+  let correct = 0;
+  const wrong: string[] = [];
+  qs.forEach((q, i) => {
+    const given = st.ans[q.id];
+    if (given === q.correct) correct++;
+    else wrong.push(`${i + 1}. ${esc(q.text)}\nCorrect: <b>${esc(q.tf ? q.options[Number(q.correct)] : q.options[Number(q.correct)])}</b>. ${esc(q.explanation)}`);
+  });
+  const percent = Math.round((correct / qs.length) * 100);
+
+  let saved = false;
+  const activity = ACT_OF[st.act];
+  if (st.act === "reading") {
+    const p = passageForDay(st.day);
+    const a: Record<string, string> = {};
+    qs.forEach((q) => {
+      const g = st.ans[q.id];
+      a[q.id] = g === undefined ? "" : q.tf ? TF[Number(g)] : g;
+    });
+    const r = scoreReading(p, a);
+    saved = await complete(userId, st.day, "reading", seconds, { score: r.percent, details: { passage_id: p.id, correct: r.correct, total: r.total, answers: r.detail, via: "telegram" } });
+  } else if (st.act === "listening") {
+    const s = listeningSetForDay(st.day);
+    const r = scoreListening(s, st.ans);
+    saved = await complete(userId, st.day, "listening", seconds, { score: r.percent, details: { set_id: s.id, correct: r.correct, total: r.total, answers: r.detail, via: "telegram" } });
+  } else {
+    const words = wordsForDay(st.day);
+    await db().from("user_vocabulary").upsert(
+      words.map((w) => ({ user_id: userId, word_id: w.id, status: st.ans[w.id] === qs.find((q) => q.id === w.id)?.correct ? "learned" : "difficult", updated_at: new Date().toISOString() })),
+      { onConflict: "user_id,word_id" },
+    );
+    saved = await complete(userId, st.day, "vocabulary", seconds, { details: { word_ids: words.map((w) => w.id), via: "telegram" } });
+  }
+  await setState(chat, {});
+  await send(
+    chat,
+    `<b>${correct} of ${qs.length} correct (${percent}%)</b> – practice score, not an official IELTS result.\n${saved ? "✅ Recorded for today." : "This activity was already recorded for today, so this run was extra practice."}` +
+      (wrong.length ? `\n\n<b>Review</b>\n${wrong.join("\n\n")}` : "\n\nPerfect.") +
+      (activity === "vocabulary" ? "\n\nWords you missed are marked difficult for review." : ""),
+    [[{ text: "Back to today", callback_data: "go:today" }]],
+  );
+}
+
+async function handleAnswer(chat: number, userId: string, msg: Callback, qi: number, k: number) {
+  const st = await getState(chat);
+  if (st.act !== "reading" && st.act !== "listening" && st.act !== "vocab") return answerCallback(msg.id, "That quiz is finished. Use /today.");
+  if (st.qi !== qi) return answerCallback(msg.id, "Already answered.");
+  const qs = st.act === "reading" ? readingQuiz(st.day).qs : st.act === "listening" ? listeningQuiz(st.day).qs : vocabQuiz(st.day).qs;
+  const q = qs[qi];
+  if (!q || !Number.isInteger(k) || k < 0 || k >= q.options.length) return answerCallback(msg.id);
+  const ans = { ...st.ans, [q.id]: String(k) };
+  await answerCallback(msg.id);
+  if (msg.message) await clearButtons(msg.message.chat.id, msg.message.message_id);
+  const next: QuizState = { ...st, qi: qi + 1, ans };
+  if (qi + 1 >= qs.length) return finishQuiz(chat, userId, next, qs);
+  await setState(chat, next);
+  const r = renderQuestion(qs[qi + 1], qi + 1, qs.length);
+  await send(chat, r.html, r.kb);
+}
+
+async function submitWriting(chat: number, userId: string, st: TextState, text: string) {
+  const task = taskForDay(st.day);
+  const p = promptForDay(st.day, task);
+  const words = countWords(text);
+  if (words < p.minWords) {
+    return send(chat, `That is ${words} words; the minimum is ${p.minWords}. Add more and send the whole answer again as one message.`);
+  }
+  const seconds = (Date.now() - st.t0) / 1000;
+  const now = new Date().toISOString();
+  const { data: sub } = await db()
+    .from("writing_submissions")
+    .insert({ user_id: userId, day_number: st.day, task_type: task, prompt: p.prompt, prompt_source: p.source, prompt_id: p.id, body: text.slice(0, 20000), word_count: words, time_spent_seconds: Math.min(Math.round(seconds), 4 * 3600), status: "submitted", submitted_at: now })
+    .select("id")
+    .single();
+  const saved = await complete(userId, st.day, "writing", seconds);
+  await setState(chat, {});
+
+  const fb = writingFeedback(text, task, p.minWords);
+  const checks = fb.checks.map((c) => `${c.status === "met" ? "✅" : "⚠️"} ${esc(c.label)} – ${esc(c.detail)}`).join("\n");
+  await send(chat, `<b>Submitted (${words} words).</b> ${saved ? "✅ Recorded for today." : "Already recorded earlier; saved as extra practice."}\n\n<b>Automated checklist</b> (not an IELTS band)\n${checks}`);
+
+  const blocked = await aiAllowed(userId);
+  if (blocked) return send(chat, `AI feedback: ${esc(blocked)}`, [[{ text: "Back to today", callback_data: "go:today" }]]);
+  await send(chat, "Getting AI feedback… (up to a minute)");
+  try {
+    const { system, input } = writingPrompt(task, p.prompt, text.slice(0, 12000), p.minWords);
+    const { value, model } = await generateJson({ system, input, schema: WRITING_SCHEMA, maxOutputTokens: 3000 });
+    const f = validateWriting(value);
+    if (!f) return send(chat, "The AI answer was incomplete. Open the website to try again.");
+    await db().from("ai_feedback").insert({ user_id: userId, kind: "writing", day_number: st.day, ref_id: sub?.id ?? null, model, output: { ...(value as Record<string, unknown>), band_low: f.bandLow, band_high: f.bandHigh } });
+    await send(
+      chat,
+      `<b>AI feedback</b> – estimated range <b>${f.bandLow}–${f.bandHigh}</b>. Automated estimate, not an official IELTS result.\n\n${esc(f.summary)}\n\n<b>Strengths</b>\n${f.strengths.map((s) => "• " + esc(s)).join("\n")}\n\n<b>To improve</b>\n${f.improvements.map((s) => "• " + esc(s)).join("\n")}` +
+        (f.corrections.length ? `\n\n<b>Corrections</b>\n${f.corrections.slice(0, 5).map((c) => `“${esc(c.original)}” → “${esc(c.suggestion)}” (${esc(c.reason)})`).join("\n")}` : ""),
+      [[{ text: "Back to today", callback_data: "go:today" }]],
+    );
+  } catch (e) {
+    await send(chat, e instanceof AiError ? esc(e.message) : "AI feedback failed. Try again on the website.");
+  }
+}
+
+async function speakingNotes(chat: number, userId: string, st: TextState, text: string) {
+  const notes = text.trim().slice(0, SPEAKING_MAX_CHARS);
+  if (countWords(notes) < SPEAKING_MIN_WORDS) {
+    return send(chat, `Write at least ${SPEAKING_MIN_WORDS} words of what you said, or tap Done on the card above.`);
+  }
+  const blocked = await aiAllowed(userId);
+  if (blocked) return send(chat, esc(blocked));
+  await send(chat, "Getting AI comments…");
+  try {
+    const cue = cueForDay(st.day);
+    const { system, input } = speakingPrompt(cue.topic, cue.points, notes);
+    const { value, model } = await generateJson({ system, input, schema: SPEAKING_SCHEMA, maxOutputTokens: 2000 });
+    const f = validateSpeaking(value);
+    if (!f) return send(chat, "The AI answer was incomplete. Please try again.");
+    await db().from("ai_feedback").insert({ user_id: userId, kind: "speaking", day_number: st.day, ref_id: cue.id.slice(0, 64), model, output: value as Record<string, unknown> });
+    await send(
+      chat,
+      `<b>Speaking comments</b> (from your typed notes; pronunciation can't be judged)\n\n${esc(f.summary)}\n\n${f.criteria.map((c) => `<b>${esc(c.name)}</b>: ${esc(c.comment)}`).join("\n")}\n\n<b>Useful language</b>\n${f.usefulLanguage.map((s) => "• " + esc(s)).join("\n")}\n\nTap Done when your 45 minutes are finished.`,
+      [[{ text: "Done (self-report)", callback_data: "spk:done" }]],
+    );
+  } catch (e) {
+    await send(chat, e instanceof AiError ? esc(e.message) : "AI feedback failed. Please try again.");
+  }
+}
+
+async function showProgress(chat: number, userId: string) {
+  const { data } = await db().from("activity_completions").select("activity, day_number, status").eq("user_id", userId).eq("status", "completed");
+  const rows = data ?? [];
+  const days = new Set(rows.map((r) => r.day_number));
+  const by = (a: string) => rows.filter((r) => r.activity === a).length;
+  await send(chat, `<b>Your progress</b>\nDays with activity: ${days.size}\nReading ${by("reading")} · Listening ${by("listening")} · Writing ${by("writing")} · Speaking ${by("speaking")} · Vocabulary ${by("vocabulary")}\n\nFull charts: ${siteUrl()}/progress`);
+}
+
+// ---------- entry point ----------
+export async function handleUpdate(u: Update) {
+  if (u.callback_query) return handleCallback(u.callback_query);
+  const m = u.message;
+  if (!m || m.chat.type !== "private") return; // private chats only
+  const chat = m.chat.id;
+  const text = (m.text ?? "").trim();
+
+  // linking
+  const start = text.match(/^\/start(?:@\w+)?\s+([A-Za-z0-9]{8})$/);
+  if (start) return link(chat, start[1].toUpperCase());
+
+  const userId = await linkedUser(chat);
+  if (!userId) {
+    return send(chat, `Welcome! First connect your account: open ${siteUrl()}/profile, tap “Connect Telegram”, then send me the code like this:\n<code>/start ABCD1234</code>`);
+  }
+
+  const cmd = text.startsWith("/") ? text.split(/[\s@]/)[0].toLowerCase() : "";
+  switch (cmd) {
+    case "/start":
+    case "/help":
+      return send(chat, HELP);
+    case "/today":
+      return showToday(chat, userId);
+    case "/reading":
+      return startQuiz(chat, userId, "reading");
+    case "/listening":
+      return startQuiz(chat, userId, "listening");
+    case "/vocab":
+    case "/vocabulary":
+      return startQuiz(chat, userId, "vocab");
+    case "/writing":
+      return startWriting(chat, userId);
+    case "/speaking":
+      return startSpeaking(chat, userId);
+    case "/progress":
+      return showProgress(chat, userId);
+    case "/reminders": {
+      const { data } = await db().from("telegram_links").select("reminders").eq("user_id", userId).maybeSingle();
+      const on = !(data?.reminders ?? true);
+      await db().from("telegram_links").update({ reminders: on }).eq("user_id", userId);
+      return send(chat, on ? "Daily reminder is ON." : "Daily reminder is OFF.");
+    }
+    case "/unlink":
+      await db().from("telegram_links").delete().eq("user_id", userId);
+      await setState(chat, {});
+      return send(chat, "Disconnected. You can connect again from your profile any time.");
+  }
+  if (cmd) return send(chat, HELP);
+
+  const st = await getState(chat);
+  if (st.act === "writing" && text) return submitWriting(chat, userId, st, text);
+  if (st.act === "speaking" && text) return speakingNotes(chat, userId, st, text);
+  if (m.voice || m.audio) return send(chat, "Nice. I can't listen to audio yet, so tap Done on the speaking card to record the session, or type what you said for AI comments.");
+  return send(chat, "Use /today to see your plan, or /help for commands.");
+}
+
+async function link(chat: number, code: string) {
+  const { data: row } = await db().from("telegram_link_codes").select("user_id, expires_at").eq("code", code).maybeSingle();
+  if (!row || new Date(row.expires_at).getTime() < Date.now()) {
+    return send(chat, "That code is invalid or expired. Create a new one on your profile page.");
+  }
+  await db().from("telegram_links").delete().eq("chat_id", chat);
+  const { error } = await db().from("telegram_links").upsert({ user_id: row.user_id, chat_id: chat, linked_at: new Date().toISOString() }, { onConflict: "user_id" });
+  await db().from("telegram_link_codes").delete().eq("code", code);
+  if (error) return send(chat, "Could not connect. Please try again.");
+  await send(chat, "✅ Connected! Your progress is shared with the website.", [[{ text: "Today's plan", callback_data: "go:today" }]]);
+}
+
+async function handleCallback(cb: Callback) {
+  if (!cb.message || !cb.data) return answerCallback(cb.id);
+  const chat = cb.message.chat.id;
+  const userId = await linkedUser(chat);
+  if (!userId) return answerCallback(cb.id, "Connect your account first.");
+  const [kind, a, b] = cb.data.split(":");
+  if (kind === "a") return handleAnswer(chat, userId, cb, Number(a), Number(b));
+  await answerCallback(cb.id);
+  if (kind === "go") {
+    if (a === "today") return showToday(chat, userId);
+    if (a === "reading" || a === "listening" || a === "vocab") return startQuiz(chat, userId, a);
+    if (a === "writing") return startWriting(chat, userId);
+    if (a === "speaking") return startSpeaking(chat, userId);
+  }
+  if (kind === "spk") {
+    const st = await getState(chat);
+    if (st.act !== "speaking") return send(chat, "Use /speaking to start the session.");
+    const saved = await complete(userId, st.day, "speaking", (Date.now() - st.t0) / 1000, { details: { via: "telegram", self_reported: true } });
+    await setState(chat, {});
+    return send(chat, saved ? "✅ Speaking recorded for today (self-report)." : "Speaking was already recorded for today.", [[{ text: "Back to today", callback_data: "go:today" }]]);
+  }
+}
+
+/** Daily reminder text for one linked user (used by the cron route). */
+export async function reminderFor(userId: string, chat: number) {
+  const day = await dayFor(userId);
+  if (!day) return;
+  const done = await completedSet(userId, day);
+  const acts = activitiesForDay(day);
+  if (acts.every((a) => done.has(a.key))) return;
+  await send(
+    chat,
+    `Good morning! Day ${day}: ${focusForDay(day)} + speaking + vocabulary (2 hours). ${acts.filter((a) => !done.has(a.key)).length} activities left today.`,
+    [[{ text: "Open today's plan", callback_data: "go:today" }]],
+  );
+}

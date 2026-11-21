@@ -60,3 +60,17 @@ devices after the first deploy.
 - **Vercel Hobby** is for personal, non-commercial use; Supabase free projects pause after inactivity.
 - **Listening audio** files are not in the repo; add them to `web/public/audio/` (see its README) before relying on
   Listening or the listening part of the diagnostic.
+
+## Telegram bot (added 21 Nov 2026)
+
+Practice in Telegram: reading, listening, vocabulary, writing, speaking, daily reminder. Progress is shared with the website.
+
+Owner steps:
+1. Telegram -> @BotFather -> /newbot -> choose a name and a username ending in `bot`. Copy the token (treat it like a password).
+2. Supabase SQL editor: run `supabase/migrations/0015_telegram.sql`.
+3. Vercel -> Project -> Settings -> Environment Variables (Production): `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` (random), `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET` (random), optional `NEXT_PUBLIC_TELEGRAM_BOT_USERNAME`. Redeploy.
+4. Register the webhook once (in PowerShell, with your own token and secret):
+   `Invoke-RestMethod "https://api.telegram.org/bot<TOKEN>/setWebhook" -Method Post -Body @{ url = "https://ielts-6-8.vercel.app/api/telegram/webhook"; secret_token = "<WEBHOOK_SECRET>" }`
+5. Website -> Profile -> Connect Telegram -> send the code to the bot.
+
+Security: the webhook refuses requests without the secret header. It uses the service-role key, so every query in `web/src/lib/telegram/bot.ts` filters by the linked user. Daily reminder runs at 03:00 UTC (08:00 Tashkent) via `web/vercel.json`.

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { ProfileForm } from "./profile-form";
 import { PrivacyToggles } from "./privacy-toggles";
+import { TelegramCard } from "./telegram-card";
 import type { PrivacyValues } from "./privacy-fields";
 
 export const metadata: Metadata = { title: "Profile" };
@@ -31,6 +32,8 @@ export default async function ProfilePage() {
       .eq("user_id", user!.id)
       .maybeSingle(),
   ]);
+  const { data: tgLink } = await supabase.from("telegram_links").select("chat_id").eq("user_id", user!.id).maybeSingle();
+  const telegramLinked = Boolean(tgLink);
   const available = !privacyNew.error;
   const p = (available ? privacyNew.data : privacyOld.data) as Partial<PrivacyValues> | null;
   const privacy: PrivacyValues = {
@@ -69,6 +72,17 @@ export default async function ProfilePage() {
           </p>
         </div>
         <PrivacyToggles initial={privacy} available={available} />
+      </section>
+
+      <section className="card space-y-3 p-5 md:p-6" aria-labelledby="telegram-heading">
+        <div>
+          <h2 id="telegram-heading" className="text-lg font-semibold">Telegram bot</h2>
+          <p className="mt-1 text-sm text-[var(--text-muted)]">
+            Practise reading, listening, vocabulary, writing and speaking in a Telegram chat. Progress is shared with this
+            website. Only this chat is linked; the bot never sees your email.
+          </p>
+        </div>
+        <TelegramCard linked={telegramLinked} botUsername={process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME ?? null} />
       </section>
     </div>
   );

@@ -31,6 +31,7 @@ MIGRATIONS = [
     os.path.join(ROOT, "supabase", "migrations", "0012_privacy_toggles.sql"),
     os.path.join(ROOT, "supabase", "migrations", "0013_ai_feedback.sql"),
     os.path.join(ROOT, "supabase", "migrations", "0014_call_hangup.sql"),
+    os.path.join(ROOT, "supabase", "migrations", "0015_telegram.sql"),
 ]
 
 DATA_DIR = os.path.join(os.environ.get("TEMP", r"C:\Temp"), "ielts_pg_data")
@@ -568,6 +569,44 @@ try:
 except psycopg.Error:
     check("non-participant cannot send signals into a room", True)
     conn.rollback(); cur = conn.cursor()
+reset_role()
+
+# Telegram link (0015)
+as_user(A, "alice@example.com")
+cur.execute("insert into public.telegram_link_codes (code, user_id) values ('ABCD2345', %s)", (A,))
+check("learner can create a Telegram link code for self", cur.rowcount == 1)
+try:
+    cur.execute("insert into public.telegram_link_codes (code, user_id) values ('ZZZZ9999', %s)", (B,))
+    check("cannot create a link code for another learner", False, "insert succeeded")
+except psycopg.Error:
+    check("cannot create a link code for another learner", True)
+    conn.rollback(); cur = conn.cursor()
+    as_user(A, "alice@example.com")
+try:
+    cur.execute("insert into public.telegram_links (user_id, chat_id) values (%s, 1)", (A,))
+    check("learner cannot link a chat directly (server only)", False, "insert succeeded")
+except psycopg.Error:
+    check("learner cannot link a chat directly (server only)", True)
+    conn.rollback(); cur = conn.cursor()
+    as_user(A, "alice@example.com")
+reset_role()
+cur.execute("insert into public.telegram_links (user_id, chat_id) values (%s, 111)", (B,))
+cur.execute("insert into public.telegram_state (chat_id, state) values (111, '{}')")
+as_user(A, "alice@example.com")
+cur.execute("select count(*) from public.telegram_links")
+check("learner cannot see another learner's Telegram link", cur.fetchone()[0] == 0)
+cur.execute("select count(*) from public.telegram_link_codes")
+check("learner sees only own link codes", cur.fetchone()[0] == 1)
+try:
+    cur.execute("select count(*) from public.telegram_state")
+    check("telegram_state is not readable by learners", cur.fetchone()[0] == 0)
+except psycopg.Error:
+    check("telegram_state is not readable by learners", True)
+    conn.rollback(); cur = conn.cursor()
+reset_role()
+as_anon()
+cur.execute("select count(*) from public.telegram_link_codes")
+check("anonymous cannot read link codes", cur.fetchone()[0] == 0)
 reset_role()
 
 # Shared achievements: only visible to accepted friends when sharing is on

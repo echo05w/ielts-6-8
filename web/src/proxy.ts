@@ -9,7 +9,8 @@ import { publicEnv } from "@/lib/env";
 const PUBLIC_PATHS = ["/login", "/not-approved", "/offline"];
 
 function isPublic(pathname: string) {
-  return PUBLIC_PATHS.includes(pathname) || pathname.startsWith("/auth/");
+  // /api/telegram/* have no browser session; each route checks its own secret header.
+  return PUBLIC_PATHS.includes(pathname) || pathname.startsWith("/auth/") || pathname.startsWith("/api/telegram/");
 }
 
 export async function proxy(request: NextRequest) {
