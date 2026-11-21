@@ -48,6 +48,10 @@ export const SESSION_PLANS: Record<ActivityKey, { steps: SessionStep[]; resource
       { label: "IELTS Liz: reading tips", href: "https://ieltsliz.com/ielts-reading-tips/" },
       { label: "British Council LearnEnglish: reading", href: "https://learnenglish.britishcouncil.org/skills/reading" },
       { label: "BBC Future: one long article for reading pace", href: "https://www.bbc.com/future" },
+      { label: "IELTS.org: free official sample test questions", href: "https://ielts.org/take-a-test/preparation-resources/sample-test-questions" },
+      { label: "British Council: free IELTS practice tests", href: "https://takeielts.britishcouncil.org/take-ielts/prepare/free-ielts-english-practice-tests" },
+      { label: "The Guardian Long Read: one long article a week", href: "https://www.theguardian.com/news/series/the-long-read" },
+      { label: "Cambridge IELTS 14-19 books (buy/borrow, do under exam timing)", href: "https://www.cambridgeenglish.org/exams-and-tests/ielts/preparation/" },
     ],
   },
   listening: {
@@ -62,6 +66,11 @@ export const SESSION_PLANS: Record<ActivityKey, { steps: SessionStep[]; resource
       { label: "BBC 6 Minute English (real voices + transcript)", href: "https://www.bbc.co.uk/learningenglish/english/features/6-minute-english" },
       { label: "British Council LearnEnglish: listening", href: "https://learnenglish.britishcouncil.org/skills/listening" },
       { label: "TED-Ed short lectures with subtitles", href: "https://ed.ted.com/" },
+      { label: "BBC Learning English: The English We Speak (3-min clips)", href: "https://www.bbc.co.uk/learningenglish/english/features/the-english-we-speak" },
+      { label: "BBC Radio 4 and BBC Sounds: native-speed podcasts", href: "https://www.bbc.co.uk/sounds" },
+      { label: "IELTS.org official listening sample audio", href: "https://ielts.org/take-a-test/preparation-resources/sample-test-questions" },
+      { label: "Cambridge IELTS 14-19 listening tests with real audio", href: "https://www.cambridgeenglish.org/exams-and-tests/ielts/preparation/" },
+      { label: "Lecture practice: Open Yale Courses / Khan Academy lectures", href: "https://oyc.yale.edu/" },
     ],
   },
   writing: {
@@ -75,6 +84,10 @@ export const SESSION_PLANS: Record<ActivityKey, { steps: SessionStep[]; resource
       { label: "IELTS Liz: Task 2 lessons", href: "https://ieltsliz.com/ielts-writing-task-2-lessons/" },
       { label: "British Council LearnEnglish: writing", href: "https://learnenglish.britishcouncil.org/skills/writing" },
       { label: "Official band descriptors (ielts.org)", href: "https://www.ielts.org/for-organisations/ielts-scoring-in-detail" },
+      { label: "IELTS Liz: Task 1 lessons (graphs, maps, processes)", href: "https://ieltsliz.com/ielts-writing-task-1-lessons/" },
+      { label: "British Council: free IELTS practice tests (writing tasks)", href: "https://takeielts.britishcouncil.org/take-ielts/prepare/free-ielts-english-practice-tests" },
+      { label: "LanguageTool: check your essay for errors (free)", href: "https://languagetool.org/" },
+      { label: "Academic Phrasebank (Manchester): linking and hedging phrases", href: "https://www.phrasebank.manchester.ac.uk/" },
     ],
   },
   speaking: {
@@ -88,6 +101,10 @@ export const SESSION_PLANS: Record<ActivityKey, { steps: SessionStep[]; resource
     resources: [
       { label: "IELTS Liz: speaking tips", href: "https://ieltsliz.com/ielts-speaking-free-lessons-essential-tips/" },
       { label: "British Council LearnEnglish: speaking", href: "https://learnenglish.britishcouncil.org/skills/speaking" },
+      { label: "BBC Learning English: Pronunciation", href: "https://www.bbc.co.uk/learningenglish/english/features/pronunciation" },
+      { label: "IELTS Speaking real-style videos (official IELTS channel)", href: "https://www.youtube.com/@IELTS" },
+      { label: "Youglish: hear any word or phrase in real speech", href: "https://youglish.com/" },
+      { label: "Speechling: free coach feedback on your recordings", href: "https://speechling.com/" },
     ],
   },
   vocabulary: {
@@ -96,7 +113,12 @@ export const SESSION_PLANS: Record<ActivityKey, { steps: SessionStep[]; resource
       { minutes: 7, title: "Quiz and write", detail: "Do the workspace quiz, then write one sentence per word about your own life." },
       { minutes: 5, title: "Spaced review", detail: "Recall yesterday's and last week's words without looking; re-learn only the ones you missed." },
     ],
-    resources: [{ label: "Academic Word List (Coxhead)", href: "https://www.eapfoundation.com/vocab/academic/awllists/" }],
+    resources: [
+      { label: "Academic Word List (Coxhead)", href: "https://www.eapfoundation.com/vocab/academic/awllists/" },
+      { label: "Oxford Learner's Dictionaries: collocations and examples", href: "https://www.oxfordlearnersdictionaries.com/" },
+      { label: "Anki: free spaced-repetition flashcards", href: "https://apps.ankiweb.net/" },
+      { label: "Ozdic: collocations dictionary", href: "https://ozdic.com/" },
+    ],
   },
 };
 
