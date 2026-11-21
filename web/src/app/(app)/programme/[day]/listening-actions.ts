@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { PROGRAMME_DAYS } from "@/lib/programme";
 import { listeningSetForDay, scoreListening } from "@/lib/listening-items";
-import { audioAvailable } from "@/lib/listening-audio";
 
 export type ActionResult = { ok: boolean; message: string };
 
@@ -20,9 +19,6 @@ export async function submitListening(
 ): Promise<ActionResult> {
   if (!validDay(day)) return { ok: false, message: "Unknown day." };
   const set = listeningSetForDay(day);
-  if (!audioAvailable(set.audioFile)) {
-    return { ok: false, message: "This listening recording has not been added yet, so it cannot be submitted." };
-  }
 
   const supabase = await createClient();
   const {

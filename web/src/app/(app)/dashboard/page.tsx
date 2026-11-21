@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import {
-  ACTIVITIES,
+  activitiesForDay,
   BOOK_NAMES,
   DAILY_MINUTES,
   KIND_LABELS,
@@ -44,7 +44,9 @@ export default async function DashboardPage() {
     .filter((c) => c.status === "completed")
     .reduce((sum, c) => sum + (c.duration_seconds ?? 0) / 60, 0);
   const remainingMinutes = Math.max(0, Math.round(DAILY_MINUTES - minutesSpent));
-  const progressPct = Math.round((completedKeys.size / ACTIVITIES.length) * 100);
+  const todays = activitiesForDay(day ?? 1);
+  const doneToday = todays.filter((a) => completedKeys.has(a.key)).length;
+  const progressPct = Math.round((doneToday / todays.length) * 100);
   const firstName = (profile?.display_name || "there").split(" ")[0];
 
   // Diagnostic prompt: Day 1 and checkpoint days. Hidden if the table is not set up yet (migration 0011).
@@ -129,7 +131,7 @@ export default async function DashboardPage() {
           <div>
             <p className="eyebrow">Daily schedule ({DAILY_MINUTES} min)</p>
             <ul className="mt-3 divide-y divide-[var(--border)] text-sm">
-              {ACTIVITIES.map((a) => (
+              {todays.map((a) => (
                 <li key={a.key} className="flex items-center justify-between py-2.5">
                   <span className="flex items-center gap-2">
                     <span
@@ -159,13 +161,13 @@ export default async function DashboardPage() {
                 />
               </div>
               <p className="mt-2 text-sm text-[var(--text-muted)]">
-                {completedKeys.size} of {ACTIVITIES.length} activities completed · {remainingMinutes} min remaining
+                {doneToday} of {todays.length} activities completed · {remainingMinutes} min remaining
               </p>
             </div>
             <div>
               <p className="eyebrow">Speaking challenge</p>
               <p className="mt-2 text-sm text-[var(--text-muted)]">
-                Speaking is required every day. Today&apos;s cue card and 1 + 2 minute timers open from START LEARNING.
+                Speaking is in every 2-hour session (45 min). Today&apos;s cue card and 1 + 2 minute timers open from START LEARNING.
                 Completion is a self-report, because audio recording is not available yet.
               </p>
             </div>

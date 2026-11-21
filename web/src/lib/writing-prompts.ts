@@ -72,13 +72,14 @@ export const WRITING_PROMPTS: WritingPrompt[] = [
  */
 export function promptForDay(day: number, task: "task1" | "task2"): WritingPrompt {
   const pool = WRITING_PROMPTS.filter((p) => p.task === task);
-  const nth = Math.floor((day - 1) / 2);
+  // Writing is the focus skill every third day; its occurrences alternate Task 1 / Task 2.
+  const nth = Math.floor(Math.floor((day - 1) / 3) / 2);
   return pool[nth % pool.length];
 }
 
-/** Task 1 on odd days, Task 2 on even days, so both tasks are practised. */
+/** Writing comes round every third day; its occurrences alternate Task 1 and Task 2. */
 export function taskForDay(day: number): "task1" | "task2" {
-  return day % 2 === 1 ? "task1" : "task2";
+  return Math.floor((day - 1) / 3) % 2 === 0 ? "task1" : "task2";
 }
 
 export function countWords(text: string): number {

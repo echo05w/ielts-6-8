@@ -45,7 +45,7 @@ export default async function ProgrammePage() {
         <p className="eyebrow">180-day programme</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">My Programme</h1>
         <p className="mt-3 max-w-2xl text-[var(--text-muted)]">
-          Each day is 60 minutes. Days are unlocked by your start date, not by how many lessons you finish.
+          Each day is 2 hours, rotating Reading + Speaking, Listening + Speaking, Writing + Speaking, with vocabulary every day. Days are unlocked by your start date, not by how many lessons you finish.
           Band targets are development goals, not guaranteed results.
         </p>
       </header>

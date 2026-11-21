@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
-import { ACTIVITIES, PROGRAMME_DAYS } from "@/lib/programme";
+import { activitiesForDay, PROGRAMME_DAYS } from "@/lib/programme";
 import { formatBand } from "@/lib/diagnostic";
 import Link from "next/link";
 import { LocalTime } from "@/components/local-time";
@@ -53,7 +53,7 @@ export default async function ProgressPage() {
     if (!byDay.has(c.day_number)) byDay.set(c.day_number, new Set());
     byDay.get(c.day_number)!.add(c.activity);
   }
-  const fullDays = [...byDay.values()].filter((s) => ACTIVITIES.every((a) => s.has(a.key))).length;
+  const fullDays = [...byDay.entries()].filter(([d, s]) => activitiesForDay(d).every((a) => s.has(a.key))).length;
 
   // Streak: consecutive calendar days with any completed activity, ending today or yesterday.
   const activeDays = new Set(done.filter((c) => c.completed_at).map((c) => dayKey(new Date(c.completed_at!))));

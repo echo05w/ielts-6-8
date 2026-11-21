@@ -1,17 +1,104 @@
 import { createClient } from "@/lib/supabase/server";
 
 export const PROGRAMME_DAYS = 180;
-export const DAILY_MINUTES = 60;
+export const DAILY_MINUTES = 120;
 
+/** All activity keys (kept for stats code). Minutes depend on the day's focus: see activitiesForDay. */
 export const ACTIVITIES = [
-  { key: "listening", label: "Listening", minutes: 15 },
-  { key: "reading", label: "Reading", minutes: 15 },
-  { key: "writing", label: "Writing", minutes: 15 },
-  { key: "speaking", label: "Speaking", minutes: 10, required: true },
-  { key: "vocabulary", label: "Vocabulary", minutes: 5, required: true },
+  { key: "reading", label: "Reading", minutes: 55 },
+  { key: "listening", label: "Listening", minutes: 55 },
+  { key: "writing", label: "Writing", minutes: 55 },
+  { key: "speaking", label: "Speaking", minutes: 45, required: true },
+  { key: "vocabulary", label: "Vocabulary", minutes: 20, required: true },
 ] as const;
 
 export type ActivityKey = (typeof ACTIVITIES)[number]["key"];
+
+/** Three-day rotation: Reading + Speaking, Listening + Speaking, Writing + Speaking (each day also has vocabulary). */
+export const FOCUS_ORDER = ["reading", "listening", "writing"] as const;
+export type FocusKey = (typeof FOCUS_ORDER)[number];
+
+export function focusForDay(day: number): FocusKey {
+  return FOCUS_ORDER[(((day - 1) % 3) + 3) % 3];
+}
+
+/** 0-based count of how many times this day's focus skill has come round; used to pick content. */
+export function occurrenceForDay(day: number): number {
+  return Math.floor((day - 1) / 3);
+}
+
+/** Today's activities: focus skill 55 min + speaking 45 min + vocabulary 20 min = 120 min. */
+export function activitiesForDay(day: number) {
+  const focus = focusForDay(day);
+  return [focus, "speaking", "vocabulary"].map((k) => ACTIVITIES.find((a) => a.key === k)!);
+}
+
+export type SessionStep = { minutes: number; title: string; detail: string };
+
+/** Step-by-step plan for each activity, so the long sessions have structure. */
+export const SESSION_PLANS: Record<ActivityKey, { steps: SessionStep[]; resources: { label: string; href: string }[] }> = {
+  reading: {
+    steps: [
+      { minutes: 5, title: "Skim first", detail: "Read the title, first lines of each paragraph and the questions. Predict the topic. No dictionary." },
+      { minutes: 25, title: "Timed passage", detail: "Do the passage and questions in the workspace without pausing. Aim to finish in about 20 minutes." },
+      { minutes: 15, title: "Error analysis", detail: "For every wrong answer, find the sentence that proves the key and write why you missed it (paraphrase, trap, time)." },
+      { minutes: 10, title: "Paraphrase harvest", detail: "Copy 6 useful phrases or paraphrase pairs into your notebook and write one sentence of your own with each." },
+    ],
+    resources: [
+      { label: "IELTS Liz: reading tips", href: "https://ieltsliz.com/ielts-reading-tips/" },
+      { label: "British Council LearnEnglish: reading", href: "https://learnenglish.britishcouncil.org/skills/reading" },
+      { label: "BBC Future: one long article for reading pace", href: "https://www.bbc.com/future" },
+    ],
+  },
+  listening: {
+    steps: [
+      { minutes: 5, title: "Preview", detail: "Read the questions first and underline keywords. Predict the kind of answer each needs (number, name, reason)." },
+      { minutes: 10, title: "Listen once", detail: "Play the recording once and answer as you go, like the real test. Speakers use different voices, like an exam dialogue." },
+      { minutes: 10, title: "Check and read the transcript", detail: "Submit, then read the transcript and see where each answer was said and how it was paraphrased." },
+      { minutes: 15, title: "Dictation", detail: "Replay 3 short lines from the transcript with the line player and write them from memory. Compare spelling and plurals." },
+      { minutes: 15, title: "Shadowing", detail: "Play a line, pause, and repeat it with the same rhythm and stress. Then listen to one real BBC clip below." },
+    ],
+    resources: [
+      { label: "BBC 6 Minute English (real voices + transcript)", href: "https://www.bbc.co.uk/learningenglish/english/features/6-minute-english" },
+      { label: "British Council LearnEnglish: listening", href: "https://learnenglish.britishcouncil.org/skills/listening" },
+      { label: "TED-Ed short lectures with subtitles", href: "https://ed.ted.com/" },
+    ],
+  },
+  writing: {
+    steps: [
+      { minutes: 5, title: "Plan", detail: "Task 1: pick 3-4 key features and an overview. Task 2: position, two main ideas, one example each." },
+      { minutes: 35, title: "Write under time", detail: "Task 1 in 20 minutes or Task 2 in 40. Use the workspace editor and keep to the word minimum." },
+      { minutes: 10, title: "Self-check", detail: "Use the automated checklist, then reread once for articles, plurals, tenses and linking words." },
+      { minutes: 5, title: "Rewrite one paragraph", detail: "Rewrite your weakest paragraph with better vocabulary and sentence variety. Save the corrections in your notebook." },
+    ],
+    resources: [
+      { label: "IELTS Liz: Task 2 lessons", href: "https://ieltsliz.com/ielts-writing-task-2-lessons/" },
+      { label: "British Council LearnEnglish: writing", href: "https://learnenglish.britishcouncil.org/skills/writing" },
+      { label: "Official band descriptors (ielts.org)", href: "https://www.ielts.org/for-organisations/ielts-scoring-in-detail" },
+    ],
+  },
+  speaking: {
+    steps: [
+      { minutes: 8, title: "Part 1 warm-up", detail: "Answer the Part 1 questions out loud, 2-3 sentences each: answer, reason, small example." },
+      { minutes: 14, title: "Part 2, two attempts", detail: "1 minute prep, 2 minutes talk. Record yourself. Listen back for fillers and pauses, then redo with a different angle." },
+      { minutes: 10, title: "Part 3 discussion", detail: "Opinion + reason + example + contrast. Aim for 30-40 seconds per answer." },
+      { minutes: 8, title: "Pronunciation", detail: "Shadow 5 sentences from a BBC clip or today's listening. Focus on stress and linking, not speed." },
+      { minutes: 5, title: "Review", detail: "Write 3 mistakes and 3 better phrases. Optional: open a Speaking Room with a friend for live practice." },
+    ],
+    resources: [
+      { label: "IELTS Liz: speaking tips", href: "https://ieltsliz.com/ielts-speaking-free-lessons-essential-tips/" },
+      { label: "British Council LearnEnglish: speaking", href: "https://learnenglish.britishcouncil.org/skills/speaking" },
+    ],
+  },
+  vocabulary: {
+    steps: [
+      { minutes: 8, title: "Learn today's words", detail: "Study the 5 new words with collocations. Say each aloud inside a sentence." },
+      { minutes: 7, title: "Quiz and write", detail: "Do the workspace quiz, then write one sentence per word about your own life." },
+      { minutes: 5, title: "Spaced review", detail: "Recall yesterday's and last week's words without looking; re-learn only the ones you missed." },
+    ],
+    resources: [{ label: "Academic Word List (Coxhead)", href: "https://www.eapfoundation.com/vocab/academic/awllists/" }],
+  },
+};
 
 /**
  * Programme day for a start date (YYYY-MM-DD). Day 1 is the start date itself.

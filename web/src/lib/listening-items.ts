@@ -196,7 +196,8 @@ const SPREAD_SETS = ALL_LISTENING_SETS.map(withSpreadAnswers);
 
 /** Rotates through the sets so each day gets one. */
 export function listeningSetForDay(day: number): ListeningSet {
-  return SPREAD_SETS[(day - 1) % SPREAD_SETS.length];
+  // Listening is the focus skill every third day, so count its own occurrences (day 2 → 0, day 5 → 1, …).
+  return SPREAD_SETS[Math.floor((day - 1) / 3) % SPREAD_SETS.length];
 }
 
 /** Scores answers against the answer key. Answers are option indexes as strings. */

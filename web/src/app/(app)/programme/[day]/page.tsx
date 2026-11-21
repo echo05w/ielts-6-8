@@ -1,7 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ACTIVITIES, BOOK_NAMES, KIND_LABELS, PROGRAMME_DAYS, loadCurriculumDay } from "@/lib/programme";
+import {
+  BOOK_NAMES,
+  KIND_LABELS,
+  PROGRAMME_DAYS,
+  SESSION_PLANS,
+  activitiesForDay,
+  focusForDay,
+  loadCurriculumDay,
+} from "@/lib/programme";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Programme day" };
@@ -19,6 +27,7 @@ export default async function ProgrammeDayPage({
   if (!curriculum) notFound();
 
   const refs = Object.entries(curriculum.section_refs ?? {});
+  const focusLabel = focusForDay(day).charAt(0).toUpperCase() + focusForDay(day).slice(1);
 
   const supabase = await createClient();
   const {
@@ -59,9 +68,9 @@ export default async function ProgrammeDayPage({
       </header>
 
       <section className="card p-5 md:p-6">
-        <h2 className="text-lg font-semibold">Activities (60 minutes)</h2>
+        <h2 className="text-lg font-semibold">Today: {focusLabel} + Speaking + Vocabulary (120 minutes)</h2>
         <ol className="mt-4 divide-y divide-[var(--border)]">
-          {ACTIVITIES.map((a) => {
+          {activitiesForDay(day).map((a) => {
             const ref = refs.find(([k]) => k === a.key)?.[1];
             const status = statusOf(a.key);
             const href = WORKSPACE[a.key];
@@ -89,6 +98,35 @@ export default async function ProgrammeDayPage({
           })}
         </ol>
       </section>
+
+      {activitiesForDay(day).map((a) => (
+        <section key={a.key} className="card p-5 md:p-6">
+          <h2 className="text-lg font-semibold">
+            {a.label} session · {a.minutes} min
+          </h2>
+          <ol className="mt-3 space-y-3 text-sm">
+            {SESSION_PLANS[a.key].steps.map((s, i) => (
+              <li key={i} className="flex gap-3">
+                <span className="w-14 shrink-0 text-[var(--text-muted)]">{s.minutes} min</span>
+                <span>
+                  <span className="font-medium">{s.title}.</span>{" "}
+                  <span className="text-[var(--text-muted)]">{s.detail}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+          <p className="eyebrow mt-4">Extra material</p>
+          <ul className="mt-2 space-y-1 text-sm">
+            {SESSION_PLANS[a.key].resources.map((r) => (
+              <li key={r.href}>
+                <a href={r.href} target="_blank" rel="noopener noreferrer" className="underline">
+                  {r.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
 
       <section className="card p-5 md:p-6 text-sm text-[var(--text-muted)]">
         <p className="eyebrow mb-2">Source</p>

@@ -3,6 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { submitListening } from "../listening-actions";
+import { TranscriptPlayer } from "./voice-player";
 
 type Question = { id: string; text: string; options: string[] };
 type Result = { correct: number; total: number; answers: { id: string; given: string; isCorrect: boolean }[] } | null;
@@ -121,9 +122,8 @@ export function ListeningForm({
       {transcript ? (
         <section className="card space-y-3 p-5 md:p-6">
           <p className="eyebrow">Transcript</p>
-          {transcript.map((line, i) => (
-            <p key={i} className="text-sm leading-relaxed">{line}</p>
-          ))}
+          <p className="text-xs text-[var(--text-faint)]">Tap ▶ to replay a line, or &quot;slow&quot; to hear it slowly, then write it from memory (dictation) or repeat it (shadowing).</p>
+          <TranscriptPlayer lines={transcript} />
         </section>
       ) : null}
     </div>

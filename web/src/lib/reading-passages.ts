@@ -83,7 +83,8 @@ const RAW_PASSAGES: ReadingPassage[] = [
 export const READING_PASSAGES: ReadingPassage[] = RAW_PASSAGES.map(withSpreadReading);
 
 export function passageForDay(day: number): ReadingPassage {
-  return READING_PASSAGES[day % READING_PASSAGES.length];
+  // Reading is the focus skill every third day, so count its own occurrences (day 1 → 0, day 4 → 1, …).
+  return READING_PASSAGES[Math.floor((day - 1) / 3) % READING_PASSAGES.length];
 }
 
 export function passageById(id: string): ReadingPassage | undefined {

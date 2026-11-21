@@ -4,8 +4,8 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { PROGRAMME_DAYS, loadCurriculumDay } from "@/lib/programme";
 import { listeningSetForDay } from "@/lib/listening-items";
-import { audioAvailable } from "@/lib/listening-audio";
 import { ListeningForm } from "./listening-form";
+import { VoicePlayer } from "./voice-player";
 import { StartOnMount } from "../start-on-mount";
 
 export const metadata: Metadata = { title: "Listening" };
@@ -18,7 +18,6 @@ export default async function ListeningPage({ params }: { params: Promise<{ day:
   if (!curriculum) notFound();
 
   const set = listeningSetForDay(day);
-  const hasAudio = audioAvailable(set.audioFile);
 
   const supabase = await createClient();
   const {
@@ -48,28 +47,17 @@ export default async function ListeningPage({ params }: { params: Promise<{ day:
         <p className="eyebrow">Listening · Day {day}</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">{set.title}</h1>
         <p className="mt-2 text-sm text-[var(--text-faint)]">
-          Listen once or twice, then answer. The transcript appears after you submit. Scripts are original practice material, not official IELTS audio.
+          Real exam: you hear it once. Here the recording plays once until you submit; after that you can replay it line by line. The transcript appears after you submit. Scripts are original practice material, not official IELTS audio.
         </p>
       </header>
 
-      {hasAudio ? (
-        <section className="card p-5 md:p-6">
-          <audio controls preload="none" src={`/audio/${set.audioFile}`} className="w-full" />
-        </section>
-      ) : (
-        <section className="card p-5 md:p-6 text-sm">
-          <p className="font-medium text-[var(--danger)]">The recording for this set has not been added yet.</p>
-          <p className="mt-2 text-[var(--text-muted)]">
-            Questions can be answered only once the audio file is in place at <code>public/audio/{set.audioFile}</code>.
-          </p>
-        </section>
-      )}
+      <VoicePlayer lines={set.transcript} mp3={`/audio/${set.audioFile}`} strictOnce={!done} />
 
       <ListeningForm
         day={day}
         set={{ questions: set.questions.map((q) => ({ id: q.id, text: q.text, options: q.options })) }}
         transcript={done ? set.transcript : null}
-        canSubmit={hasAudio}
+        canSubmit
         done={done}
         result={result}
         scorePercent={completion?.score_objective ?? null}
