@@ -7,6 +7,7 @@
  */
 
 import { spreadAnswer } from "@/lib/answer-spread";
+import { LISTENING_BANK_2 } from "@/lib/content/listening-bank-2";
 
 export type ListeningQuestion = {
   id: string;
@@ -188,7 +189,10 @@ export function withSpreadAnswers(set: ListeningSet): ListeningSet {
   return { ...set, questions: set.questions.map((q) => spreadAnswer(`${set.id}:${q.id}`, q)) };
 }
 
-const SPREAD_SETS = LISTENING_SETS.map(withSpreadAnswers);
+/** Every daily set: the three originals first (so days 1–3 are unchanged), then the second bank. */
+export const ALL_LISTENING_SETS: ListeningSet[] = [...LISTENING_SETS, ...LISTENING_BANK_2];
+
+const SPREAD_SETS = ALL_LISTENING_SETS.map(withSpreadAnswers);
 
 /** Rotates through the sets so each day gets one. */
 export function listeningSetForDay(day: number): ListeningSet {

@@ -1,7 +1,8 @@
 # Placeholder listening audio
 
-The five MP3s in `web/public/audio/listening/` were generated on 19 Nov 2026 from the app's own original scripts
-with the Windows "Microsoft Zira Desktop" voice. They are **placeholders**: one American voice for every speaker
+The MP3s in `web/public/audio/listening/` were generated from the app's own original scripts with the Windows
+"Microsoft Zira Desktop" voice: five on 19 Nov 2026 (three daily sets and two diagnostic sets) and 31 more on
+21 Nov 2026 for `web/src/lib/content/listening-bank-2.ts`. They are **placeholders**: one American voice for every speaker
 (speakers differ only by pitch and speed), robotic, and unlike real IELTS recordings. Replace them with human or
 better-quality recordings when you can, keeping the same file names.
 

@@ -17,7 +17,7 @@ Google sign-in works end to end on production; 23 routes, the MP3s and the secur
 | App shell, design system, navigation (desktop sidebar, mobile bar with "More" sheet), light and dark themes | Done; checked at phone and desktop width in a desktop browser |
 | Dashboard, programme overview, day page with explicit completion | Done |
 | Reading | Done: 30 original passages, 150 questions, server scoring |
-| Listening | Done: 3 original scripts, server scoring, transcript after submit. Audio is a **placeholder** (Windows "Zira" voice, `tools/audio/`); replace with better recordings |
+| Listening | Done: 34 original scripts (3 + 31 added 21 Nov), server scoring, transcript after submit. Audio is a **placeholder** (Windows "Zira" voice, `tools/audio/`); replace with better recordings |
 | Writing | Done: 60 prompts (30 per task), drafts, submit, history, automated checks (not a band) |
 | Speaking | Done: 30 cue cards with Part 3, 30 Part 1 sets, timers, self-reported completion. No recording |
 | Vocabulary | Done: 104 words, five a day, learned/difficult status. No spaced repetition |
@@ -107,7 +107,9 @@ Google sign-in works end to end on production; 23 routes, the MP3s and the secur
   so always picking it scored far above chance (5/5 on listening day 1). `lib/answer-spread.ts` now places each
   correct option at a fixed position from the question id; `tools/check_content.mjs` fails if more than half the
   answers in a bank share one position. No learner results existed yet, so no stored answers were affected.
-- Listening has only 3 sets, so the same three recordings repeat every three days across the programme.
+- Fixed 21 Nov: listening had only 3 sets. 31 more original sets (`lib/content/listening-bank-2.ts`: 8
+  conversations, 7 talks, 6 study discussions, 10 lectures) with placeholder Zira MP3s, so 34 sets now rotate
+  (each repeats about every five weeks). `check_content.mjs` checks every set has its MP3.
 - Found in the two-account test (20 Nov):
   - Fixed: server-drawn dates were in UTC (rooms showed "11/19/2026, 7:16 PM" for 00:16 Tashkent; message times
     could be wrong on first load). `components/local-time.tsx` now formats in the viewer's zone.

@@ -78,11 +78,24 @@ for (const t of ["task1", "task2"]) {
 for (let d = 1; d <= 180; d++) check(!!promptForDay(d, taskForDay(d)), `day ${d} has no writing prompt`);
 
 // Answer positions: "always pick the same letter" must not beat chance by much.
-const { listeningSetForDay } = await imp("lib/listening-items.ts");
+const { listeningSetForDay, ALL_LISTENING_SETS } = await imp("lib/listening-items.ts");
 const { DIAGNOSTIC_FORMS } = await imp("lib/diagnostic.ts");
+const fs = await import("node:fs");
+
+// Listening: ids unique, every set reached by the rotation, and every set has its MP3.
+uniq(ALL_LISTENING_SETS.map((s) => s.id), "listening set id");
+uniq(ALL_LISTENING_SETS.flatMap((s) => s.questions.map((q) => q.id)), "listening question id");
+const listenSeen = new Set(Array.from({ length: 180 }, (_, i) => listeningSetForDay(i + 1).id));
+check(listenSeen.size === ALL_LISTENING_SETS.length, `listening rotation reaches ${listenSeen.size}/${ALL_LISTENING_SETS.length}`);
+for (const s of ALL_LISTENING_SETS) {
+  check(s.questions.length >= 5 && s.transcript.length >= 5, `${s.id} incomplete`);
+  check(s.questions.every((q) => q.explanation), `${s.id} missing explanation`);
+  check(fs.existsSync(path.join(process.cwd(), "public", "audio", s.audioFile)), `${s.id} has no MP3 at public/audio/${s.audioFile}`);
+}
+
 const choiceBanks = {
   reading: READING_PASSAGES.flatMap((p) => p.questions.filter((q) => q.type === "mcq")),
-  listening: [1, 2, 3].flatMap((d) => listeningSetForDay(d).questions),
+  listening: Array.from({ length: ALL_LISTENING_SETS.length }, (_, i) => listeningSetForDay(i + 1)).flatMap((s) => s.questions),
   diagnostic: DIAGNOSTIC_FORMS.flatMap((f) => [...f.reading.questions.filter((q) => q.type === "mcq"), ...f.listening.questions]),
 };
 for (const [name, qs] of Object.entries(choiceBanks)) {

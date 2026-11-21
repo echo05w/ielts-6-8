@@ -16,10 +16,10 @@ register(
       }`),
 );
 const imp = (p) => import(pathToFileURL(path.join(src, p)).href);
-const { LISTENING_SETS } = await imp("lib/listening-items.ts");
+const { ALL_LISTENING_SETS } = await imp("lib/listening-items.ts");
 const diag = await imp("lib/diagnostic.ts");
 
-const out = LISTENING_SETS.map((s) => ({ file: s.audioFile, lines: s.transcript }));
+const out = ALL_LISTENING_SETS.map((s) => ({ file: s.audioFile, lines: s.transcript }));
 for (const v of Object.values(diag)) {
   const forms = Array.isArray(v) ? v : v && typeof v === "object" ? Object.values(v) : [];
   for (const f of forms) {
