@@ -83,6 +83,16 @@ export default async function ProgressPage() {
 
   const percent = Math.round((fullDays / PROGRAMME_DAYS) * 100);
 
+  // Band trend: every mock test and diagnostic estimate, oldest first. Tables may be missing (migrations 0011/0017).
+  const [{ data: mockRows }, { data: diagRows }] = await Promise.all([
+    supabase.from("mock_attempts").select("taken_at, band_low, band_high").eq("user_id", user!.id).order("taken_at"),
+    supabase.from("diagnostic_attempts").select("completed_at, band_low, band_high").eq("user_id", user!.id).order("completed_at"),
+  ]);
+  const trend = [
+    ...(diagRows ?? []).map((r) => ({ at: r.completed_at as string, low: Number(r.band_low), high: Number(r.band_high), kind: "Diagnostic" })),
+    ...(mockRows ?? []).map((r) => ({ at: r.taken_at as string, low: Number(r.band_low), high: Number(r.band_high), kind: "Mock test" })),
+  ].sort((a, b) => a.at.localeCompare(b.at));
+
   return (
     <div className="space-y-8">
       <header>
@@ -114,6 +124,25 @@ export default async function ProgressPage() {
         )}
       </section>
 
+      <section className="card p-5 md:p-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-lg font-semibold">Estimated band trend</h2>
+          <Link href="/mock" className="text-sm underline">
+            Take a mock test
+          </Link>
+        </div>
+        {trend.length < 2 ? (
+          <p className="mt-2 text-sm text-[var(--text-muted)]">
+            {trend.length === 0
+              ? "No estimates yet. A diagnostic or mock test adds the first point; two or more draw a trend."
+              : "One estimate so far. Take another mock test in about 12 days to see the direction."}
+          </p>
+        ) : (
+          <BandTrend points={trend} />
+        )}
+        <p className="mt-3 text-xs text-[var(--text-faint)]">Estimates are ranges from practice tests, not official IELTS results. Mock tests measure reading and listening only.</p>
+      </section>
+
       <section className="grid gap-4 md:grid-cols-2">
         <Card title="Reading">
           <Row label="Completed sessions" value={String(done.filter((c) => c.activity === "reading").length)} />
@@ -135,6 +164,42 @@ export default async function ProgressPage() {
           <p className="mt-3 text-xs text-[var(--text-faint)]">Marking a word learned is your own judgement, not a test of recall.</p>
         </Card>
       </section>
+    </div>
+  );
+}
+
+function BandTrend({ points }: { points: { at: string; low: number; high: number; kind: string }[] }) {
+  const W = 600;
+  const H = 160;
+  const pad = 28;
+  const min = Math.max(0, Math.floor(Math.min(...points.map((p) => p.low))) - 0.5);
+  const max = Math.min(9, Math.ceil(Math.max(...points.map((p) => p.high))) + 0.5);
+  const x = (i: number) => pad + (i * (W - 2 * pad)) / Math.max(1, points.length - 1);
+  const y = (v: number) => H - pad - ((v - min) / (max - min || 1)) * (H - 2 * pad);
+  const mid = points.map((p, i) => `${x(i)},${y((p.low + p.high) / 2)}`).join(" ");
+  const first = (points[0].low + points[0].high) / 2;
+  const last = (points[points.length - 1].low + points[points.length - 1].high) / 2;
+  const diff = Math.round((last - first) * 2) / 2;
+  return (
+    <div className="mt-3">
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`Estimated band trend over ${points.length} estimates`}>
+        {[min, (min + max) / 2, max].map((v) => (
+          <g key={v}>
+            <line x1={pad} x2={W - pad} y1={y(v)} y2={y(v)} stroke="var(--border)" strokeWidth="1" />
+            <text x={4} y={y(v) + 4} fontSize="11" fill="var(--text-faint)">{v.toFixed(1)}</text>
+          </g>
+        ))}
+        {points.map((p, i) => (
+          <line key={i} x1={x(i)} x2={x(i)} y1={y(p.low)} y2={y(p.high)} stroke="var(--accent)" strokeWidth="8" strokeLinecap="round" opacity="0.35" />
+        ))}
+        <polyline points={mid} fill="none" stroke="var(--accent)" strokeWidth="2" />
+        {points.map((p, i) => (
+          <circle key={i} cx={x(i)} cy={y((p.low + p.high) / 2)} r="4" fill="var(--accent)" />
+        ))}
+      </svg>
+      <p className="mt-1 text-sm text-[var(--text-muted)]">
+        {diff > 0 ? `Up about ${diff} band since your first estimate.` : diff < 0 ? `Down about ${Math.abs(diff)} band since your first estimate: normal variation between tests, so keep going.` : "Level with your first estimate. Look at your weakest skill in the weekly report."}
+      </p>
     </div>
   );
 }

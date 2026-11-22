@@ -33,6 +33,7 @@ MIGRATIONS = [
     os.path.join(ROOT, "supabase", "migrations", "0014_call_hangup.sql"),
     os.path.join(ROOT, "supabase", "migrations", "0015_telegram.sql"),
     os.path.join(ROOT, "supabase", "migrations", "0016_mistakes.sql"),
+    os.path.join(ROOT, "supabase", "migrations", "0017_mock_and_writing_errors.sql"),
 ]
 
 DATA_DIR = os.path.join(os.environ.get("TEMP", r"C:\Temp"), "ielts_pg_data")
@@ -622,7 +623,7 @@ except psycopg.Error:
     conn.rollback(); cur = conn.cursor()
     as_user(A, "alice@example.com")
 try:
-    cur.execute("insert into public.mistakes (user_id, kind, item_id, prompt, correct) values (%s, 'writing', 'x', 'Q?', 'A')", (A,))
+    cur.execute("insert into public.mistakes (user_id, kind, item_id, prompt, correct) values (%s, 'speaking', 'x', 'Q?', 'A')", (A,))
     check("mistake kind is restricted", False, "insert succeeded")
 except psycopg.Error:
     check("mistake kind is restricted", True)
@@ -636,6 +637,38 @@ cur.execute("select count(*) from public.mistakes")
 check("learner cannot see another learner's mistakes", cur.fetchone()[0] == 0)
 cur.execute("update public.mistakes set mastered = true")
 check("learner cannot update another learner's mistakes", cur.rowcount == 0)
+reset_role()
+
+# Writing corrections in the notebook and mock attempts (0017)
+as_user(A, "alice@example.com")
+cur.execute("insert into public.mistakes (user_id, kind, item_id, prompt, correct) values (%s, 'writing', 'w:abc', 'Rewrite', 'Fixed')", (A,))
+check("writing corrections can be saved as mistakes", cur.rowcount == 1)
+cur.execute(
+    "insert into public.mock_attempts (user_id, attempt_index, reading_correct, reading_total, listening_correct, listening_total, reading_band, listening_band, band_low, band_high) "
+    "values (%s, 0, 10, 15, 12, 15, 6.5, 7.0, 6.5, 7.5)", (A,))
+check("learner can save own mock attempt", cur.rowcount == 1)
+try:
+    cur.execute(
+        "insert into public.mock_attempts (user_id, attempt_index, reading_correct, reading_total, listening_correct, listening_total, reading_band, listening_band, band_low, band_high) "
+        "values (%s, 0, 1, 15, 1, 15, 4.0, 4.0, 4.0, 4.5)", (B,))
+    check("cannot save a mock attempt for another learner", False, "insert succeeded")
+except psycopg.Error:
+    check("cannot save a mock attempt for another learner", True)
+    conn.rollback(); cur = conn.cursor()
+    as_user(A, "alice@example.com")
+try:
+    cur.execute(
+        "insert into public.mock_attempts (user_id, attempt_index, reading_correct, reading_total, listening_correct, listening_total, reading_band, listening_band, band_low, band_high) "
+        "values (%s, 1, 1, 15, 1, 15, 4.0, 4.0, 5.0, 4.0)", (A,))
+    check("mock band range must be ordered", False, "insert succeeded")
+except psycopg.Error:
+    check("mock band range must be ordered", True)
+    conn.rollback(); cur = conn.cursor()
+    as_user(A, "alice@example.com")
+reset_role()
+as_user(B, "bob@example.com")
+cur.execute("select count(*) from public.mock_attempts")
+check("learner cannot see another learner's mock attempts", cur.fetchone()[0] == 0)
 reset_role()
 
 # Shared achievements: only visible to accepted friends when sharing is on

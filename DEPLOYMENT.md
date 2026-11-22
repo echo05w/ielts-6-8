@@ -84,3 +84,12 @@ Security: the webhook refuses requests without the secret header. It uses the se
 
 ### Telegram setup, simplified (22 Nov 2026)
 Bot: @ielts_6to8_coach_bot. Vercel env vars needed: `TELEGRAM_BOT_TOKEN`, `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET` (any random text). `TELEGRAM_WEBHOOK_SECRET` is no longer used (derived from the token). After redeploying, open `https://ielts-6-8.vercel.app/api/telegram/setup` once: it registers the webhook and the command menu.
+
+## Added 22 Nov 2026 (second batch)
+- **Migration 0017** (mock tests + writing corrections in the notebook): run in the Supabase SQL editor.
+- **Mock test** (/mock): 3 reading passages + 3 listening recordings in one sitting, estimated band range from the published raw-score tables (`web/src/lib/band.ts`). Reading and listening only; always labelled as an estimate.
+- **Writing error tracker**: AI corrections on essays (website and Telegram) become rewrite cards in /review, tagged by error type; the review page shows your most frequent error types.
+- **Band trend** on /progress: diagnostics and mock tests plotted as ranges.
+- **Weekly report** (Telegram `/week`, and automatically on Sundays with the evening cron).
+- **Health check** (morning cron): database, token and webhook are checked; problems are sent to the owner's Telegram chat (optional env `ALERT_CHAT_ID`, otherwise the earliest linked chat) and a wrong webhook is re-registered automatically.
+- **Smoke test**: `node tools/smoke.mjs [url]` checks the live site's public behaviour after a deploy.

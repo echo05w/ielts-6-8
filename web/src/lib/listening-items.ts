@@ -200,6 +200,11 @@ export function listeningSetForDay(day: number): ListeningSet {
   return SPREAD_SETS[Math.floor((day - 1) / 3) % SPREAD_SETS.length];
 }
 
+/** A set by index (wraps around); used by the mock test. */
+export function listeningSetByIndex(i: number): ListeningSet {
+  return SPREAD_SETS[((i % SPREAD_SETS.length) + SPREAD_SETS.length) % SPREAD_SETS.length];
+}
+
 /** Scores answers against the answer key. Answers are option indexes as strings. */
 export function scoreListening(set: ListeningSet, answers: Record<string, string>) {
   const detail = set.questions.map((q) => {

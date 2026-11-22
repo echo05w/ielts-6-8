@@ -7,6 +7,7 @@ import { promptForDay, taskForDay, countWords } from "@/lib/writing-prompts";
 import { cueForDay } from "@/lib/speaking-prompts";
 import { wordsForDay } from "@/lib/vocabulary-items";
 import { AiError, aiConfigured, generateJson } from "@/lib/ai/gemini";
+import { saveMistakes, writingMistakes } from "@/lib/mistakes";
 import {
   AI_DAILY_LIMIT,
   SPEAKING_MAX_CHARS,
@@ -107,6 +108,8 @@ export async function requestWritingFeedback(day: number): Promise<AiResult<Writ
       model,
       output: { ...raw, band_low: feedback.bandLow, band_high: feedback.bandHigh },
     });
+    // Corrections become rewrite cards in the mistake notebook (spaced review).
+    await saveMistakes(supabase, userId, writingMistakes(feedback.corrections));
     revalidatePath(`/programme/${day}/writing`);
     return { ok: true, feedback, cached: false };
   } catch (e) {

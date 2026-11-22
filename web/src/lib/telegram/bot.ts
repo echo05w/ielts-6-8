@@ -6,7 +6,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { esc, send, sendAudio, answerCallback, clearButtons, getFileBytes, siteUrl, type Keyboard } from "@/lib/telegram/api";
 import { transcribeAudio } from "@/lib/ai/transcribe";
-import { gradeMistake, listeningMistakes, readingMistakes, saveMistakes } from "@/lib/mistakes";
+import { gradeMistake, listeningMistakes, readingMistakes, saveMistakes, writingMistakes } from "@/lib/mistakes";
 import { activitiesForDay, focusForDay, programmeDayFor, type ActivityKey } from "@/lib/programme";
 import { passageForDay, scoreReading } from "@/lib/reading-passages";
 import { listeningSetForDay, scoreListening } from "@/lib/listening-items";
@@ -137,7 +137,7 @@ async function aiAllowed(userId: string): Promise<string | null> {
 
 // ---------- screens ----------
 const HELP =
-  "<b>IELTS 6→8 bot</b>\n/today – today's 2-hour plan\n/reading /listening /vocab /writing /speaking – start an activity\n/review – spaced review of your past mistakes\n/progress – your numbers\n/reminders – daily reminder on or off\n/unlink – disconnect this chat\n\nAutomated practice only. Scores here are practice scores, not official IELTS results.";
+  "<b>IELTS 6→8 bot</b>\n/today – today's 2-hour plan\n/reading /listening /vocab /writing /speaking – start an activity\n/review – spaced review of your past mistakes\n/week – your weekly report\n/progress – your numbers\n/reminders – daily reminder on or off\n/unlink – disconnect this chat\n\nAutomated practice only. Scores here are practice scores, not official IELTS results.";
 
 async function showToday(chat: number, userId: string) {
   const day = await dayFor(userId);
@@ -300,6 +300,7 @@ async function submitWriting(chat: number, userId: string, st: TextState, text: 
     const f = validateWriting(value);
     if (!f) return send(chat, "The AI answer was incomplete. Open the website to try again.");
     await db().from("ai_feedback").insert({ user_id: userId, kind: "writing", day_number: st.day, ref_id: sub?.id ?? null, model, output: { ...(value as Record<string, unknown>), band_low: f.bandLow, band_high: f.bandHigh } });
+    await saveMistakes(db(), userId, writingMistakes(f.corrections));
     await send(
       chat,
       `<b>AI feedback</b> – estimated range <b>${f.bandLow}–${f.bandHigh}</b>. Automated estimate, not an official IELTS result.\n\n${esc(f.summary)}\n\n<b>Strengths</b>\n${f.strengths.map((s) => "• " + esc(s)).join("\n")}\n\n<b>To improve</b>\n${f.improvements.map((s) => "• " + esc(s)).join("\n")}` +
@@ -421,6 +422,8 @@ export async function handleUpdate(u: Update) {
       return showProgress(chat, userId);
     case "/review":
       return nextReview(chat, userId);
+    case "/week":
+      return weeklyReportFor(userId, chat);
     case "/reminders": {
       const { data } = await db().from("telegram_links").select("reminders").eq("user_id", userId).maybeSingle();
       const on = !(data?.reminders ?? true);
@@ -467,6 +470,7 @@ async function handleCallback(cb: Callback) {
     if (a === "reading" || a === "listening" || a === "vocab") return startQuiz(chat, userId, a);
     if (a === "writing") return startWriting(chat, userId);
     if (a === "speaking") return startSpeaking(chat, userId);
+    if (a === "review") return nextReview(chat, userId);
   }
   if (kind === "rv" && b) {
     if (a === "show") {
@@ -487,6 +491,47 @@ async function handleCallback(cb: Callback) {
     await setState(chat, {});
     return send(chat, saved ? "✅ Speaking recorded for today (self-report)." : "Speaking was already recorded for today.", [[{ text: "Back to today", callback_data: "go:today" }]]);
   }
+}
+
+/** Weekly report: minutes, scores per skill, weakest skill, and next-week focus. Sent on Sundays and on /week. */
+export async function weeklyReportFor(userId: string, chat: number) {
+  const since = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
+  const [{ data: rows }, { count: due }, { data: mock }] = await Promise.all([
+    db().from("activity_completions").select("activity, day_number, duration_seconds, score_objective, completed_at").eq("user_id", userId).eq("status", "completed").gte("completed_at", since),
+    db().from("mistakes").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("mastered", false).lte("due_at", new Date().toISOString()),
+    db().from("mock_attempts").select("band_low, band_high").eq("user_id", userId).order("taken_at", { ascending: false }).limit(1),
+  ]);
+  const list = rows ?? [];
+  if (list.length === 0) {
+    return send(chat, "📊 <b>Weekly report</b>\nNo completed activities in the last 7 days. One short session (even just speaking) restarts the habit. /today");
+  }
+  const minutes = Math.round(list.reduce((s, r) => s + (r.duration_seconds ?? 0), 0) / 60);
+  const days = new Set(list.map((r) => new Date(r.completed_at as string).toDateString())).size;
+  const count = (a: string) => list.filter((r) => r.activity === a).length;
+  const avg = (a: string) => {
+    const s = list.filter((r) => r.activity === a && r.score_objective !== null).map((r) => Number(r.score_objective));
+    return s.length ? Math.round(s.reduce((x, y) => x + y, 0) / s.length) : null;
+  };
+  const ra = avg("reading");
+  const la = avg("listening");
+  const scored = [
+    ["Reading", ra],
+    ["Listening", la],
+  ].filter((x): x is [string, number] => x[1] !== null);
+  const weakest = scored.length ? scored.sort((a, b) => a[1] - b[1])[0] : null;
+  const focus = weakest
+    ? `${weakest[0]} (${weakest[1]}% average). Spend the extra 15 minutes on error analysis for it.`
+    : count("writing") === 0
+      ? "Writing: no essay this week. Do the next writing day in full."
+      : "Keep the rhythm. Take a mock test if you have not this fortnight (/mock on the website).";
+  await send(
+    chat,
+    `📊 <b>Weekly report</b>\nActive days: ${days}/7 · About ${minutes} min recorded\n` +
+      `Reading ${count("reading")} (${ra ?? "–"}%) · Listening ${count("listening")} (${la ?? "–"}%) · Writing ${count("writing")} · Speaking ${count("speaking")} · Vocabulary ${count("vocabulary")}\n` +
+      (mock?.[0] ? `Latest mock estimate: ${mock[0].band_low}–${mock[0].band_high} (reading + listening, not official)\n` : "") +
+      `Review cards due now: ${due ?? 0}\n\n<b>Focus next week:</b> ${esc(focus)}`,
+    [[{ text: "Review cards", callback_data: "go:review" }]],
+  );
 }
 
 /** Daily reminder text for one linked user (used by the cron route). */

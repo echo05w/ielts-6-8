@@ -126,3 +126,20 @@ export async function registerBot(): Promise<{ ok: boolean; detail: string }> {
   return { ok: hook, detail: hook ? "webhook registered" : "Telegram refused the webhook" };
 }
 
+
+/** Like call(), but returns Telegram's "result" so callers can inspect it (used by the health check). */
+export async function callJson<T = unknown>(method: string, body: Record<string, unknown> = {}): Promise<T | null> {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  if (!token) return null;
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const json = (await res.json()) as { ok?: boolean; result?: T };
+    return json.ok ? (json.result ?? null) : null;
+  } catch {
+    return null;
+  }
+}

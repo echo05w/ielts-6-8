@@ -7,7 +7,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ReadingPassage } from "@/lib/reading-passages";
 import type { ListeningSet } from "@/lib/listening-items";
 
-export type NewMistake = { kind: "reading" | "listening"; item_id: string; prompt: string; correct: string; explanation: string };
+export type NewMistake = { kind: "reading" | "listening" | "writing"; item_id: string; prompt: string; correct: string; explanation: string };
 
 export const INTERVALS = [1, 2, 4, 8, 16, 32];
 
@@ -21,7 +21,7 @@ export function nextInterval(current: number, gotIt: boolean): { days: number; m
 /** Wrong answers in a reading submission. `given` is the answers map used for scoring (tfng text or option index). */
 export function readingMistakes(p: ReadingPassage, given: Record<string, string>): NewMistake[] {
   return p.questions
-    .filter((q) => (q.type === "tfng" ? given[q.id] !== q.answer : given[q.id] === undefined || Number(given[q.id]) !== q.answer))
+    .filter((q) => (q.type === "tfng" ? given[q.id] !== q.answer : !given[q.id] || Number(given[q.id]) !== q.answer))
     .map((q) => ({
       kind: "reading" as const,
       item_id: `${p.id}:${q.id}`,
@@ -75,4 +75,39 @@ export async function gradeMistake(db: SupabaseClient, userId: string, id: strin
     .eq("id", id)
     .eq("user_id", userId);
   return !error;
+}
+
+/** Rough error category from the AI's reason text, so the notebook can show which kinds of errors repeat. */
+export function errorTag(reason: string): string {
+  const r = reason.toLowerCase();
+  if (/\barticle|\ba\/an\b|\bthe\b.*(missing|omit|unnecessary)/.test(r)) return "Articles";
+  if (/tense|past simple|present perfect|past perfect|future/.test(r)) return "Tenses";
+  if (/plural|singular|countable|uncountable/.test(r)) return "Plurals";
+  if (/preposition/.test(r)) return "Prepositions";
+  if (/agreement|subject-verb|subject verb/.test(r)) return "Agreement";
+  if (/spell/.test(r)) return "Spelling";
+  if (/collocation|word choice|vocabulary|more precise|formal|informal/.test(r)) return "Word choice";
+  if (/linking|cohesi|connector|transition|coheren/.test(r)) return "Linking";
+  if (/punctuat|comma|full stop/.test(r)) return "Punctuation";
+  return "Grammar";
+}
+
+function shortHash(s: string): string {
+  let h = 5381;
+  for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+  return h.toString(36);
+}
+
+/** AI corrections on a submitted essay become rewrite cards in the review notebook. */
+export function writingMistakes(corrections: { original: string; suggestion: string; reason: string }[]): NewMistake[] {
+  return corrections
+    .filter((c) => c.original && c.suggestion && c.original !== c.suggestion)
+    .slice(0, 8)
+    .map((c) => ({
+      kind: "writing" as const,
+      item_id: `w:${shortHash(c.original)}`,
+      prompt: `[Writing] Rewrite this sentence from your essay correctly: "${c.original}"`,
+      correct: c.suggestion,
+      explanation: `Error type: ${errorTag(c.reason)}. ${c.reason}`,
+    }));
 }
