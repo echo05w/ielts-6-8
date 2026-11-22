@@ -81,3 +81,6 @@ Security: the webhook refuses requests without the secret header. It uses the se
 - **Telegram voice notes**: during /speaking, send a voice message; Gemini transcribes it and comments (uses the AI daily limit; audio is not stored). Uses `generateContent` with inline audio in `web/src/lib/ai/transcribe.ts`; if Google changes that API the bot falls back to asking for typed notes.
 - **Evening nudge**: second cron (14:00 UTC = 19:00 Tashkent), only when today's activities are unfinished.
 - **Listening gap-fill**: sentences from the transcript with the key number/price/time blanked (`web/src/lib/listening-gaps.ts`), plus a 30-second reading time before play.
+
+### Telegram setup, simplified (22 Nov 2026)
+Bot: @ielts_6to8_coach_bot. Vercel env vars needed: `TELEGRAM_BOT_TOKEN`, `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET` (any random text). `TELEGRAM_WEBHOOK_SECRET` is no longer used (derived from the token). After redeploying, open `https://ielts-6-8.vercel.app/api/telegram/setup` once: it registers the webhook and the command menu.

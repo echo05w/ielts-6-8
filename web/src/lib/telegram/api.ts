@@ -1,3 +1,4 @@
+﻿import { createHmac } from "node:crypto";
 /** Thin Telegram Bot API client. The token (TELEGRAM_BOT_TOKEN) is server-only. */
 
 export type Button = { text: string; callback_data: string };
@@ -91,3 +92,37 @@ export async function getFileBytes(fileId: string, maxBytes: number): Promise<{ 
     return null;
   }
 }
+
+/** The webhook secret is derived from the bot token, so the owner only has to set the token (one less secret to paste). */
+export function webhookSecret(): string | null {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  if (!token) return null;
+  return createHmac("sha256", token).update("ielts-6-8-telegram-webhook").digest("hex").slice(0, 48);
+}
+
+/** Registers the webhook and the command menu with Telegram. Safe to call repeatedly. */
+export async function registerBot(): Promise<{ ok: boolean; detail: string }> {
+  const secret = webhookSecret();
+  if (!secret) return { ok: false, detail: "TELEGRAM_BOT_TOKEN is not set" };
+  const hook = await call("setWebhook", {
+    url: `${siteUrl()}/api/telegram/webhook`,
+    secret_token: secret,
+    allowed_updates: ["message", "callback_query"],
+    drop_pending_updates: true,
+  });
+  await call("setMyCommands", {
+    commands: [
+      { command: "today", description: "Today's 2-hour plan" },
+      { command: "reading", description: "Reading practice" },
+      { command: "listening", description: "Listening practice" },
+      { command: "vocab", description: "Vocabulary quiz" },
+      { command: "writing", description: "Writing task with feedback" },
+      { command: "speaking", description: "Speaking (send a voice note)" },
+      { command: "review", description: "Review your past mistakes" },
+      { command: "progress", description: "Your numbers" },
+      { command: "help", description: "All commands" },
+    ],
+  });
+  return { ok: hook, detail: hook ? "webhook registered" : "Telegram refused the webhook" };
+}
+

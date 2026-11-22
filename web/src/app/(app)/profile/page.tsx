@@ -82,7 +82,7 @@ export default async function ProfilePage() {
             website. Only this chat is linked; the bot never sees your email.
           </p>
         </div>
-        <TelegramCard linked={telegramLinked} botUsername={process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME ?? null} />
+        <TelegramCard linked={telegramLinked} botUsername={process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME ?? "ielts_6to8_coach_bot"} />
       </section>
     </div>
   );

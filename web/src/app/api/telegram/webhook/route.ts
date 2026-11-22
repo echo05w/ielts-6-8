@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { adminConfigured } from "@/lib/supabase/admin";
-import { telegramConfigured } from "@/lib/telegram/api";
+import { telegramConfigured, webhookSecret } from "@/lib/telegram/api";
 import { handleUpdate, type Update } from "@/lib/telegram/bot";
 
 export const maxDuration = 120; // AI feedback can take a while
 
 function secretOk(given: string | null): boolean {
-  const want = process.env.TELEGRAM_WEBHOOK_SECRET;
+  const want = webhookSecret();
   if (!want || !given) return false;
   const a = Buffer.from(given);
   const b = Buffer.from(want);
