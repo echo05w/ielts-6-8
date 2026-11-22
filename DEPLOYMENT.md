@@ -93,3 +93,5 @@ Bot: @ielts_6to8_coach_bot. Vercel env vars needed: `TELEGRAM_BOT_TOKEN`, `SUPAB
 - **Weekly report** (Telegram `/week`, and automatically on Sundays with the evening cron).
 - **Health check** (morning cron): database, token and webhook are checked; problems are sent to the owner's Telegram chat (optional env `ALERT_CHAT_ID`, otherwise the earliest linked chat) and a wrong webhook is re-registered automatically.
 - **Smoke test**: `node tools/smoke.mjs [url]` checks the live site's public behaviour after a deploy.
+
+- **Telegram speaking mock** (`/speakmock`): 3 Part 1 questions, a Part 2 cue card, 3 Part 3 questions; answer each with a voice note (or typed text). Each voice note is transcribed with Gemini; at the end one report (fluency, vocabulary, grammar, useful language, pace, fillers, Part 2 length). No band score; pronunciation is not judged. Uses about 8 AI requests of the daily limit. After deploying, open `/api/telegram/setup` once to refresh the command menu.

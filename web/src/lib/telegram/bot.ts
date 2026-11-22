@@ -21,6 +21,7 @@ import {
   SPEAKING_MIN_WORDS,
   SPEAKING_SCHEMA,
   WRITING_SCHEMA,
+  speakingMockPrompt,
   speakingPrompt,
   validateSpeaking,
   validateWriting,
@@ -39,7 +40,16 @@ export type Update = { message?: Msg; callback_query?: Callback };
 type Quiz = { id: string; text: string; options: string[]; correct: string; explanation: string; tf?: boolean };
 type QuizState = { act: "reading" | "listening" | "vocab"; day: number; qi: number; ans: Record<string, string>; t0: number };
 type TextState = { act: "writing" | "speaking"; day: number; t0: number };
-type State = QuizState | TextState | { act?: undefined };
+type SMockTurn = { part: 1 | 2 | 3; question: string };
+type SMockState = {
+  act: "smock";
+  day: number;
+  i: number;
+  turns: SMockTurn[];
+  ans: { part: number; question: string; text: string; secs: number }[];
+  t0: number;
+};
+type State = QuizState | TextState | SMockState | { act?: undefined };
 
 const TF = ["TRUE", "FALSE", "NOT GIVEN"];
 const LETTERS = ["A", "B", "C", "D", "E"];
@@ -137,7 +147,7 @@ async function aiAllowed(userId: string): Promise<string | null> {
 
 // ---------- screens ----------
 const HELP =
-  "<b>IELTS 6→8 bot</b>\n/today – today's 2-hour plan\n/reading /listening /vocab /writing /speaking – start an activity\n/review – spaced review of your past mistakes\n/week – your weekly report\n/progress – your numbers\n/reminders – daily reminder on or off\n/unlink – disconnect this chat\n\nAutomated practice only. Scores here are practice scores, not official IELTS results.";
+  "<b>IELTS 6→8 bot</b>\n/today – today's 2-hour plan\n/reading /listening /vocab /writing /speaking – start an activity\n/review – spaced review of your past mistakes\n/week – your weekly report\n/speakmock – full speaking mock (Parts 1–3, voice notes)\n/progress – your numbers\n/reminders – daily reminder on or off\n/unlink – disconnect this chat\n\nAutomated practice only. Scores here are practice scores, not official IELTS results.";
 
 async function showToday(chat: number, userId: string) {
   const day = await dayFor(userId);
@@ -337,6 +347,94 @@ async function speakingNotes(chat: number, userId: string, st: TextState, text: 
   }
 }
 
+// ---------- speaking mock (Parts 1, 2, 3 in sequence) ----------
+const FILLERS = /\b(um+|uh+|er+|erm|you know|i mean|like)\b/gi;
+
+function smockPrompt(t: SMockTurn, i: number, total: number, cue?: { topic: string; points: string[] }): string {
+  if (t.part === 2 && cue) {
+    return `<b>Part 2 · turn ${i + 1} of ${total}</b>\nYou will have 1 minute to prepare, then speak for about 2 minutes.\n\n<b>Describe ${esc(cue.topic)}</b>\nYou should say:\n${cue.points.map((p) => "• " + esc(p)).join("\n")}\n\nTake your minute with a pen and paper, then send a <b>voice note</b> (about 2 minutes).`;
+  }
+  return `<b>Part ${t.part} · turn ${i + 1} of ${total}</b>\n${esc(t.question)}\n\nSend a <b>voice note</b> ${t.part === 1 ? "(10–20 seconds)" : "(30–60 seconds)"}.`;
+}
+
+async function startSpeakingMock(chat: number, userId: string) {
+  const day = await dayFor(userId);
+  if (!day) return send(chat, `Set your programme start date on the website first: ${siteUrl()}/profile`);
+  const blocked = await aiAllowed(userId);
+  if (blocked) return send(chat, `${esc(blocked)} The speaking mock needs about 8 AI requests.`);
+  const cue = cueForDay(day);
+  const p1 = part1ForDay(day);
+  const turns: SMockTurn[] = [
+    ...p1.questions.slice(0, 3).map((q) => ({ part: 1 as const, question: q })),
+    { part: 2 as const, question: `Describe ${cue.topic}` },
+    ...cue.part3.slice(0, 3).map((q) => ({ part: 3 as const, question: q })),
+  ];
+  await setState(chat, { act: "smock", day, i: 0, turns, ans: [], t0: Date.now() });
+  await send(
+    chat,
+    `<b>Speaking mock test</b> (about 12 minutes)\nI will ask you 7 questions like the real test: 3 in Part 1, a long turn in Part 2, 3 in Part 3. Answer each with a voice note, in a quiet place, as if I were the examiner. Do not stop to correct yourself. At the end you get one combined report. Send /cancel to stop.`,
+  );
+  await send(chat, smockPrompt(turns[0], 0, turns.length));
+}
+
+async function smockAnswer(chat: number, userId: string, st: SMockState, input: { text?: string; voice?: NonNullable<Msg["voice"]> }) {
+  const turn = st.turns[st.i];
+  let text = (input.text ?? "").trim();
+  let secs = 0;
+  if (input.voice) {
+    if ((input.voice.duration ?? 0) > 240) return send(chat, "That one is over 4 minutes. Please send a shorter answer.");
+    const file = await getFileBytes(input.voice.file_id, 5 * 1024 * 1024);
+    if (!file) return send(chat, "I could not download that voice note. Please send it again.");
+    try {
+      text = await transcribeAudio(file.bytes, file.mime);
+    } catch (e) {
+      return send(chat, e instanceof AiError ? esc(e.message) : "I could not transcribe that. Please send it again.");
+    }
+    secs = input.voice.duration ?? 0;
+  }
+  const words = countWords(text);
+  const minWords = turn.part === 2 ? 60 : 4;
+  if (words < minWords) {
+    return send(chat, turn.part === 2 ? `That was only about ${words} words. In Part 2 you should speak for about 2 minutes. Try again; use the cue card points to keep going.` : "I did not catch enough of that. Please answer again.");
+  }
+  const ans = [...st.ans, { part: turn.part, question: turn.question, text, secs }];
+  const next = st.i + 1;
+  if (next < st.turns.length) {
+    await setState(chat, { ...st, i: next, ans });
+    const cue = turn.part !== 2 && st.turns[next].part === 2 ? cueForDay(st.day) : undefined;
+    return send(chat, smockPrompt(st.turns[next], next, st.turns.length, cue));
+  }
+  await setState(chat, {});
+  return finishSpeakingMock(chat, userId, st, ans);
+}
+
+async function finishSpeakingMock(chat: number, userId: string, st: SMockState, ans: SMockState["ans"]) {
+  const totalWords = ans.reduce((s, a) => s + countWords(a.text), 0);
+  const timed = ans.filter((a) => a.secs > 5);
+  const wpm = timed.length ? Math.round((timed.reduce((s, a) => s + countWords(a.text), 0) / timed.reduce((s, a) => s + a.secs, 0)) * 60) : null;
+  const fillers = ans.reduce((s, a) => s + (a.text.match(FILLERS)?.length ?? 0), 0);
+  const long = ans.find((a) => a.part === 2);
+  const saved = await complete(userId, st.day, "speaking", (Date.now() - st.t0) / 1000, { details: { via: "telegram", mock: true, words: totalWords } });
+  await send(
+    chat,
+    `<b>Mock finished.</b> ${saved ? "✅ Speaking recorded for today." : "Speaking was already recorded today; this was extra practice."}\n\n<b>Numbers</b>\nTotal words: ${totalWords}${wpm ? ` · pace ${wpm} words/min (natural 120–160)` : ""}\nPart 2 length: ${long ? countWords(long.text) : 0} words (target about 250)\nFillers / hesitations (um, er, like…): ${fillers}\n\nGetting the examiner-style report… (up to a minute)`,
+  );
+  try {
+    const { system, input } = speakingMockPrompt(ans.map((a) => ({ part: a.part, question: a.question, text: a.text })));
+    const { value, model } = await generateJson({ system, input, schema: SPEAKING_SCHEMA, maxOutputTokens: 2500 });
+    const f = validateSpeaking(value);
+    if (!f) return send(chat, "The AI report was incomplete. Your answers were recorded; try /speakmock again later.");
+    await db().from("ai_feedback").insert({ user_id: userId, kind: "speaking", day_number: st.day, ref_id: `smock-${st.day}`.slice(0, 64), model, output: value as Record<string, unknown> });
+    await send(
+      chat,
+      `<b>Speaking mock report</b> (from transcripts; pronunciation can't be judged; no band given)\n\n${esc(f.summary)}\n\n${f.criteria.map((c) => `<b>${esc(c.name)}</b>: ${esc(c.comment)}`).join("\n\n")}\n\n<b>Useful language</b>\n${f.usefulLanguage.map((s) => "• " + esc(s)).join("\n")}\n\n<b>Stronger answer outline</b>\n${f.improvedOutline.map((s) => "• " + esc(s)).join("\n")}`,
+      [[{ text: "Back to today", callback_data: "go:today" }]],
+    );
+  } catch (e) {
+    await send(chat, e instanceof AiError ? esc(e.message) : "The AI report failed. Your answers were recorded.");
+  }
+}
+
 /** A voice note: transcribe with Gemini, show the transcript, then give the same AI comments as typed notes. */
 async function speakingVoice(chat: number, userId: string, st: TextState, voice: NonNullable<Msg["voice"]>) {
   if ((voice.duration ?? 0) > 240) return send(chat, "That voice note is longer than 4 minutes. Send a shorter one (Part 2 is about 2 minutes).");
@@ -424,6 +522,11 @@ export async function handleUpdate(u: Update) {
       return nextReview(chat, userId);
     case "/week":
       return weeklyReportFor(userId, chat);
+    case "/speakmock":
+      return startSpeakingMock(chat, userId);
+    case "/cancel":
+      await setState(chat, {});
+      return send(chat, "Cancelled. Use /today to see your plan.");
     case "/reminders": {
       const { data } = await db().from("telegram_links").select("reminders").eq("user_id", userId).maybeSingle();
       const on = !(data?.reminders ?? true);
@@ -440,6 +543,7 @@ export async function handleUpdate(u: Update) {
   const st = await getState(chat);
   if (st.act === "writing" && text) return submitWriting(chat, userId, st, text);
   if (st.act === "speaking" && text) return speakingNotes(chat, userId, st, text);
+  if (st.act === "smock" && (text || m.voice)) return smockAnswer(chat, userId, st, { text, voice: m.voice });
   if (m.voice && st.act === "speaking") return speakingVoice(chat, userId, st, m.voice);
   if (m.voice || m.audio) return send(chat, "Start /speaking first, then send your voice note and I will transcribe it and comment on it.");
   return send(chat, "Use /today to see your plan, or /help for commands.");

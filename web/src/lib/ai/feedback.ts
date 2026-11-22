@@ -174,6 +174,20 @@ export function speakingPrompt(topic: string, points: string[], notes: string) {
   };
 }
 
+/** Full speaking mock (Parts 1 to 3). Each turn is a transcript of what the learner said; no band score is given. */
+export function speakingMockPrompt(turns: { part: number; question: string; text: string }[]) {
+  return {
+    system:
+      COMMON_RULES +
+      " The learner took a mock IELTS Speaking test (Part 1 short answers, Part 2 long turn, Part 3 discussion); each answer below is a transcript of their voice note." +
+      " Comment on Fluency and Coherence, Lexical Resource and Grammatical Range and Accuracy, naming the part where each point shows." +
+      " Quote the learner's own words in 'improved_outline' style fixes where useful. Say clearly that pronunciation cannot be judged from a transcript. Do not give a band score.",
+    input: turns
+      .map((t) => `<part number="${t.part}">\n<question>${t.question}</question>\n<learner_text>\n${t.text}\n</learner_text>\n</part>`)
+      .join("\n"),
+  };
+}
+
 export function validateSpeaking(value: unknown): SpeakingAiFeedback | null {
   const v = value as Record<string, unknown>;
   const summary = str(v?.summary, 800);
