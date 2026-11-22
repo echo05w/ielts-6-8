@@ -4,7 +4,9 @@
  * Runs with the service-role client (no browser session), so EVERY query filters by the linked user_id.
  */
 import { createAdminClient } from "@/lib/supabase/admin";
-import { esc, send, sendAudio, answerCallback, clearButtons, siteUrl, type Keyboard } from "@/lib/telegram/api";
+import { esc, send, sendAudio, answerCallback, clearButtons, getFileBytes, siteUrl, type Keyboard } from "@/lib/telegram/api";
+import { transcribeAudio } from "@/lib/ai/transcribe";
+import { gradeMistake, listeningMistakes, readingMistakes, saveMistakes } from "@/lib/mistakes";
 import { activitiesForDay, focusForDay, programmeDayFor, type ActivityKey } from "@/lib/programme";
 import { passageForDay, scoreReading } from "@/lib/reading-passages";
 import { listeningSetForDay, scoreListening } from "@/lib/listening-items";
@@ -25,7 +27,12 @@ import {
   writingPrompt,
 } from "@/lib/ai/feedback";
 
-type Msg = { chat: { id: number; type?: string }; text?: string; voice?: unknown; audio?: unknown };
+type Msg = {
+  chat: { id: number; type?: string };
+  text?: string;
+  voice?: { file_id: string; duration?: number; file_size?: number };
+  audio?: unknown;
+};
 type Callback = { id: string; data?: string; message?: { message_id: number; chat: { id: number } } };
 export type Update = { message?: Msg; callback_query?: Callback };
 
@@ -130,7 +137,7 @@ async function aiAllowed(userId: string): Promise<string | null> {
 
 // ---------- screens ----------
 const HELP =
-  "<b>IELTS 6→8 bot</b>\n/today – today's 2-hour plan\n/reading /listening /vocab /writing /speaking – start an activity\n/progress – your numbers\n/reminders – daily reminder on or off\n/unlink – disconnect this chat\n\nAutomated practice only. Scores here are practice scores, not official IELTS results.";
+  "<b>IELTS 6→8 bot</b>\n/today – today's 2-hour plan\n/reading /listening /vocab /writing /speaking – start an activity\n/review – spaced review of your past mistakes\n/progress – your numbers\n/reminders – daily reminder on or off\n/unlink – disconnect this chat\n\nAutomated practice only. Scores here are practice scores, not official IELTS results.";
 
 async function showToday(chat: number, userId: string) {
   const day = await dayFor(userId);
@@ -222,10 +229,12 @@ async function finishQuiz(chat: number, userId: string, st: QuizState, qs: Quiz[
     });
     const r = scoreReading(p, a);
     saved = await complete(userId, st.day, "reading", seconds, { score: r.percent, details: { passage_id: p.id, correct: r.correct, total: r.total, answers: r.detail, via: "telegram" } });
+    await saveMistakes(db(), userId, readingMistakes(p, a));
   } else if (st.act === "listening") {
     const s = listeningSetForDay(st.day);
     const r = scoreListening(s, st.ans);
     saved = await complete(userId, st.day, "listening", seconds, { score: r.percent, details: { set_id: s.id, correct: r.correct, total: r.total, answers: r.detail, via: "telegram" } });
+    await saveMistakes(db(), userId, listeningMistakes(s, st.ans));
   } else {
     const words = wordsForDay(st.day);
     await db().from("user_vocabulary").upsert(
@@ -327,6 +336,44 @@ async function speakingNotes(chat: number, userId: string, st: TextState, text: 
   }
 }
 
+/** A voice note: transcribe with Gemini, show the transcript, then give the same AI comments as typed notes. */
+async function speakingVoice(chat: number, userId: string, st: TextState, voice: NonNullable<Msg["voice"]>) {
+  if ((voice.duration ?? 0) > 240) return send(chat, "That voice note is longer than 4 minutes. Send a shorter one (Part 2 is about 2 minutes).");
+  const blocked = await aiAllowed(userId);
+  if (blocked) return send(chat, esc(blocked) + " You can still type your answer or tap Done.");
+  await send(chat, "Listening… (up to a minute)");
+  const file = await getFileBytes(voice.file_id, 5 * 1024 * 1024);
+  if (!file) return send(chat, "I could not download that voice note. Please try again.");
+  let transcript: string;
+  try {
+    transcript = await transcribeAudio(file.bytes, file.mime);
+  } catch (e) {
+    return send(chat, e instanceof AiError ? esc(e.message) : "Transcription failed. Please try again.");
+  }
+  await send(chat, `<b>What I heard</b>\n<i>${esc(transcript)}</i>\n\nIf this is wrong, the recording quality may be the issue: speech that I mishear is often speech an examiner would mishear too.`);
+  const minutes = Math.max(1, Math.round((voice.duration ?? 60) / 60));
+  const words = countWords(transcript);
+  const wpm = voice.duration && voice.duration > 5 ? Math.round((words / voice.duration) * 60) : null;
+  if (wpm) await send(chat, `Speed: about ${wpm} words per minute over ${minutes} min (natural pace is roughly 120–160).`);
+  return speakingNotes(chat, userId, st, transcript);
+}
+
+/** Spaced review of past mistakes: one card at a time. */
+async function nextReview(chat: number, userId: string) {
+  const nowIso = new Date().toISOString();
+  const { data, count } = await db()
+    .from("mistakes")
+    .select("id, prompt", { count: "exact" })
+    .eq("user_id", userId)
+    .eq("mastered", false)
+    .lte("due_at", nowIso)
+    .order("due_at")
+    .limit(1);
+  const item = data?.[0];
+  if (!item) return send(chat, "🎉 Nothing due for review. New mistakes from reading and listening appear here automatically.", [[{ text: "Back to today", callback_data: "go:today" }]]);
+  await send(chat, `<b>Review</b> (${count ?? 1} due)\n\n${esc(item.prompt)}\n\nThink of the answer first.`, [[{ text: "Show answer", callback_data: `rv:show:${item.id}` }]]);
+}
+
 async function showProgress(chat: number, userId: string) {
   const { data } = await db().from("activity_completions").select("activity, day_number, status").eq("user_id", userId).eq("status", "completed");
   const rows = data ?? [];
@@ -372,6 +419,8 @@ export async function handleUpdate(u: Update) {
       return startSpeaking(chat, userId);
     case "/progress":
       return showProgress(chat, userId);
+    case "/review":
+      return nextReview(chat, userId);
     case "/reminders": {
       const { data } = await db().from("telegram_links").select("reminders").eq("user_id", userId).maybeSingle();
       const on = !(data?.reminders ?? true);
@@ -388,7 +437,8 @@ export async function handleUpdate(u: Update) {
   const st = await getState(chat);
   if (st.act === "writing" && text) return submitWriting(chat, userId, st, text);
   if (st.act === "speaking" && text) return speakingNotes(chat, userId, st, text);
-  if (m.voice || m.audio) return send(chat, "Nice. I can't listen to audio yet, so tap Done on the speaking card to record the session, or type what you said for AI comments.");
+  if (m.voice && st.act === "speaking") return speakingVoice(chat, userId, st, m.voice);
+  if (m.voice || m.audio) return send(chat, "Start /speaking first, then send your voice note and I will transcribe it and comment on it.");
   return send(chat, "Use /today to see your plan, or /help for commands.");
 }
 
@@ -418,6 +468,18 @@ async function handleCallback(cb: Callback) {
     if (a === "writing") return startWriting(chat, userId);
     if (a === "speaking") return startSpeaking(chat, userId);
   }
+  if (kind === "rv" && b) {
+    if (a === "show") {
+      const { data } = await db().from("mistakes").select("correct, explanation").eq("id", b).eq("user_id", userId).maybeSingle();
+      if (!data) return send(chat, "That card is gone. Use /review.");
+      return send(chat, `Answer: <b>${esc(data.correct)}</b>\n${esc(data.explanation)}`, [[{ text: "Got it", callback_data: `rv:ok:${b}` }, { text: "Again", callback_data: `rv:no:${b}` }]]);
+    }
+    if (a === "ok" || a === "no") {
+      await gradeMistake(db(), userId, b, a === "ok");
+      await clearButtons(chat, cb.message.message_id);
+      return nextReview(chat, userId);
+    }
+  }
   if (kind === "spk") {
     const st = await getState(chat);
     if (st.act !== "speaking") return send(chat, "Use /speaking to start the session.");
@@ -428,15 +490,16 @@ async function handleCallback(cb: Callback) {
 }
 
 /** Daily reminder text for one linked user (used by the cron route). */
-export async function reminderFor(userId: string, chat: number) {
+export async function reminderFor(userId: string, chat: number, evening = false) {
   const day = await dayFor(userId);
   if (!day) return;
   const done = await completedSet(userId, day);
   const acts = activitiesForDay(day);
-  if (acts.every((a) => done.has(a.key))) return;
-  await send(
-    chat,
-    `Good morning! Day ${day}: ${focusForDay(day)} + speaking + vocabulary (2 hours). ${acts.filter((a) => !done.has(a.key)).length} activities left today.`,
-    [[{ text: "Open today's plan", callback_data: "go:today" }]],
-  );
+  const left = acts.filter((a) => !done.has(a.key));
+  if (left.length === 0) return;
+  // Evening nudge is only for people who have not started at all or are part-way: keep it short.
+  const text = evening
+    ? `Evening check: Day ${day} still has ${left.map((a) => a.label).join(", ")} to do (${left.reduce((s, a) => s + a.minutes, 0)} min). Even the speaking part alone keeps your streak.`
+    : `Good morning! Day ${day}: ${focusForDay(day)} + speaking + vocabulary (2 hours). ${left.length} activities left today.`;
+  await send(chat, text, [[{ text: "Open today's plan", callback_data: "go:today" }]]);
 }

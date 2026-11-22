@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { PROGRAMME_DAYS } from "@/lib/programme";
 import { passageForDay, scoreReading } from "@/lib/reading-passages";
 import { VOCABULARY, wordsForDay } from "@/lib/vocabulary-items";
+import { readingMistakes, saveMistakes } from "@/lib/mistakes";
 
 export type ActionResult = { ok: boolean; message: string };
 
@@ -72,6 +73,7 @@ export async function submitReading(
     { onConflict: "user_id,day_number,activity" },
   );
   if (error) return { ok: false, message: "Could not record your reading result." };
+  await saveMistakes(supabase, userId, readingMistakes(passage, cleaned));
 
   revalidatePath("/dashboard");
   revalidatePath(`/programme/${day}`);

@@ -72,3 +72,22 @@ export async function answerCallback(id: string, text?: string) {
 export async function clearButtons(chatId: number, messageId: number) {
   await call("editMessageReplyMarkup", { chat_id: chatId, message_id: messageId, reply_markup: { inline_keyboard: [] } });
 }
+
+/** Downloads a file a user sent (for example a voice note). Refuses anything over maxBytes. */
+export async function getFileBytes(fileId: string, maxBytes: number): Promise<{ bytes: Uint8Array; mime: string } | null> {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  if (!token) return null;
+  try {
+    const meta = await fetch(`https://api.telegram.org/bot${token}/getFile?file_id=${encodeURIComponent(fileId)}`).then((r) => r.json());
+    const filePath: string | undefined = meta?.result?.file_path;
+    const size: number = meta?.result?.file_size ?? 0;
+    if (!filePath || size > maxBytes) return null;
+    const res = await fetch(`https://api.telegram.org/file/bot${token}/${filePath}`);
+    if (!res.ok) return null;
+    const buf = new Uint8Array(await res.arrayBuffer());
+    if (buf.length > maxBytes) return null;
+    return { bytes: buf, mime: filePath.endsWith(".oga") || filePath.endsWith(".ogg") ? "audio/ogg" : "audio/mpeg" };
+  } catch {
+    return null;
+  }
+}

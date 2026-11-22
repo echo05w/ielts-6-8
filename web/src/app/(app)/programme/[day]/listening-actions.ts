@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { PROGRAMME_DAYS } from "@/lib/programme";
 import { listeningSetForDay, scoreListening } from "@/lib/listening-items";
+import { listeningMistakes, saveMistakes } from "@/lib/mistakes";
+import { deriveGaps, gapCorrect } from "@/lib/listening-gaps";
 
 export type ActionResult = { ok: boolean; message: string };
 
@@ -42,7 +44,17 @@ export async function submitListening(
     const v = answers[q.id];
     if (typeof v === "string" && v.length <= 2 && /^\d+$/.test(v) && Number(v) < q.options.length) cleaned[q.id] = v;
   }
-  const result = scoreListening(set, cleaned);
+  const mcq = scoreListening(set, cleaned);
+  // Gap-fill answers (derived from the transcript): free text, checked server-side against the script.
+  const gaps = deriveGaps(set.id, set.transcript);
+  const gapDetail = gaps.map((g) => {
+    const raw = answers[g.id];
+    const given = typeof raw === "string" ? raw.trim().slice(0, 40) : "";
+    return { id: g.id, given, isCorrect: gapCorrect(given, g) };
+  });
+  const correct = mcq.correct + gapDetail.filter((g) => g.isCorrect).length;
+  const total = mcq.total + gapDetail.length;
+  const result = { correct, total, percent: Math.round((correct / total) * 100), detail: [...mcq.detail, ...gapDetail] };
 
   const { error } = await supabase.from("activity_completions").upsert(
     {
@@ -58,6 +70,7 @@ export async function submitListening(
     { onConflict: "user_id,day_number,activity" },
   );
   if (error) return { ok: false, message: "Could not record your listening result." };
+  await saveMistakes(supabase, user.id, listeningMistakes(set, cleaned));
 
   revalidatePath("/dashboard");
   revalidatePath(`/programme/${day}`);

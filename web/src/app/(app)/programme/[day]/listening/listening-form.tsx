@@ -18,6 +18,8 @@ export function ListeningForm({
   scorePercent,
   correctAnswers,
   explanations,
+  gaps,
+  gapAnswers,
 }: {
   day: number;
   set: { questions: Question[] };
@@ -28,6 +30,8 @@ export function ListeningForm({
   scorePercent: number | null;
   correctAnswers: Record<string, number> | null;
   explanations: Record<string, string> | null;
+  gaps: { id: string; text: string }[];
+  gapAnswers: Record<string, string> | null;
 }) {
   const router = useRouter();
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -41,12 +45,13 @@ export function ListeningForm({
     return () => clearInterval(id);
   }, [done]);
 
+  const [gapVals, setGapVals] = useState<Record<string, string>>({});
   const allAnswered = set.questions.every((q) => answers[q.id] !== undefined);
 
   function submit() {
     setMessage("");
     startTransition(async () => {
-      const res = await submitListening(day, answers, seconds);
+      const res = await submitListening(day, { ...answers, ...gapVals }, seconds);
       setMessage(res.message);
       if (res.ok) router.refresh();
     });
@@ -105,6 +110,43 @@ export function ListeningForm({
             );
           })}
         </ol>
+
+        {gaps.length > 0 ? (
+          <div className="space-y-4 border-t border-[var(--border)] pt-6">
+            <div>
+              <p className="font-medium">Complete the sentences</p>
+              <p className="text-sm text-[var(--text-muted)]">
+                Write the missing detail (a number, price or time). Numbers can be written as digits or words. Leaving a blank is allowed.
+              </p>
+            </div>
+            <ol className="space-y-4" start={set.questions.length + 1}>
+              {gaps.map((g, gi) => {
+                const given = done ? result?.answers.find((a) => a.id === g.id) : undefined;
+                return (
+                  <li key={g.id} className="space-y-2 text-sm">
+                    <label htmlFor={g.id} className="block">
+                      <span className="font-medium">{set.questions.length + gi + 1}.</span> {g.text}
+                    </label>
+                    <input
+                      id={g.id}
+                      className="input max-w-xs"
+                      maxLength={40}
+                      autoComplete="off"
+                      disabled={done}
+                      value={done ? given?.given ?? "" : gapVals[g.id] ?? ""}
+                      onChange={(e) => setGapVals((v) => ({ ...v, [g.id]: e.target.value }))}
+                    />
+                    {done && given ? (
+                      <p className={given.isCorrect ? "text-[var(--success)]" : "text-[var(--danger)]"}>
+                        {given.isCorrect ? "Correct." : `Incorrect. The answer is "${gapAnswers?.[g.id] ?? ""}".`}
+                      </p>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        ) : null}
 
         {!done ? (
           <div className="flex flex-wrap items-center gap-4">

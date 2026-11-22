@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { PROGRAMME_DAYS, loadCurriculumDay } from "@/lib/programme";
 import { listeningSetForDay } from "@/lib/listening-items";
+import { deriveGaps } from "@/lib/listening-gaps";
 import { ListeningForm } from "./listening-form";
 import { VoicePlayer } from "./voice-player";
 import { StartOnMount } from "../start-on-mount";
@@ -18,6 +19,7 @@ export default async function ListeningPage({ params }: { params: Promise<{ day:
   if (!curriculum) notFound();
 
   const set = listeningSetForDay(day);
+  const gaps = deriveGaps(set.id, set.transcript);
 
   const supabase = await createClient();
   const {
@@ -63,6 +65,8 @@ export default async function ListeningPage({ params }: { params: Promise<{ day:
         scorePercent={completion?.score_objective ?? null}
         correctAnswers={done ? Object.fromEntries(set.questions.map((q) => [q.id, q.answer])) : null}
         explanations={done ? Object.fromEntries(set.questions.map((q) => [q.id, q.explanation])) : null}
+        gaps={gaps.map((g) => ({ id: g.id, text: g.text }))}
+        gapAnswers={done ? Object.fromEntries(gaps.map((g) => [g.id, g.answers[0]])) : null}
       />
     </div>
   );

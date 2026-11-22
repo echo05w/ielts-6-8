@@ -32,6 +32,7 @@ MIGRATIONS = [
     os.path.join(ROOT, "supabase", "migrations", "0013_ai_feedback.sql"),
     os.path.join(ROOT, "supabase", "migrations", "0014_call_hangup.sql"),
     os.path.join(ROOT, "supabase", "migrations", "0015_telegram.sql"),
+    os.path.join(ROOT, "supabase", "migrations", "0016_mistakes.sql"),
 ]
 
 DATA_DIR = os.path.join(os.environ.get("TEMP", r"C:\Temp"), "ielts_pg_data")
@@ -607,6 +608,34 @@ reset_role()
 as_anon()
 cur.execute("select count(*) from public.telegram_link_codes")
 check("anonymous cannot read link codes", cur.fetchone()[0] == 0)
+reset_role()
+
+# Mistake notebook (0016)
+as_user(A, "alice@example.com")
+cur.execute("insert into public.mistakes (user_id, kind, item_id, prompt, correct) values (%s, 'reading', 'p1:q1', 'Q?', 'A')", (A,))
+check("learner can save own mistake", cur.rowcount == 1)
+try:
+    cur.execute("insert into public.mistakes (user_id, kind, item_id, prompt, correct) values (%s, 'reading', 'p1:q2', 'Q?', 'A')", (B,))
+    check("cannot save a mistake for another learner", False, "insert succeeded")
+except psycopg.Error:
+    check("cannot save a mistake for another learner", True)
+    conn.rollback(); cur = conn.cursor()
+    as_user(A, "alice@example.com")
+try:
+    cur.execute("insert into public.mistakes (user_id, kind, item_id, prompt, correct) values (%s, 'writing', 'x', 'Q?', 'A')", (A,))
+    check("mistake kind is restricted", False, "insert succeeded")
+except psycopg.Error:
+    check("mistake kind is restricted", True)
+    conn.rollback(); cur = conn.cursor()
+    as_user(A, "alice@example.com")
+cur.execute("update public.mistakes set reps = 3, interval_days = 8 where item_id = 'p1:q1'")
+check("learner can update own mistake schedule", cur.rowcount == 1)
+reset_role()
+as_user(B, "bob@example.com")
+cur.execute("select count(*) from public.mistakes")
+check("learner cannot see another learner's mistakes", cur.fetchone()[0] == 0)
+cur.execute("update public.mistakes set mastered = true")
+check("learner cannot update another learner's mistakes", cur.rowcount == 0)
 reset_role()
 
 # Shared achievements: only visible to accepted friends when sharing is on

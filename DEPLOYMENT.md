@@ -74,3 +74,10 @@ Owner steps:
 5. Website -> Profile -> Connect Telegram -> send the code to the bot.
 
 Security: the webhook refuses requests without the secret header. It uses the service-role key, so every query in `web/src/lib/telegram/bot.ts` filters by the linked user. Daily reminder runs at 03:00 UTC (08:00 Tashkent) via `web/vercel.json`.
+
+## Added 22 Nov 2026
+- **Migration 0016** (mistake notebook, table `mistakes`): run in the Supabase SQL editor. Until it is applied, /review says so and nothing breaks.
+- **Review mistakes** page and Telegram `/review`: wrong reading/listening answers return after 1, 2, 4, 8, 16, 32 days.
+- **Telegram voice notes**: during /speaking, send a voice message; Gemini transcribes it and comments (uses the AI daily limit; audio is not stored). Uses `generateContent` with inline audio in `web/src/lib/ai/transcribe.ts`; if Google changes that API the bot falls back to asking for typed notes.
+- **Evening nudge**: second cron (14:00 UTC = 19:00 Tashkent), only when today's activities are unfinished.
+- **Listening gap-fill**: sentences from the transcript with the key number/price/time blanked (`web/src/lib/listening-gaps.ts`), plus a 30-second reading time before play.

@@ -47,6 +47,9 @@ export function VoicePlayer({
   const [rate, setRate] = useState(0.95);
   const [plays, setPlays] = useState(0);
   const [useMp3, setUseMp3] = useState(false);
+  const [countdown, setCountdown] = useState<number | null>(null);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  useEffect(() => () => { if (timerRef.current) clearInterval(timerRef.current); }, []);
   const voicesRef = useRef<Record<string, SpeechSynthesisVoice | undefined>>({});
   const runId = useRef(0);
   const indexRef = useRef(0);
@@ -133,6 +136,26 @@ export function VoicePlayer({
     if (state !== "paused") setPlays((p) => p + 1);
     speakFrom(state === "paused" ? indexRef.current : 0);
   }
+  // Real exams give 30 seconds to read the questions before the recording starts.
+  function playWithPreview() {
+    if (countdown !== null) return;
+    let left = 30;
+    setCountdown(left);
+    const t = setInterval(() => {
+      left -= 1;
+      if (left <= 0) {
+        clearInterval(t);
+        setCountdown(null);
+        play();
+      } else setCountdown(left);
+    }, 1000);
+    timerRef.current = t;
+  }
+  function skipPreview() {
+    if (timerRef.current) clearInterval(timerRef.current);
+    setCountdown(null);
+    play();
+  }
   function pause() {
     runId.current++;
     window.speechSynthesis.cancel();
@@ -179,10 +202,26 @@ export function VoicePlayer({
           <button type="button" className="btn-primary" onClick={pause}>
             Pause
           </button>
-        ) : (
-          <button type="button" className="btn-primary" onClick={play} disabled={supported === null || locked}>
-            {state === "paused" ? "Resume" : plays > 0 ? "Play again" : "Play recording"}
+        ) : countdown !== null ? (
+          <button type="button" className="btn-primary" onClick={skipPreview}>
+            Reading time {countdown}s · skip
           </button>
+        ) : (
+          <>
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={strictOnce && plays === 0 ? playWithPreview : play}
+              disabled={supported === null || locked}
+            >
+              {state === "paused" ? "Resume" : plays > 0 ? "Play again" : strictOnce ? "Start (30 s reading time)" : "Play recording"}
+            </button>
+            {strictOnce && plays === 0 ? (
+              <button type="button" className="btn-ghost text-sm" onClick={play} disabled={supported === null}>
+                Play now
+              </button>
+            ) : null}
+          </>
         )}
         <button type="button" className="btn-ghost" onClick={stop} disabled={state === "idle"}>
           Stop
