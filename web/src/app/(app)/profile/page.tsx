@@ -74,6 +74,18 @@ export default async function ProfilePage() {
         <PrivacyToggles initial={privacy} available={available} />
       </section>
 
+      <section className="card space-y-3 p-5 md:p-6" aria-labelledby="backup-heading">
+        <div>
+          <h2 id="backup-heading" className="text-lg font-semibold">Backup</h2>
+          <p className="mt-1 text-sm text-[var(--text-muted)]">
+            Download all your progress, essays, mistakes and mock results as one file. It contains your essays, so keep it private.
+          </p>
+        </div>
+        <a href="/api/export" download className="btn-ghost inline-block text-sm">
+          Download my data
+        </a>
+      </section>
+
       <section className="card space-y-3 p-5 md:p-6" aria-labelledby="telegram-heading">
         <div>
           <h2 id="telegram-heading" className="text-lg font-semibold">Telegram bot</h2>
