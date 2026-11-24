@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { Avatar } from "@/components/avatar";
 import {
   blockMember,
   cancelRequest,
@@ -24,6 +25,7 @@ export type FriendRow = {
 
 export type CardRow = {
   user_id: string;
+  avatar_url?: string | null;
   target_band: number | null;
   programme_day: number | null;
   /** Null when the friend keeps it private, or before migration 0012. */
@@ -168,6 +170,7 @@ export function FriendsClient({
               key={f.friendship_id}
               name={f.other_display_name}
               username={f.other_username}
+              avatar={card?.avatar_url ?? null}
               detail={
                 card
                   ? [
@@ -203,21 +206,26 @@ export function FriendsClient({
 function Row({
   name,
   username,
+  avatar,
   detail,
   children,
 }: {
   name: string;
   username: string | null;
+  avatar?: string | null;
   detail?: string;
   children: React.ReactNode;
 }) {
   return (
     <div className="card flex flex-wrap items-center justify-between gap-3 p-4">
-      <div>
-        <p className="font-medium">{name}</p>
-        {/* The name is already "@username" when the display name is hidden; do not repeat it. */}
-        {username && name !== `@${username}` ? <p className="text-sm text-[var(--text-muted)]">@{username}</p> : null}
-        {detail ? <p className="mt-1 text-xs text-[var(--text-faint)]">{detail}</p> : null}
+      <div className="flex items-center gap-3">
+        <Avatar value={avatar} name={name} size={44} />
+        <div>
+          <p className="font-medium">{name}</p>
+          {/* The name is already "@username" when the display name is hidden; do not repeat it. */}
+          {username && name !== `@${username}` ? <p className="text-sm text-[var(--text-muted)]">@{username}</p> : null}
+          {detail ? <p className="mt-1 text-xs text-[var(--text-faint)]">{detail}</p> : null}
+        </div>
       </div>
       <div className="flex flex-wrap gap-2">{children}</div>
     </div>

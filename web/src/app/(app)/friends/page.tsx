@@ -23,7 +23,7 @@ export default async function FriendsPage() {
   if (acceptedIds.length > 0) {
     const withStreak = await supabase
       .from("friend_cards")
-      .select("user_id, target_band, programme_day, study_streak")
+      .select("user_id, avatar_url, target_band, programme_day, study_streak")
       .in("user_id", acceptedIds);
     if (!withStreak.error) {
       cards = (withStreak.data ?? []) as CardRow[];
@@ -31,7 +31,7 @@ export default async function FriendsPage() {
       // Before migration 0012 the view has no study_streak column.
       const { data } = await supabase
         .from("friend_cards")
-        .select("user_id, target_band, programme_day")
+        .select("user_id, avatar_url, target_band, programme_day")
         .in("user_id", acceptedIds);
       cards = (data ?? []) as CardRow[];
     }

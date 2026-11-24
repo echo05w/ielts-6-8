@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { ProfileForm } from "./profile-form";
+import { AvatarEditor } from "./avatar-editor";
 import { PrivacyToggles } from "./privacy-toggles";
 import { TelegramCard } from "./telegram-card";
 import type { PrivacyValues } from "./privacy-fields";
@@ -16,7 +17,7 @@ export default async function ProfilePage() {
   const [{ data: profile }, { data: programme }, privacyNew, privacyOld] = await Promise.all([
     supabase
       .from("user_profiles")
-      .select("display_name, username, bio, target_band")
+      .select("display_name, username, bio, target_band, avatar_url")
       .eq("id", user!.id)
       .single(),
     supabase.from("user_programmes").select("start_date").eq("user_id", user!.id).single(),
@@ -53,6 +54,8 @@ export default async function ProfilePage() {
           Signed in as {user?.email}. Your email is private and is never shown to friends.
         </p>
       </header>
+      <AvatarEditor current={profile?.avatar_url ?? null} name={profile?.display_name || user?.email || "You"} />
+
       <ProfileForm
         initial={{
           display_name: profile?.display_name ?? "",

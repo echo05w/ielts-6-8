@@ -1,4 +1,4 @@
-"""
+﻿"""
 RLS and migration test against a real PostgreSQL server.
 
 Simulates the parts of Supabase the migrations depend on (roles, the auth schema,
@@ -36,6 +36,7 @@ MIGRATIONS = [
     os.path.join(ROOT, "supabase", "migrations", "0017_mock_and_writing_errors.sql"),
     os.path.join(ROOT, "supabase", "migrations", "0018_bob_chat.sql"),
     os.path.join(ROOT, "supabase", "migrations", "0019_bot_features.sql"),
+    os.path.join(ROOT, "supabase", "migrations", "0020_avatars.sql"),
 ]
 
 DATA_DIR = os.path.join(os.environ.get("TEMP", r"C:\Temp"), "ielts_pg_data")
@@ -725,6 +726,30 @@ except psycopg.Error:
     conn.rollback(); cur = conn.cursor()
 cur.execute("delete from public.telegram_timers")
 cur.execute("delete from public.telegram_links where user_id = %s", (A,))
+
+# Avatars (0020): presets and small photos are allowed; web addresses are not
+as_user(G, "gina@example.com")
+cur.execute("update public.user_profiles set avatar_url = 'preset:crown' where id = %s", (G,))
+check("learner can choose a preset avatar", cur.rowcount == 1)
+cur.execute("update public.user_profiles set avatar_url = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==', avatar_rights_at = now() where id = %s", (G,))
+check("learner can save a small photo avatar with the rights date", cur.rowcount == 1)
+for label, bad in [("web address", "https://example.com/x.png"), ("script", "javascript:alert(1)"), ("svg data address", "data:image/svg+xml;base64,PHN2Zz4=")]:
+    try:
+        cur.execute("update public.user_profiles set avatar_url = %s where id = %s", (bad, G))
+        check(f"avatar rejects a {label}", False, "update succeeded")
+    except psycopg.Error:
+        check(f"avatar rejects a {label}", True)
+        conn.rollback(); cur = conn.cursor()
+        as_user(G, "gina@example.com")
+try:
+    cur.execute("update public.user_profiles set avatar_url = %s where id = %s", ("data:image/jpeg;base64," + "A" * 40000, G))
+    check("avatar rejects an oversized photo", False, "update succeeded")
+except psycopg.Error:
+    check("avatar rejects an oversized photo", True)
+    conn.rollback(); cur = conn.cursor()
+    as_user(G, "gina@example.com")
+cur.execute("update public.user_profiles set avatar_url = null, avatar_rights_at = null where id = %s", (G,))
+reset_role()
 
 # Shared achievements: only visible to accepted friends when sharing is on
 as_user(A, "alice@example.com")

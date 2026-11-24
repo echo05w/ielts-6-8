@@ -9,6 +9,7 @@ import { BobChat } from "@/components/bob-chat";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { BobPet } from "@/components/bob-pet";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { Avatar } from "@/components/avatar";
 
 function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(href + "/");
@@ -26,10 +27,12 @@ const TAB_ICONS: Record<string, IconName> = {
 export function AppShell({
   children,
   displayName,
+  avatar = null,
   signOut,
 }: {
   children: React.ReactNode;
   displayName: string;
+  avatar?: string | null;
   signOut: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -74,7 +77,10 @@ export function AppShell({
         </nav>
         <div className="border-t border-[var(--border)] pt-4">
           <div className="flex items-center justify-between gap-2 px-3">
-            <p className="truncate text-sm text-[var(--text-muted)]">{displayName}</p>
+            <Link href="/profile" className="flex min-w-0 items-center gap-2">
+              <Avatar value={avatar} name={displayName} size={32} />
+              <span className="truncate text-sm text-[var(--text-muted)]">{displayName}</span>
+            </Link>
             <ThemeToggle />
           </div>
           <div className="mt-2">{signOut}</div>
@@ -93,8 +99,8 @@ export function AppShell({
           </Link>
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            <Link href="/profile" aria-label="Profile" className="grid h-9 w-9 place-items-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-2)] text-sm font-semibold">
-              {(displayName || "?").trim().charAt(0).toUpperCase()}
+            <Link href="/profile" aria-label="Profile">
+              <Avatar value={avatar} name={displayName} size={36} />
             </Link>
           </div>
         </div>

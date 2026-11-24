@@ -14,13 +14,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   const { data: profile } = await supabase
     .from("user_profiles")
-    .select("display_name")
+    .select("display_name, avatar_url")
     .eq("id", user.id)
     .maybeSingle();
 
   return (
     <AppShell
       displayName={profile?.display_name || user.email || "Learner"}
+      avatar={profile?.avatar_url ?? null}
       signOut={
         <form action="/auth/signout" method="post">
           <button type="submit" className="btn-ghost w-full text-sm">
