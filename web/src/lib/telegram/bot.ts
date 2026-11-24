@@ -6,7 +6,20 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { esc, send, sendAudio, answerCallback, clearButtons, getFileBytes, siteUrl, type Keyboard } from "@/lib/telegram/api";
 import { transcribeAudio } from "@/lib/ai/transcribe";
-import { BOB_DAILY_LIMIT, BOB_MAX_INPUT, BOB_SCHEMA, bobInput, bobSystem, validateBob } from "@/lib/ai/bob";
+import { BOB_DAILY_LIMIT, BOB_MAX_INPUT, BOB_SCHEMA, bobInput, bobSystem, cleanHistory, validateBob, type BobLang } from "@/lib/ai/bob";
+import { featureCallback, featureCommand, featureMessage } from "@/lib/telegram/features";
+
+/** Labels of the persistent menu buttons, mapped back to commands. */
+const MENU_MAP: Record<string, string> = {
+  "📅 Today": "/today",
+  "🔁 Review": "/review",
+  "🃏 Cards": "/cards",
+  "⚡ Quick 5": "/quick",
+  "🐱 Bob": "/bob",
+  "🎤 Say a word": "/say",
+  "⏱ Timer": "/timer",
+  "📊 Progress": "/progress",
+};
 import { gradeMistake, listeningMistakes, readingMistakes, saveMistakes, writingMistakes } from "@/lib/mistakes";
 import { activitiesForDay, focusForDay, programmeDayFor, type ActivityKey } from "@/lib/programme";
 import { passageForDay, scoreReading } from "@/lib/reading-passages";
@@ -34,6 +47,7 @@ type Msg = {
   text?: string;
   voice?: { file_id: string; duration?: number; file_size?: number };
   audio?: unknown;
+  photo?: { file_id: string; file_size?: number }[];
 };
 type Callback = { id: string; data?: string; message?: { message_id: number; chat: { id: number } } };
 export type Update = { message?: Msg; callback_query?: Callback };
@@ -148,7 +162,7 @@ async function aiAllowed(userId: string): Promise<string | null> {
 
 // ---------- screens ----------
 const HELP =
-  "<b>IELTS 6→8 bot</b>\n/today – today's 2-hour plan\n/reading /listening /vocab /writing /speaking – start an activity\n/review – spaced review of your past mistakes\n/week – your weekly report\n/speakmock – full speaking mock (Parts 1–3, voice notes)\n/bob – ask Bob the Cat, or just type your question\n/progress – your numbers\n/reminders – daily reminder on or off\n/unlink – disconnect this chat\n\nAutomated practice only. Scores here are practice scores, not official IELTS results.";
+  "<b>IELTS 6→8 bot</b>\n/today – today's 2-hour plan\n/reading /listening /vocab /writing /speaking – start an activity\n/review – spaced review of your past mistakes\n/week – your weekly report\n/speakmock – full speaking mock (Parts 1–3, voice notes)\n/bob – ask Bob the Cat, or just type your question (he remembers the chat; /forget clears it)\n/lang uz | ru | en – Bob explains in Uzbek, Russian or English\n/cards – vocabulary flashcards\n/quick – Quick 5 daily quiz with a streak\n/say – say-a-word pronunciation check (voice note)\n/timer 25 – focus timer\n📷 Send a photo of handwriting and I will read it and give feedback\n/menu – show the menu buttons\n/progress – your numbers\n/reminders – daily reminder on or off\n/unlink – disconnect this chat\n\nAutomated practice only. Scores here are practice scores, not official IELTS results.";
 
 async function showToday(chat: number, userId: string) {
   const day = await dayFor(userId);
@@ -488,7 +502,9 @@ export async function handleUpdate(u: Update) {
   const m = u.message;
   if (!m || m.chat.type !== "private") return; // private chats only
   const chat = m.chat.id;
-  const text = (m.text ?? "").trim();
+  const rawText = (m.text ?? "").trim();
+  // The menu buttons send their label as plain text; turn it back into a command.
+  const text = MENU_MAP[rawText] ?? rawText;
 
   // linking
   const start = text.match(/^\/start(?:@\w+)?\s+([A-Za-z0-9]{8})$/);
@@ -500,10 +516,11 @@ export async function handleUpdate(u: Update) {
   }
 
   const cmd = text.startsWith("/") ? text.split(/[\s@]/)[0].toLowerCase() : "";
+  if (cmd && (await featureCommand(cmd, text, chat, userId))) return;
   switch (cmd) {
     case "/start":
     case "/help":
-      return send(chat, HELP);
+      return send(chat, HELP, undefined, { menu: true });
     case "/today":
       return showToday(chat, userId);
     case "/reading":
@@ -543,6 +560,8 @@ export async function handleUpdate(u: Update) {
   }
   if (cmd) return send(chat, HELP);
 
+  if (await featureMessage(m, chat, userId)) return;
+
   const st = await getState(chat);
   if (st.act === "writing" && text) return submitWriting(chat, userId, st, text);
   if (st.act === "speaking" && text) return speakingNotes(chat, userId, st, text);
@@ -563,11 +582,18 @@ async function bobReply(chat: number, userId: string, raw: string) {
   if (error) return send(chat, "Bob needs a database update first (owner step). Use /today for your plan.");
   if ((count ?? 0) >= BOB_DAILY_LIMIT) return send(chat, `Bob has answered ${BOB_DAILY_LIMIT} questions today and needs a nap. Try tomorrow, or use /today.`);
   const day = await dayFor(userId);
+  // Language preference and a short memory of the conversation (ignored after 6 hours; /forget clears it).
+  const { data: pref } = await db().from("telegram_links").select("lang, bob_history, bob_at").eq("user_id", userId).maybeSingle();
+  const lang = (pref?.lang === "uz" || pref?.lang === "ru" ? pref.lang : "en") as BobLang;
+  const fresh = pref?.bob_at && Date.now() - new Date(pref.bob_at).getTime() < 6 * 3600 * 1000;
+  const history = fresh ? cleanHistory(pref?.bob_history) : [];
   try {
-    const { value, model } = await generateJson({ system: bobSystem({ day, focus: day ? focusForDay(day) : null }), input: bobInput([], q), schema: BOB_SCHEMA, maxOutputTokens: 700 });
+    const { value, model } = await generateJson({ system: bobSystem({ day, focus: day ? focusForDay(day) : null, lang }), input: bobInput(history, q), schema: BOB_SCHEMA, maxOutputTokens: 700 });
     const reply = validateBob(value);
     if (!reply) return send(chat, "Bob mumbled something unreadable. Please ask again.");
     await db().from("ai_feedback").insert({ user_id: userId, kind: "chat", day_number: day ?? 1, ref_id: "bob", model, output: {} });
+    const next = [...history, { role: "user" as const, text: q }, { role: "bob" as const, text: reply.slice(0, 600) }].slice(-6);
+    await db().from("telegram_links").update({ bob_history: next, bob_at: new Date().toISOString() }).eq("user_id", userId);
     await send(chat, `🐱 ${esc(reply)}`);
   } catch (e) {
     await send(chat, e instanceof AiError ? esc(e.message) : "Bob tripped over a ball of wool. Please try again.");
@@ -588,6 +614,7 @@ async function link(chat: number, code: string) {
     "✅ <b>Connected!</b> Your progress is shared with the website.\n\n<b>How it works</b>\n• Every day is 2 hours: a spotlight skill (Reading → Listening → Writing, turning daily), speaking, and vocabulary.\n• /today shows your plan with Start buttons.\n• Wrong answers return later in /review. /week gives your weekly report.\n• Try /speakmock when you are ready for a full speaking test by voice notes.\n\nScores here are practice estimates, never official IELTS results.",
     [[{ text: "Today's plan", callback_data: "go:today" }]],
   );
+  await send(chat, "Menu buttons are on 👇 (or type /menu any time).", undefined, { menu: true });
 }
 
 async function handleCallback(cb: Callback) {
@@ -595,6 +622,7 @@ async function handleCallback(cb: Callback) {
   const chat = cb.message.chat.id;
   const userId = await linkedUser(chat);
   if (!userId) return answerCallback(cb.id, "Connect your account first.");
+  if (await featureCallback(cb, chat, userId)) return;
   const [kind, a, b] = cb.data.split(":");
   if (kind === "a") return handleAnswer(chat, userId, cb, Number(a), Number(b));
   await answerCallback(cb.id);

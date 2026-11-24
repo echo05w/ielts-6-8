@@ -113,3 +113,9 @@ Bot: @ielts_6to8_coach_bot. Vercel env vars needed: `TELEGRAM_BOT_TOKEN`, `SUPAB
 - **Bob spells words**: drop Bob on any element with `data-bob-word` (vocabulary cards, dashboard word list and word of the day, difficult-word review cards) and he spells it letter by letter (browser speech, squeaky pitch) with the letters lighting up, says the word, meows, and goes home 10 s later.
 
 - **Free speaking check**: `SpeakingRecorder` on the Speaking day page records your voice in the browser (MediaRecorder, kept in memory only, played back on the page) and shows live text from the browser's own speech recognition (Chrome/Edge/Safari). It shows words, pace and fillers, lets you fix the text, and hands it to the AI-comments panel on request. Bob's spelling falls back to squeaks if the device has no speech voice.
+
+## Bot upgrade (24 Nov 2026)
+- **Migration 0019** (bot language, Bob memory, Quick 5 streak, study timers) and **supabase/cron_tick.sql** (once-a-minute heartbeat via pg_cron + pg_net that calls `/api/telegram/tick`; needed for the timer's "time is up" message). Run both in the Supabase SQL editor, then open `/api/telegram/setup` once to refresh the command list.
+- New commands: `/menu` (persistent buttons), `/lang uz|ru|en` (Bob explains in Uzbek/Russian/English), `/forget`, `/cards` (flashcards, updates difficult/learned words), `/quick` (Quick 5 vocabulary quiz with a daily streak), `/timer N`, `/say` (say-a-word check: voice note compared word by word), and photos of handwriting (Gemini reads them; feedback; corrections go to /review).
+- Bob's Telegram chat memory: last 6 turns kept in `telegram_links.bob_history` for up to 6 hours so he can follow the conversation; `/forget` clears it. Web chat is still stateless.
+- All AI actions in the bot (Bob, say-a-word, photo reading, photo feedback) count against the same 40 requests per 24 hours.

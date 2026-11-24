@@ -48,15 +48,31 @@ function chunks(text: string, max = 3800): string[] {
   return out.flatMap((c) => (c.length > max ? c.match(new RegExp(`.{1,${max}}`, "gs")) ?? [c] : [c]));
 }
 
-export async function send(chatId: number, html: string, keyboard?: Keyboard) {
+/** The persistent button keyboard under the chat. Button texts are mapped back to commands in bot.ts. */
+export const MENU_KEYS = [
+  ["📅 Today", "🔁 Review"],
+  ["🃏 Cards", "⚡ Quick 5"],
+  ["🐱 Bob", "🎤 Say a word"],
+  ["⏱ Timer", "📊 Progress"],
+];
+
+export async function send(chatId: number, html: string, keyboard?: Keyboard, opts?: { menu?: boolean }) {
   const parts = chunks(html);
   for (let i = 0; i < parts.length; i++) {
+    const last = i === parts.length - 1;
+    const markup = last
+      ? keyboard
+        ? { inline_keyboard: keyboard }
+        : opts?.menu
+          ? { keyboard: MENU_KEYS, resize_keyboard: true, is_persistent: true, input_field_placeholder: "Ask Bob anything…" }
+          : undefined
+      : undefined;
     await call("sendMessage", {
       chat_id: chatId,
       text: parts[i],
       parse_mode: "HTML",
       link_preview_options: { is_disabled: true },
-      ...(keyboard && i === parts.length - 1 ? { reply_markup: { inline_keyboard: keyboard } } : {}),
+      ...(markup ? { reply_markup: markup } : {}),
     });
   }
 }
@@ -120,6 +136,12 @@ export async function registerBot(): Promise<{ ok: boolean; detail: string }> {
       { command: "speaking", description: "Speaking (send a voice note)" },
       { command: "speakmock", description: "Full speaking mock (voice notes)" },
       { command: "bob", description: "Ask Bob the Cat (AI coach)" },
+      { command: "cards", description: "Vocabulary flashcards" },
+      { command: "quick", description: "Quick 5 daily quiz" },
+      { command: "say", description: "Say-a-word pronunciation check" },
+      { command: "timer", description: "Focus timer" },
+      { command: "lang", description: "Bob in Uzbek / Russian / English" },
+      { command: "menu", description: "Show the menu buttons" },
       { command: "review", description: "Review your past mistakes" },
       { command: "week", description: "Your weekly report" },
       { command: "progress", description: "Your numbers" },

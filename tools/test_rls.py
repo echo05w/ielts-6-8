@@ -35,6 +35,7 @@ MIGRATIONS = [
     os.path.join(ROOT, "supabase", "migrations", "0016_mistakes.sql"),
     os.path.join(ROOT, "supabase", "migrations", "0017_mock_and_writing_errors.sql"),
     os.path.join(ROOT, "supabase", "migrations", "0018_bob_chat.sql"),
+    os.path.join(ROOT, "supabase", "migrations", "0019_bot_features.sql"),
 ]
 
 DATA_DIR = os.path.join(os.environ.get("TEMP", r"C:\Temp"), "ielts_pg_data")
@@ -692,6 +693,38 @@ except psycopg.Error:
     as_user(A, "alice@example.com")
 cur.execute("delete from public.ai_feedback where kind = 'chat' and user_id = %s", (A,))  # keep later AI tests unchanged
 reset_role()
+
+# Bot features (0019)
+reset_role()
+cur.execute("insert into public.telegram_links (user_id, chat_id) values (%s, 222) on conflict (user_id) do nothing", (A,))
+as_user(A, "alice@example.com")
+try:
+    cur.execute("update public.telegram_links set lang = 'xx' where user_id = %s", (A,))
+    check("bot language is restricted to en/uz/ru", False, "update succeeded")
+except psycopg.Error:
+    check("bot language is restricted to en/uz/ru", True)
+    conn.rollback(); cur = conn.cursor()
+    as_user(A, "alice@example.com")
+cur.execute("update public.telegram_links set lang = 'uz' where user_id = %s", (A,))
+check("learner can change own bot language", cur.rowcount == 1)
+reset_role()
+cur.execute("insert into public.telegram_timers (user_id, chat_id, minutes, ends_at) values (%s, 222, 25, now() + interval '25 minutes')", (A,))
+as_user(A, "alice@example.com")
+try:
+    cur.execute("select count(*) from public.telegram_timers")
+    check("timers are not readable by learners", cur.fetchone()[0] == 0)
+except psycopg.Error:
+    check("timers are not readable by learners", True)
+    conn.rollback(); cur = conn.cursor()
+reset_role()
+try:
+    cur.execute("insert into public.telegram_timers (user_id, chat_id, minutes, ends_at) values (%s, 222, 500, now())", (A,))
+    check("timer length is limited", False, "insert succeeded")
+except psycopg.Error:
+    check("timer length is limited", True)
+    conn.rollback(); cur = conn.cursor()
+cur.execute("delete from public.telegram_timers")
+cur.execute("delete from public.telegram_links where user_id = %s", (A,))
 
 # Shared achievements: only visible to accepted friends when sharing is on
 as_user(A, "alice@example.com")
