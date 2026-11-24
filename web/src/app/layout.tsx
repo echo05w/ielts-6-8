@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
-import { Inter, Playfair_Display } from "next/font/google";
+import { Bebas_Neue, Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { ServiceWorkerRegister } from "@/components/service-worker-register";
 import { RequestTime } from "@/components/request-time";
@@ -8,6 +8,13 @@ import { RequestTime } from "@/components/request-time";
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
+  display: "swap",
+});
+
+const condensed = Bebas_Neue({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-condensed",
   display: "swap",
 });
 
@@ -39,7 +46,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${display.variable} h-full antialiased`}>
+    <html lang="en" className={`${inter.variable} ${display.variable} ${condensed.variable} h-full antialiased`}>
       <body className="min-h-full">
         {/* Every page is per-user (auth and learner data), so render at request time. */}
         <Suspense fallback={null}>

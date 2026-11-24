@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { LoginButton } from "./login-button";
 import { ScrollReveal } from "@/components/scroll-reveal";
+import { HeroPointer } from "@/components/hero-pointer";
 import { Icon, type IconName } from "@/components/icons";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -32,6 +33,14 @@ const STATIONS = [
   ["Month 6", "Mastery", "Exam simulations and the final readiness check."],
 ];
 
+const QUOTES: [string, string][] = [
+  ["To no one will we sell, to no one deny or delay right or justice.", "Magna Carta, 1215"],
+  ["I have the heart and stomach of a king.", "Elizabeth I, Tilbury, 1588"],
+  ["All the world's a stage.", "Shakespeare, As You Like It"],
+  ["It was the best of times, it was the worst of times.", "Dickens, 1859"],
+  ["It is a truth universally acknowledged.", "Jane Austen, 1813"],
+];
+
 const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
@@ -42,7 +51,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <ScrollReveal />
 
       {/* top bar with scroll progress */}
-      <header className="fixed inset-x-0 top-0 z-30 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_82%,transparent)] backdrop-blur">
+      <header className="fixed inset-x-0 top-0 z-30 border-b border-white/10 bg-black/55 text-[#f3efe6] backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
           <a href="#top" className="flex items-center gap-2.5">
             <span aria-hidden className="h-6 w-6 rounded-full" style={{ background: "radial-gradient(circle, #1c3d8f 0 26%, #f3efe6 26% 46%, #c8102e 46% 100%)" }} />
@@ -50,11 +59,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               IELTS <span className="text-[var(--accent)]">6 → 8</span>
             </span>
           </a>
-          <nav className="hidden gap-6 text-sm text-[var(--text-muted)] md:flex" aria-label="Sections">
-            <a href="#route" className="hover:text-[var(--text)]">The route</a>
-            <a href="#skills" className="hover:text-[var(--text)]">Four skills</a>
-            <a href="#timetable" className="hover:text-[var(--text)]">Timetable</a>
-            <a href="#kit" className="hover:text-[var(--text)]">Kit</a>
+          <nav className="hidden gap-6 text-xs font-medium uppercase tracking-[0.18em] text-[#c9c2b3] md:flex" aria-label="Sections">
+            <a href="#route" className="hover:text-white">The route</a>
+            <a href="#skills" className="hover:text-white">Four skills</a>
+            <a href="#timetable" className="hover:text-white">Timetable</a>
+            <a href="#kit" className="hover:text-white">Kit</a>
           </nav>
           <a href="#enter" className="btn-primary !px-5 !py-2 text-sm">Sign in</a>
         </div>
@@ -62,29 +71,78 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       </header>
 
       {/* 1. Hero */}
-      <section id="top" className="grain relative flex min-h-dvh items-center overflow-hidden px-5 pt-20">
-        <div className="roundel parallax-slow -right-[14vmin] top-[11%] h-[34vmin] w-[34vmin] opacity-90 sm:-right-[22vmin] sm:h-[64vmin] sm:w-[64vmin] sm:max-h-[620px] sm:max-w-[620px]" aria-hidden />
-        <div className="parallax-fade relative mx-auto w-full max-w-6xl">
-          <p className="eyebrow reveal max-w-[14rem] sm:max-w-none">Private membership · six months · 180 days</p>
-          <h1 className="reveal mt-4 text-[2.6rem] font-bold leading-[1.04] sm:text-7xl md:text-8xl" style={delay(120)}>
-            From <span className="stroke">band 6</span>
-            <br />
-            to <span className="text-[var(--accent)]">band 8</span>. Properly.
-          </h1>
-          <p className="reveal mt-6 max-w-xl text-lg text-[var(--text-muted)]" style={delay(260)}>
-            Two focused hours a day. One skill in the spotlight, speaking every day, vocabulary to finish. Steady, structured and no nonsense.
-          </p>
-          <div className="reveal mt-8 flex flex-wrap items-center gap-3" style={delay(380)}>
-            <a href="#enter" className="btn-primary inline-flex items-center gap-2">
-              Start your journey <Icon name="arrow" className="h-4 w-4" />
-            </a>
-            <a href="#route" className="btn-ghost inline-flex items-center">See the route ↓</a>
+      <HeroPointer className="hero-stage relative min-h-dvh overflow-hidden">
+        <div className="relative h-[74dvh] md:absolute md:inset-0 md:h-auto">
+        {/* behind the lettering: red disc with the photo multiplied into it (duotone) */}
+        <div className="fig fig-back" aria-hidden>
+          <div className="disc" />
+          {/* eslint-disable-next-line @next/next/no-img-element -- decorative, already optimised */}
+          <img src="/img/orator.jpg" alt="" />
+        </div>
+
+        {/* the lettering sits between the two photo layers */}
+        <h1 className="hero-title condensed" aria-label="Band 8">
+          <span className="row" aria-hidden>
+            {"BAND".split("").map((c, i) => (
+              <span key={i} className="ch" style={{ ["--i" as string]: i } as CSSProperties}>{c}</span>
+            ))}
+            {" "}
+            <span className="ch text-[var(--accent)]" style={{ ["--i" as string]: 4 } as CSSProperties}>8</span>
+          </span>
+        </h1>
+
+        {/* in front of the lettering: the speaker, cut out */}
+        <div className="fig fig-front" aria-hidden>
+          {/* eslint-disable-next-line @next/next/no-img-element -- decorative, already optimised */}
+          <img src="/img/orator.jpg" alt="" />
+        </div>
+        </div>
+
+        {/* copy and ticket: below the picture on phones, over it on desktop */}
+        <div className="relative z-10 mx-auto flex max-w-6xl flex-col px-5 pb-10 pt-5 md:absolute md:inset-x-0 md:bottom-0 md:flex-row md:items-end md:justify-between md:pb-12 md:pt-24">
+          <div className="max-w-md">
+            <p className="eyebrow !text-[#d6cfbf]">Great Britain · private membership · 180 days</p>
+            <p className="mt-3 text-lg text-[#e9e3d6] drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
+              Learn English the way Britain made history: out loud. Two focused hours a day, one skill in the spotlight, speaking every day.
+            </p>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <a href="#enter" className="btn-primary inline-flex items-center gap-2">
+                Start your journey <Icon name="arrow" className="h-4 w-4" />
+              </a>
+              <a href="#route" className="btn-ghost inline-flex items-center !border-[#5a5a5a] !text-[#f3efe6]">See the route ↓</a>
+            </div>
           </div>
+          <aside className="ticket mt-6 hidden w-72 p-5 md:block" aria-label="Sample day">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6455]">Today&apos;s ticket</p>
+            <p className="condensed mt-1 text-4xl leading-none">DAY 1 · 120 MIN</p>
+            <div className="dots my-3" />
+            <ul className="space-y-1 text-sm">
+              <li className="flex justify-between"><span>Reading</span><span className="text-[#6b6455]">55 min</span></li>
+              <li className="flex justify-between"><span>Speaking</span><span className="text-[#6b6455]">45 min</span></li>
+              <li className="flex justify-between"><span>Vocabulary</span><span className="text-[#6b6455]">20 min</span></li>
+            </ul>
+            <div className="dots my-3" />
+            <p className="text-[11px] text-[#6b6455]">Spotlight skill turns every day.</p>
+          </aside>
         </div>
-        <div className="absolute inset-x-0 bottom-6 flex justify-center text-[11px] tracking-[0.3em] text-[var(--text-faint)]" aria-hidden>
-          SCROLL
+      </HeroPointer>
+
+      {/* 1b. Ticker of British words */}
+      <div className="marquee" aria-label="Words from British history and literature">
+        <div className="marquee-track py-4">
+          {[0, 1].map((rep) => (
+            <ul key={rep} className="flex shrink-0 items-center" aria-hidden={rep === 1}>
+              {QUOTES.map(([q, who]) => (
+                <li key={who} className="flex shrink-0 items-center gap-6 px-8">
+                  <span className="display text-lg italic">&ldquo;{q}&rdquo;</span>
+                  <span className="eyebrow whitespace-nowrap">{who}</span>
+                  <span className="text-[var(--accent)]" aria-hidden>✦</span>
+                </li>
+              ))}
+            </ul>
+          ))}
         </div>
-      </section>
+      </div>
 
       {/* 2. The route (tube-map style) */}
       <section id="route" className="relative px-5 py-24 md:py-28">
