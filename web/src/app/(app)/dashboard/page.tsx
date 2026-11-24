@@ -11,6 +11,7 @@ import {
   programmeDayFor,
 } from "@/lib/programme";
 import { diagnosticDue } from "@/lib/diagnostic";
+import { WelcomeTour } from "@/components/welcome-tour";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -103,6 +104,24 @@ export default async function DashboardPage() {
         <Stat label="Target band" value={String(profile?.target_band ?? 8)} hint="Programme goal, not a guaranteed result" />
       </section>
 
+      {day ? (
+        <section className="card relative overflow-hidden p-5 md:p-6" aria-label="Progress along the 180-day path">
+          <span className="kanji pointer-events-none absolute -right-2 -top-6 text-[8rem] text-[var(--accent)] opacity-[0.07]" aria-hidden>道</span>
+          <div className="flex items-baseline justify-between">
+            <p className="eyebrow">The way</p>
+            <p className="text-sm text-[var(--text-muted)]">Day {day} of {PROGRAMME_DAYS} · {Math.round((day / PROGRAMME_DAYS) * 100)}%</p>
+          </div>
+          <div className="belt mt-3" role="progressbar" aria-valuemin={0} aria-valuemax={PROGRAMME_DAYS} aria-valuenow={day}>
+            <span style={{ width: `${Math.max(2, (day / PROGRAMME_DAYS) * 100)}%` }} />
+          </div>
+          <div className="mt-2 flex justify-between text-[11px] text-[var(--text-faint)]" aria-hidden>
+            {["Day 1", "30", "60", "90", "120", "150", "180"].map((m) => (
+              <span key={m}>{m}</span>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       <section className="card p-6 md:p-8">
         <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
           <div className="min-w-0 flex-1">
@@ -180,6 +199,8 @@ export default async function DashboardPage() {
           </div>
         </div>
       </section>
+
+      <WelcomeTour />
 
       <section className="card p-6">
         <p className="eyebrow">Estimated band</p>

@@ -558,7 +558,11 @@ async function link(chat: number, code: string) {
   const { error } = await db().from("telegram_links").upsert({ user_id: row.user_id, chat_id: chat, linked_at: new Date().toISOString() }, { onConflict: "user_id" });
   await db().from("telegram_link_codes").delete().eq("code", code);
   if (error) return send(chat, "Could not connect. Please try again.");
-  await send(chat, "✅ Connected! Your progress is shared with the website.", [[{ text: "Today's plan", callback_data: "go:today" }]]);
+  await send(
+    chat,
+    "✅ <b>Connected!</b> Your progress is shared with the website.\n\n<b>How it works</b>\n• Every day is 2 hours: a spotlight skill (Reading → Listening → Writing, turning daily), speaking, and vocabulary.\n• /today shows your plan with Start buttons.\n• Wrong answers return later in /review. /week gives your weekly report.\n• Try /speakmock when you are ready for a full speaking test by voice notes.\n\nScores here are practice estimates, never official IELTS results.",
+    [[{ text: "Today's plan", callback_data: "go:today" }]],
+  );
 }
 
 async function handleCallback(cb: Callback) {
