@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { MOBILE_NAV, NAV_GROUPS, type NavItem } from "@/lib/nav";
 import { Icon, type IconName } from "@/components/icons";
 import { BobChat } from "@/components/bob-chat";
+import { ScrollReveal } from "@/components/scroll-reveal";
 
 function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(href + "/");
@@ -92,6 +93,7 @@ export function AppShell({
         <div className="app-content mx-auto max-w-5xl">{children}</div>
       </main>
 
+      <ScrollReveal />
       <BobChat />
 
       {/* Mobile bottom navigation: floating pill */}

@@ -103,6 +103,9 @@ export default async function ProgressPage() {
         </p>
       </header>
 
+      {/* eslint-disable-next-line @next/next/no-img-element -- decorative banner */}
+      <img src="/img/london-letters.png" alt="London" className="reveal mx-auto w-full max-w-2xl" />
+
       <section className="grid gap-4 md:grid-cols-4">
         <Stat label="Full days" value={`${fullDays} / ${PROGRAMME_DAYS}`} hint={`${percent}% of the programme`} />
         <Stat label="Study streak" value={`${streak} day${streak === 1 ? "" : "s"}`} hint="Ends today or yesterday" />

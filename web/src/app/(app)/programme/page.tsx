@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { KIND_LABELS, programmeDayFor } from "@/lib/programme";
+import { LondonCard } from "@/components/london-card";
 
 export const metadata: Metadata = { title: "My Programme" };
 
@@ -49,6 +50,11 @@ export default async function ProgrammePage() {
           Band targets are development goals, not guaranteed results.
         </p>
       </header>
+
+      <LondonCard src="/img/london-poster.jpg" position="center 30%" height={220}>
+        <p className="eyebrow !text-[#d6cfbf]">The route</p>
+        <p className="condensed text-4xl leading-none md:text-5xl">{current ? `YOU ARE ON DAY ${current}` : "180 DAYS. ONE ROUTE."}</p>
+      </LondonCard>
 
       {days.length === 0 ? (
         <section className="card p-6 text-[var(--text-muted)]">

@@ -5,6 +5,7 @@ import {
   activitiesForDay,
   BOOK_NAMES,
   DAILY_MINUTES,
+  focusForDay,
   KIND_LABELS,
   PROGRAMME_DAYS,
   loadCurriculumDay,
@@ -12,6 +13,9 @@ import {
 } from "@/lib/programme";
 import { diagnosticDue } from "@/lib/diagnostic";
 import { WelcomeTour } from "@/components/welcome-tour";
+import { DayHero } from "@/components/day-hero";
+import { LondonCard } from "@/components/london-card";
+import { wordsForDay } from "@/lib/vocabulary-items";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -63,10 +67,16 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-8">
-      <header>
-        <p className="eyebrow">Welcome back</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">Hello, {firstName}</h1>
-      </header>
+      <DayHero
+        day={day}
+        name={firstName}
+        summary={
+          day
+            ? `Today: ${focusForDay(day)} + speaking + vocabulary, ${DAILY_MINUTES} minutes. ${doneToday} of ${todays.length} done.`
+            : "Set your start date to unlock today's plan."
+        }
+        href={day ? `/programme/${day}` : null}
+      />
 
       {!programme?.start_date ? (
         <section className="card p-6">
@@ -192,13 +202,32 @@ export default async function DashboardPage() {
             </div>
             <div>
               <p className="eyebrow">Vocabulary of the day</p>
-              <p className="mt-2 text-sm text-[var(--text-muted)]">
-                No vocabulary set has been loaded yet. Vocabulary is not shown until it is extracted and reviewed.
-              </p>
+              <ul className="mt-2 space-y-1.5 text-sm text-[var(--text-muted)]">
+                {wordsForDay(day ?? 1).map((w) => (
+                  <li key={w.id}>
+                    <span className="font-semibold text-[var(--text)]">{w.word}</span> ({w.partOfSpeech}): {w.definition}
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </div>
       </section>
+
+      <LondonCard src="/img/london-night.jpg" position="center 28%" height={300}>
+        <p className="eyebrow !text-[#d6cfbf]">Word of the day</p>
+        {(() => {
+          const w = wordsForDay(day ?? 1)[0];
+          return (
+            <>
+              <p className="condensed mt-1 text-6xl leading-none md:text-7xl">{w.word.toUpperCase()}</p>
+              <p className="mt-2 max-w-lg text-sm text-[#e6e0d2]">
+                <span className="italic">{w.partOfSpeech}</span> · {w.definition}. &ldquo;{w.example}&rdquo;
+              </p>
+            </>
+          );
+        })()}
+      </LondonCard>
 
       <WelcomeTour />
 

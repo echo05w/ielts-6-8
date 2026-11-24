@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { MOCK_MINUTES, mockContent } from "@/lib/mock";
 import { MockForm } from "./mock-form";
+import { LondonCard } from "@/components/london-card";
 
 export const metadata: Metadata = { title: "Mock test" };
 
@@ -42,6 +43,11 @@ export default async function MockPage() {
           measured here). It is not an official IELTS result. Do one every 12 days or so, with no dictionary and no pausing.
         </p>
       </header>
+
+      <LondonCard src="/img/london-night.jpg" position="center 20%" height={190}>
+        <p className="eyebrow !text-[#d6cfbf]">Exam conditions</p>
+        <p className="condensed text-3xl leading-none md:text-4xl">NO PAUSING. NO DICTIONARY. JUST YOU AND THE CLOCK.</p>
+      </LondonCard>
 
       <MockForm
         n={n}

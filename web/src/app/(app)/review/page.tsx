@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { VOCABULARY } from "@/lib/vocabulary-items";
 import { ReviewSession, type ReviewCard } from "./review-session";
+import { LondonCard } from "@/components/london-card";
 
 export const metadata: Metadata = { title: "Review mistakes" };
 
@@ -67,6 +68,11 @@ export default async function ReviewPage() {
           {total.count != null ? ` ${total.count} item${total.count === 1 ? "" : "s"} in your notebook.` : ""}
         </p>
       </header>
+      <LondonCard src="/img/london-postcard.jpg" position="center 45%" height={190}>
+        <p className="eyebrow !text-[#d6cfbf]">Little and often</p>
+        <p className="condensed text-3xl leading-none md:text-4xl">FIVE MINUTES A DAY BEATS A PANIC BEFORE THE EXAM</p>
+      </LondonCard>
+
       {topTags.length > 0 ? (
         <section className="card p-5 md:p-6">
           <p className="eyebrow">Your most frequent writing errors</p>

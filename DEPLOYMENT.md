@@ -100,3 +100,9 @@ Bot: @ielts_6to8_coach_bot. Vercel env vars needed: `TELEGRAM_BOT_TOKEN`, `SUPAB
 - Mascot cut-out: `web/public/img/bob.png` (made from the supplied photo; it shows a Cambridge IELTS book cover, so check you are happy with that on a public-facing app).
 - Every page header inside the app is styled as the bold hero (CSS only: `.app-content > div > header:first-of-type` in `globals.css`), with Bob in front of the lettering.
 - **Bob chat**: floating button on every signed-in page, and in Telegram via `/bob` or any plain-text message. Uses the existing Gemini key; 40 questions per learner per 24 h. Messages are not stored (only a counter row). Run migration `0018_bob_chat.sql` so the counter can be saved; before that the chat works but is not rate-limited.
+
+## London scroll experience (23 Nov 2026)
+- Images in `web/public/img`: `bigben-blue.png` (cut-out), `london-letters.png` (cut-out), `london-night.jpg`, `london-postcard.jpg`, `london-poster.jpg` (supplied by the owner from Pinterest: confirm usage rights; the New York plates image was not used).
+- Dashboard: `DayHero` (giant DAY n behind a cut-out Big Ben), parallax `LondonCard` with the word of the day (replaces the old "no vocabulary yet" text), real list of today's 5 words.
+- Programme, Review and Mock test pages: a parallax London card; Progress: the LONDON letters banner.
+- All cards inside the app fade up as they scroll into view (`ScrollReveal`), re-armed on every page change; nothing is hidden without JavaScript or with reduced motion.
