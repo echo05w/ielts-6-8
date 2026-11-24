@@ -2,8 +2,6 @@ import { NextResponse } from "next/server";
 import { adminConfigured, createAdminClient } from "@/lib/supabase/admin";
 import { telegramConfigured, send } from "@/lib/telegram/api";
 
-export const dynamic = "force-dynamic";
-
 /**
  * Called once a minute by Supabase (pg_cron, see supabase/cron_tick.sql). It only messages people whose study timer has
  * already ended, and marks each timer as done first, so calling it more often (or by anyone) cannot cause duplicates.
