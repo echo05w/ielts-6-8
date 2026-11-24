@@ -22,6 +22,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/review", label: "Review mistakes" },
       { href: "/mock", label: "Mock test" },
       { href: "/progress", label: "Progress" },
+      { href: "/performance", label: "Performance" },
       { href: "/diagnostic", label: "Diagnostic" },
     ],
   },
