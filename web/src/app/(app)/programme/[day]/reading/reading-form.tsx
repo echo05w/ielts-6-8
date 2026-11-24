@@ -3,8 +3,13 @@
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { submitReading } from "../reading-vocab-actions";
-import type { ReadingPassage } from "@/lib/reading-passages";
 import { sentences, type ReadingCoach } from "@/lib/reading-evidence";
+
+/** What the browser receives. `answer` and `explanation` are only present after the day is submitted. */
+export type PublicQuestion =
+  | { id: string; type: "tfng"; text: string; answer?: "TRUE" | "FALSE" | "NOT GIVEN"; explanation?: string }
+  | { id: string; type: "mcq"; text: string; options: string[]; answer?: number; explanation?: string };
+export type PublicPassage = { id: string; title: string; paragraphs: string[]; questions: PublicQuestion[] };
 
 type Result = { correct: number; total: number; answers: { id: string; given: string; isCorrect: boolean }[] } | null;
 
@@ -17,7 +22,7 @@ export function ReadingForm({
   scorePercent,
 }: {
   day: number;
-  passage: ReadingPassage;
+  passage: PublicPassage;
   done: boolean;
   result: Result;
   coach: ReadingCoach | null;
@@ -150,7 +155,7 @@ export function ReadingForm({
                     </p>
                     {!given.isCorrect ? (
                       <p className="text-sm text-[var(--text-muted)]">
-                        Correct answer: <strong>{q.type === "tfng" ? q.answer : q.options[q.answer]}</strong>
+                        Correct answer: <strong>{q.type === "tfng" ? q.answer : q.options[q.answer ?? 0]}</strong>
                       </p>
                     ) : null}
                     {coach?.questions[q.id] ? (

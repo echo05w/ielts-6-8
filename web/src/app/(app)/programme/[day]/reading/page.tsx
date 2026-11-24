@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { PROGRAMME_DAYS, loadCurriculumDay } from "@/lib/programme";
 import { passageById, passageForDay } from "@/lib/reading-passages";
 import { buildReadingCoach } from "@/lib/reading-evidence";
-import { ReadingForm } from "./reading-form";
+import { ReadingForm, type PublicPassage, type PublicQuestion } from "./reading-form";
 import { StartOnMount } from "../start-on-mount";
 
 export const metadata: Metadata = { title: "Reading" };
@@ -35,6 +35,17 @@ export default async function ReadingPage({ params }: { params: Promise<{ day: s
     : null;
   // A finished day keeps the passage it was answered on, even if the rotation has grown since.
   const passage = (result?.passage_id && passageById(result.passage_id)) || passageForDay(day);
+  // Until the day is submitted the browser only gets the questions: no answers and no explanations
+  // (anything passed to a client component is visible in the page data).
+  const publicPassage: PublicPassage = {
+    id: passage.id,
+    title: passage.title,
+    paragraphs: passage.paragraphs,
+    questions: passage.questions.map((q): PublicQuestion => {
+      if (!done) return q.type === "tfng" ? { id: q.id, type: "tfng", text: q.text } : { id: q.id, type: "mcq", text: q.text, options: q.options };
+      return q;
+    }),
+  };
   // Evidence sentences and tips are only built once the day is submitted.
   const coach = result ? buildReadingCoach(passage, result.answers, completion?.duration_seconds) : null;
 
@@ -55,7 +66,7 @@ export default async function ReadingPage({ params }: { params: Promise<{ day: s
 
       <ReadingForm
         day={day}
-        passage={passage}
+        passage={publicPassage}
         done={done}
         result={result}
         coach={coach}
