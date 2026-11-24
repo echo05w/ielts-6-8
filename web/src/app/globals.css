@@ -421,6 +421,18 @@ h2,
   .app-content > div > header:first-of-type::after { animation: none; }
 }
 
+/* Phones: Bob stays at the top beside the title; long intros are trimmed so they never run under him. */
+@media (max-width: 767px) {
+  .app-content > div > header:first-of-type { justify-content: flex-start; min-height: 200px; }
+  .app-content > div > header:first-of-type::after { top: 14px; bottom: auto; height: 172px; }
+  .app-content > div > header:first-of-type > p:not(.eyebrow) {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
 /* Bob chat */
 .bob-fab { position: fixed; z-index: 45; right: 14px; bottom: calc(84px + env(safe-area-inset-bottom)); }
 @media (min-width: 768px) { .bob-fab { right: 28px; bottom: 28px; } }
