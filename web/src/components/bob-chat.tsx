@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { askBob } from "@/app/(app)/bob/actions";
+import { setSound, soundOn } from "@/lib/bob-sounds";
 
 type Msg = { role: "user" | "bob"; text: string };
 
@@ -24,6 +25,7 @@ export function BobChat() {
   const [error, setError] = useState("");
   const [left, setLeft] = useState<number | null>(null);
   const [pending, startTransition] = useTransition();
+  const [sound, setSoundState] = useState<boolean>(() => soundOn());
   const endRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -82,6 +84,20 @@ export function BobChat() {
                 <p className="condensed text-2xl leading-none">BOB THE CAT</p>
                 <p className="text-xs text-[#c9c2b3]">AI IELTS coach{left !== null ? ` · ${left} questions left today` : ""}</p>
               </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const next = !sound;
+                  setSound(next);
+                  setSoundState(next);
+                }}
+                aria-pressed={sound}
+                aria-label={sound ? "Turn Bob's noises off" : "Turn Bob's noises on"}
+                title={sound ? "Bob's noises: on" : "Bob's noises: off"}
+                className="rounded-full border border-white/20 px-2.5 py-1.5 text-sm hover:bg-white/10"
+              >
+                {sound ? "🔊" : "🔇"}
+              </button>
               <button type="button" onClick={() => setOpen(false)} className="rounded-full border border-white/20 px-3 py-1.5 text-sm hover:bg-white/10">
                 Close
               </button>

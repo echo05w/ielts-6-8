@@ -7,6 +7,7 @@ import { MOBILE_NAV, NAV_GROUPS, type NavItem } from "@/lib/nav";
 import { Icon, type IconName } from "@/components/icons";
 import { BobChat } from "@/components/bob-chat";
 import { ScrollReveal } from "@/components/scroll-reveal";
+import { BobPet } from "@/components/bob-pet";
 
 function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(href + "/");
@@ -94,6 +95,7 @@ export function AppShell({
       </main>
 
       <ScrollReveal />
+      <BobPet />
       <BobChat />
 
       {/* Mobile bottom navigation: floating pill */}

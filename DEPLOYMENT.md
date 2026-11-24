@@ -106,3 +106,6 @@ Bot: @ielts_6to8_coach_bot. Vercel env vars needed: `TELEGRAM_BOT_TOKEN`, `SUPAB
 - Dashboard: `DayHero` (giant DAY n behind a cut-out Big Ben), parallax `LondonCard` with the word of the day (replaces the old "no vocabulary yet" text), real list of today's 5 words.
 - Programme, Review and Mock test pages: a parallax London card; Progress: the LONDON letters banner.
 - All cards inside the app fade up as they scroll into view (`ScrollReveal`), re-armed on every page change; nothing is hidden without JavaScript or with reduced motion.
+
+## Bob as a toy (23 Nov 2026)
+- `BobPet` (components/bob-pet.tsx): Bob is a real draggable element over the page header / dashboard hero. Grab and drag him anywhere; 10 s after you let go he slides back. Noises are synthesised with the Web Audio API (`lib/bob-sounds.ts`): squeak, meow, boing, slide-whistle while dragged, purr when held still, and a chipmunk-pitched British phrase (browser text-to-speech). Sound can be switched off with the speaker button in the Bob chat header (localStorage `bob-sound`).
