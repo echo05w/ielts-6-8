@@ -34,6 +34,7 @@ MIGRATIONS = [
     os.path.join(ROOT, "supabase", "migrations", "0015_telegram.sql"),
     os.path.join(ROOT, "supabase", "migrations", "0016_mistakes.sql"),
     os.path.join(ROOT, "supabase", "migrations", "0017_mock_and_writing_errors.sql"),
+    os.path.join(ROOT, "supabase", "migrations", "0018_bob_chat.sql"),
 ]
 
 DATA_DIR = os.path.join(os.environ.get("TEMP", r"C:\Temp"), "ielts_pg_data")
@@ -669,6 +670,27 @@ reset_role()
 as_user(B, "bob@example.com")
 cur.execute("select count(*) from public.mock_attempts")
 check("learner cannot see another learner's mock attempts", cur.fetchone()[0] == 0)
+reset_role()
+
+# Bob chat counter rows (0018)
+as_user(A, "alice@example.com")
+cur.execute("insert into public.ai_feedback (user_id, kind, day_number, ref_id, model, output) values (%s, 'chat', 1, 'bob', 'm', '{}')", (A,))
+check("learner can record a Bob chat counter row", cur.rowcount == 1)
+try:
+    cur.execute("insert into public.ai_feedback (user_id, kind, day_number, ref_id, model, output) values (%s, 'chat', 1, 'bob', 'm', '{}')", (B,))
+    check("cannot record a Bob counter row for another learner", False, "insert succeeded")
+except psycopg.Error:
+    check("cannot record a Bob counter row for another learner", True)
+    conn.rollback(); cur = conn.cursor()
+    as_user(A, "alice@example.com")
+try:
+    cur.execute("insert into public.ai_feedback (user_id, kind, day_number, ref_id, model, output) values (%s, 'gossip', 1, 'bob', 'm', '{}')", (A,))
+    check("unknown AI kinds are still refused", False, "insert succeeded")
+except psycopg.Error:
+    check("unknown AI kinds are still refused", True)
+    conn.rollback(); cur = conn.cursor()
+    as_user(A, "alice@example.com")
+cur.execute("delete from public.ai_feedback where kind = 'chat' and user_id = %s", (A,))  # keep later AI tests unchanged
 reset_role()
 
 # Shared achievements: only visible to accepted friends when sharing is on

@@ -6,6 +6,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { esc, send, sendAudio, answerCallback, clearButtons, getFileBytes, siteUrl, type Keyboard } from "@/lib/telegram/api";
 import { transcribeAudio } from "@/lib/ai/transcribe";
+import { BOB_DAILY_LIMIT, BOB_MAX_INPUT, BOB_SCHEMA, bobInput, bobSystem, validateBob } from "@/lib/ai/bob";
 import { gradeMistake, listeningMistakes, readingMistakes, saveMistakes, writingMistakes } from "@/lib/mistakes";
 import { activitiesForDay, focusForDay, programmeDayFor, type ActivityKey } from "@/lib/programme";
 import { passageForDay, scoreReading } from "@/lib/reading-passages";
@@ -147,7 +148,7 @@ async function aiAllowed(userId: string): Promise<string | null> {
 
 // ---------- screens ----------
 const HELP =
-  "<b>IELTS 6→8 bot</b>\n/today – today's 2-hour plan\n/reading /listening /vocab /writing /speaking – start an activity\n/review – spaced review of your past mistakes\n/week – your weekly report\n/speakmock – full speaking mock (Parts 1–3, voice notes)\n/progress – your numbers\n/reminders – daily reminder on or off\n/unlink – disconnect this chat\n\nAutomated practice only. Scores here are practice scores, not official IELTS results.";
+  "<b>IELTS 6→8 bot</b>\n/today – today's 2-hour plan\n/reading /listening /vocab /writing /speaking – start an activity\n/review – spaced review of your past mistakes\n/week – your weekly report\n/speakmock – full speaking mock (Parts 1–3, voice notes)\n/bob – ask Bob the Cat, or just type your question\n/progress – your numbers\n/reminders – daily reminder on or off\n/unlink – disconnect this chat\n\nAutomated practice only. Scores here are practice scores, not official IELTS results.";
 
 async function showToday(chat: number, userId: string) {
   const day = await dayFor(userId);
@@ -524,6 +525,8 @@ export async function handleUpdate(u: Update) {
       return weeklyReportFor(userId, chat);
     case "/speakmock":
       return startSpeakingMock(chat, userId);
+    case "/bob":
+      return bobReply(chat, userId, text);
     case "/cancel":
       await setState(chat, {});
       return send(chat, "Cancelled. Use /today to see your plan.");
@@ -546,7 +549,29 @@ export async function handleUpdate(u: Update) {
   if (st.act === "smock" && (text || m.voice)) return smockAnswer(chat, userId, st, { text, voice: m.voice });
   if (m.voice && st.act === "speaking") return speakingVoice(chat, userId, st, m.voice);
   if (m.voice || m.audio) return send(chat, "Start /speaking first, then send your voice note and I will transcribe it and comment on it.");
-  return send(chat, "Use /today to see your plan, or /help for commands.");
+  // Anything else typed in plain words goes to Bob the Cat.
+  return bobReply(chat, userId, text);
+}
+
+/** Bob the Cat in Telegram: free text (or /bob <question>) gets an AI answer; counted like the website chat. */
+async function bobReply(chat: number, userId: string, raw: string) {
+  const q = raw.replace(/^\/bob(@\w+)?\s*/i, "").replace(/\s+/g, " ").trim().slice(0, BOB_MAX_INPUT);
+  if (!q) return send(chat, "🐱 Meow! Ask me anything about IELTS or English, for example: <i>/bob what is the difference between fewer and less?</i>\nOr just type your question.");
+  if (!aiConfigured()) return send(chat, "Bob is asleep: AI is not switched on for this site yet. Use /today for your plan.");
+  const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+  const { count, error } = await db().from("ai_feedback").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("kind", "chat").gte("created_at", since);
+  if (error) return send(chat, "Bob needs a database update first (owner step). Use /today for your plan.");
+  if ((count ?? 0) >= BOB_DAILY_LIMIT) return send(chat, `Bob has answered ${BOB_DAILY_LIMIT} questions today and needs a nap. Try tomorrow, or use /today.`);
+  const day = await dayFor(userId);
+  try {
+    const { value, model } = await generateJson({ system: bobSystem({ day, focus: day ? focusForDay(day) : null }), input: bobInput([], q), schema: BOB_SCHEMA, maxOutputTokens: 700 });
+    const reply = validateBob(value);
+    if (!reply) return send(chat, "Bob mumbled something unreadable. Please ask again.");
+    await db().from("ai_feedback").insert({ user_id: userId, kind: "chat", day_number: day ?? 1, ref_id: "bob", model, output: {} });
+    await send(chat, `🐱 ${esc(reply)}`);
+  } catch (e) {
+    await send(chat, e instanceof AiError ? esc(e.message) : "Bob tripped over a ball of wool. Please try again.");
+  }
 }
 
 async function link(chat: number, code: string) {

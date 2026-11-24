@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { MOBILE_NAV, NAV_GROUPS, type NavItem } from "@/lib/nav";
 import { Icon, type IconName } from "@/components/icons";
+import { BobChat } from "@/components/bob-chat";
 
 function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(href + "/");
@@ -88,8 +89,10 @@ export function AppShell({
             {(displayName || "?").trim().charAt(0).toUpperCase()}
           </Link>
         </div>
-        <div className="mx-auto max-w-5xl">{children}</div>
+        <div className="app-content mx-auto max-w-5xl">{children}</div>
       </main>
+
+      <BobChat />
 
       {/* Mobile bottom navigation: floating pill */}
       <nav

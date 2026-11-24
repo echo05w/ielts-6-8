@@ -119,6 +119,7 @@ export async function registerBot(): Promise<{ ok: boolean; detail: string }> {
       { command: "writing", description: "Writing task with feedback" },
       { command: "speaking", description: "Speaking (send a voice note)" },
       { command: "speakmock", description: "Full speaking mock (voice notes)" },
+      { command: "bob", description: "Ask Bob the Cat (AI coach)" },
       { command: "review", description: "Review your past mistakes" },
       { command: "week", description: "Your weekly report" },
       { command: "progress", description: "Your numbers" },

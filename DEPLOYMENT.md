@@ -95,3 +95,8 @@ Bot: @ielts_6to8_coach_bot. Vercel env vars needed: `TELEGRAM_BOT_TOKEN`, `SUPAB
 - **Smoke test**: `node tools/smoke.mjs [url]` checks the live site's public behaviour after a deploy.
 
 - **Telegram speaking mock** (`/speakmock`): 3 Part 1 questions, a Part 2 cue card, 3 Part 3 questions; answer each with a voice note (or typed text). Each voice note is transcribed with Gemini; at the end one report (fluency, vocabulary, grammar, useful language, pace, fillers, Part 2 length). No band score; pronunciation is not judged. Uses about 8 AI requests of the daily limit. After deploying, open `/api/telegram/setup` once to refresh the command menu.
+
+## Bob the Cat (23 Nov 2026)
+- Mascot cut-out: `web/public/img/bob.png` (made from the supplied photo; it shows a Cambridge IELTS book cover, so check you are happy with that on a public-facing app).
+- Every page header inside the app is styled as the bold hero (CSS only: `.app-content > div > header:first-of-type` in `globals.css`), with Bob in front of the lettering.
+- **Bob chat**: floating button on every signed-in page, and in Telegram via `/bob` or any plain-text message. Uses the existing Gemini key; 40 questions per learner per 24 h. Messages are not stored (only a counter row). Run migration `0018_bob_chat.sql` so the counter can be saved; before that the chat works but is not rate-limited.
