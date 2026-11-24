@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
-import { Inter, Shippori_Mincho } from "next/font/google";
+import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { ServiceWorkerRegister } from "@/components/service-worker-register";
 import { RequestTime } from "@/components/request-time";
@@ -11,7 +11,7 @@ const inter = Inter({
   display: "swap",
 });
 
-const display = Shippori_Mincho({
+const display = Playfair_Display({
   subsets: ["latin"],
   weight: ["500", "700"],
   variable: "--font-display",
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0c0a0a",
+  themeColor: "#0a0f1c",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

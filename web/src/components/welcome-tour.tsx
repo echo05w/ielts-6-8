@@ -2,27 +2,28 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { Icon, type IconName } from "@/components/icons";
 
 const KEY = "ielts-tour-v1";
 
-const SLIDES = [
+const SLIDES: { icon: IconName; title: string; body: string }[] = [
   {
-    kanji: "道",
-    title: "Welcome to the way",
+    icon: "route",
+    title: "Welcome aboard",
     body: "180 days, two hours a day. Each day has three parts: a spotlight skill (55 min), speaking (45 min) and vocabulary (20 min).",
   },
   {
-    kanji: "転",
+    icon: "clock",
     title: "The spotlight turns",
     body: "Day 1 Reading, day 2 Listening, day 3 Writing, then it repeats. Speaking and vocabulary happen every day. Open START LEARNING on the dashboard: today's plan has step-by-step minutes.",
   },
   {
-    kanji: "復",
+    icon: "notebook",
     title: "Nothing is lost",
     body: "Wrong answers and essay corrections go into your mistake notebook and come back at 1, 2, 4, 8, 16 and 32 days. Five minutes of Review mistakes a day is enough. Every 12 days or so, take a Mock test.",
   },
   {
-    kanji: "文",
+    icon: "send",
     title: "Take it to Telegram",
     body: "On your Profile tap Connect Telegram, then send the code to @ielts_6to8_coach_bot. You get quizzes, essay and voice-note feedback, a daily reminder and a weekly report. Scores are practice estimates, never official IELTS results.",
   },
@@ -69,10 +70,11 @@ export function WelcomeTour() {
       {open ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Welcome tour">
           <div className="card relative w-full max-w-md overflow-hidden p-6">
-            <span className="kanji pointer-events-none absolute -right-3 -top-8 text-[10rem] text-[var(--accent)] opacity-[0.1]" aria-hidden>
-              {s.kanji}
+            <span className="roundel pointer-events-none -right-12 -top-12 h-40 w-40 opacity-[0.14]" aria-hidden />
+            <span className="relative mb-3 grid h-12 w-12 place-items-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
+              <Icon name={s.icon} />
             </span>
-            <p className="eyebrow">
+            <p className="eyebrow relative">
               {i + 1} of {SLIDES.length}
             </p>
             <h2 className="display relative mt-2 text-2xl font-bold">{s.title}</h2>

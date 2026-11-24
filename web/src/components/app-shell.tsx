@@ -4,10 +4,20 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { MOBILE_NAV, NAV_GROUPS, type NavItem } from "@/lib/nav";
+import { Icon, type IconName } from "@/components/icons";
 
 function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(href + "/");
 }
+
+const ROUNDEL = "radial-gradient(circle, #1c3d8f 0 26%, #f3efe6 26% 46%, #c8102e 46% 100%)";
+const TAB_ICONS: Record<string, IconName> = {
+  "/dashboard": "home",
+  "/programme": "route",
+  "/writing": "pen",
+  "/friends": "users",
+  "/profile": "user",
+};
 
 export function AppShell({
   children,
@@ -38,8 +48,11 @@ export function AppShell({
     <div className="min-h-dvh md:flex">
       {/* Desktop sidebar */}
       <aside className="hidden w-64 shrink-0 border-r border-[var(--border)] bg-[var(--bg-elevated)]/70 px-4 py-6 md:flex md:flex-col">
-        <Link href="/dashboard" className="px-2">
-          <span className="text-lg font-semibold tracking-tight">IELTS 6 → 8</span>
+        <Link href="/dashboard" className="flex items-center gap-2.5 px-2">
+          <span aria-hidden className="h-7 w-7 rounded-full" style={{ background: ROUNDEL }} />
+          <span className="display text-xl font-bold tracking-tight">
+            IELTS <span className="text-[var(--accent)]">6 → 8</span>
+          </span>
         </Link>
         <nav className="mt-8 flex flex-1 flex-col gap-6" aria-label="Main">
           {NAV_GROUPS.map((group) => (
@@ -62,16 +75,28 @@ export function AppShell({
       </aside>
 
       {/* Content */}
-      <main className="min-w-0 flex-1 px-4 pb-28 pt-6 md:px-10 md:pb-16 md:pt-10">
+      <main className="min-w-0 flex-1 px-4 pb-32 pt-0 md:px-10 md:pb-16 md:pt-10">
+        {/* Mobile top bar: brand and who is signed in */}
+        <div className="sticky top-0 z-30 -mx-4 mb-5 flex items-center justify-between border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_85%,transparent)] px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur md:hidden">
+          <Link href="/dashboard" className="flex items-center gap-2.5">
+            <span aria-hidden className="h-6 w-6 rounded-full" style={{ background: ROUNDEL }} />
+            <span className="display text-lg font-bold tracking-tight">
+              IELTS <span className="text-[var(--accent)]">6 → 8</span>
+            </span>
+          </Link>
+          <Link href="/profile" aria-label="Profile" className="grid h-9 w-9 place-items-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-2)] text-sm font-semibold">
+            {(displayName || "?").trim().charAt(0).toUpperCase()}
+          </Link>
+        </div>
         <div className="mx-auto max-w-5xl">{children}</div>
       </main>
 
-      {/* Mobile bottom navigation */}
+      {/* Mobile bottom navigation: floating pill */}
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border)] bg-[var(--bg-elevated)]/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur md:hidden"
+        className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 rounded-full border border-[var(--border-strong)] bg-[color-mix(in_srgb,var(--bg-elevated)_88%,transparent)] px-2 py-1.5 shadow-[0_18px_40px_-16px_rgba(0,0,0,0.7)] backdrop-blur-xl md:hidden"
       >
-        <ul className="grid grid-cols-6 gap-1">
+        <ul className="grid grid-cols-6 gap-0.5">
           {MOBILE_NAV.map((item) => {
             const active = isActive(pathname, item.href);
             return (
@@ -79,12 +104,12 @@ export function AppShell({
                 <Link
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex min-h-12 flex-col items-center justify-center rounded-xl text-[11px] font-medium ${
-                    active ? "text-[var(--accent)]" : "text-[var(--text-muted)]"
+                  className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-medium transition-colors ${
+                    active ? "bg-[var(--accent-soft)] text-[var(--accent)]" : "text-[var(--text-muted)]"
                   }`}
                 >
+                  <Icon name={TAB_ICONS[item.href] ?? "grid"} className="h-5 w-5" />
                   {item.label}
-                  {item.availableIn ? <span className="text-[9px] text-[var(--text-faint)]">soon</span> : null}
                 </Link>
               </li>
             );
@@ -95,10 +120,11 @@ export function AppShell({
               onClick={() => setMoreOpen(true)}
               aria-expanded={moreOpen}
               aria-controls="mobile-more"
-              className={`flex min-h-12 w-full flex-col items-center justify-center rounded-xl text-[11px] font-medium ${
-                moreActive ? "text-[var(--accent)]" : "text-[var(--text-muted)]"
+              className={`flex min-h-12 w-full flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-medium transition-colors ${
+                moreActive ? "bg-[var(--accent-soft)] text-[var(--accent)]" : "text-[var(--text-muted)]"
               }`}
             >
+              <Icon name="grid" className="h-5 w-5" />
               More
             </button>
           </li>
@@ -114,7 +140,8 @@ export function AppShell({
             className="absolute inset-0 bg-black/50"
             onClick={() => setMoreOpen(false)}
           />
-          <div className="absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-3xl border-t border-[var(--border)] bg-[var(--bg-elevated)] px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">
+          <div className="absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-[28px] border-t border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[var(--border-strong)]" aria-hidden />
             <div className="flex items-center justify-between">
               <p className="truncate text-sm text-[var(--text-muted)]">{displayName}</p>
               <button type="button" onClick={() => setMoreOpen(false)} className="btn-ghost text-sm">
@@ -148,7 +175,7 @@ function NavLink({ item, active }: { item: NavItem; active: boolean }) {
     <Link
       href={item.href}
       aria-current={active ? "page" : undefined}
-      className={`flex items-center justify-between rounded-xl px-3 py-2 text-sm transition-colors ${
+      className={`flex min-h-11 items-center justify-between rounded-xl px-3 py-2 text-sm transition-colors ${
         active
           ? "bg-[var(--accent-soft)] text-[var(--text)]"
           : "text-[var(--text-muted)] hover:bg-[var(--surface)] hover:text-[var(--text)]"

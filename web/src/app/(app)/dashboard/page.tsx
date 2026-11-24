@@ -106,15 +106,15 @@ export default async function DashboardPage() {
 
       {day ? (
         <section className="card relative overflow-hidden p-5 md:p-6" aria-label="Progress along the 180-day path">
-          <span className="kanji pointer-events-none absolute -right-2 -top-6 text-[8rem] text-[var(--accent)] opacity-[0.07]" aria-hidden>道</span>
-          <div className="flex items-baseline justify-between">
-            <p className="eyebrow">The way</p>
+          <span className="roundel pointer-events-none -right-10 -top-10 h-32 w-32 opacity-[0.16]" aria-hidden />
+          <div className="relative flex items-baseline justify-between">
+            <p className="eyebrow">The route</p>
             <p className="text-sm text-[var(--text-muted)]">Day {day} of {PROGRAMME_DAYS} · {Math.round((day / PROGRAMME_DAYS) * 100)}%</p>
           </div>
-          <div className="belt mt-3" role="progressbar" aria-valuemin={0} aria-valuemax={PROGRAMME_DAYS} aria-valuenow={day}>
+          <div className="belt relative mt-3" role="progressbar" aria-valuemin={0} aria-valuemax={PROGRAMME_DAYS} aria-valuenow={day}>
             <span style={{ width: `${Math.max(2, (day / PROGRAMME_DAYS) * 100)}%` }} />
           </div>
-          <div className="mt-2 flex justify-between text-[11px] text-[var(--text-faint)]" aria-hidden>
+          <div className="relative mt-2 flex justify-between text-[11px] text-[var(--text-faint)]" aria-hidden>
             {["Day 1", "30", "60", "90", "120", "150", "180"].map((m) => (
               <span key={m}>{m}</span>
             ))}
