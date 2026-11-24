@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { PROGRAMME_DAYS, loadCurriculumDay } from "@/lib/programme";
 import { passageById, passageForDay } from "@/lib/reading-passages";
+import { buildReadingCoach } from "@/lib/reading-evidence";
 import { ReadingForm } from "./reading-form";
 import { StartOnMount } from "../start-on-mount";
 
@@ -22,7 +23,7 @@ export default async function ReadingPage({ params }: { params: Promise<{ day: s
   } = await supabase.auth.getUser();
   const { data: completion } = await supabase
     .from("activity_completions")
-    .select("status, score_objective, details")
+    .select("status, score_objective, details, duration_seconds")
     .eq("user_id", user!.id)
     .eq("day_number", day)
     .eq("activity", "reading")
@@ -34,6 +35,8 @@ export default async function ReadingPage({ params }: { params: Promise<{ day: s
     : null;
   // A finished day keeps the passage it was answered on, even if the rotation has grown since.
   const passage = (result?.passage_id && passageById(result.passage_id)) || passageForDay(day);
+  // Evidence sentences and tips are only built once the day is submitted.
+  const coach = result ? buildReadingCoach(passage, result.answers, completion?.duration_seconds) : null;
 
   return (
     <div className="space-y-8">
@@ -55,6 +58,7 @@ export default async function ReadingPage({ params }: { params: Promise<{ day: s
         passage={passage}
         done={done}
         result={result}
+        coach={coach}
         scorePercent={completion?.score_objective ?? null}
       />
     </div>

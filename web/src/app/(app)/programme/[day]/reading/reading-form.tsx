@@ -4,6 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { submitReading } from "../reading-vocab-actions";
 import type { ReadingPassage } from "@/lib/reading-passages";
+import { sentences, type ReadingCoach } from "@/lib/reading-evidence";
 
 type Result = { correct: number; total: number; answers: { id: string; given: string; isCorrect: boolean }[] } | null;
 
@@ -12,15 +13,25 @@ export function ReadingForm({
   passage,
   done,
   result,
+  coach,
   scorePercent,
 }: {
   day: number;
   passage: ReadingPassage;
   done: boolean;
   result: Result;
+  coach: ReadingCoach | null;
   scorePercent: number | null;
 }) {
   const router = useRouter();
+  // Which question's evidence is highlighted in the passage (after submitting).
+  const [showQ, setShowQ] = useState<string | null>(null);
+  const active = done && showQ ? coach?.questions[showQ]?.evidence ?? null : null;
+
+  function showEvidence(qid: string) {
+    setShowQ(qid);
+    requestAnimationFrame(() => document.getElementById("evidence-mark")?.scrollIntoView({ behavior: "smooth", block: "center" }));
+  }
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [seconds, setSeconds] = useState(0);
   const [message, setMessage] = useState("");
@@ -48,7 +59,20 @@ export function ReadingForm({
       <section className="card space-y-4 p-5 md:p-6">
         <p className="eyebrow">Passage</p>
         {passage.paragraphs.map((p, i) => (
-          <p key={i} className="leading-relaxed text-[var(--text)]">{p}</p>
+          <p key={i} className="leading-relaxed text-[var(--text)]">
+            {done ? <span className="mr-2 rounded border border-[var(--border)] px-1.5 text-xs text-[var(--text-faint)]">{i + 1}</span> : null}
+            {active && active.paragraph === i
+              ? sentences(p).map((s, j) =>
+                  j === active.sentence ? (
+                    <mark key={j} id="evidence-mark" className="rounded px-0.5" style={{ background: "color-mix(in srgb, var(--warning) 38%, transparent)", color: "inherit" }}>
+                      {s}{" "}
+                    </mark>
+                  ) : (
+                    <span key={j}>{s} </span>
+                  ),
+                )
+              : p}
+          </p>
         ))}
       </section>
 
@@ -62,6 +86,17 @@ export function ReadingForm({
           <p className="text-lg font-semibold">
             Score: {result.correct} of {result.total} ({scorePercent}%). This is an objective practice score, not an official IELTS result.
           </p>
+        ) : null}
+
+        {done && coach ? (
+          <div className="rounded-xl border border-[var(--border-strong)] p-4">
+            <p className="font-medium">How to do better next time</p>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-[var(--text-muted)]">
+              {coach.summary.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+          </div>
         ) : null}
 
         <ol className="space-y-6">
@@ -108,10 +143,38 @@ export function ReadingForm({
                   </div>
                 )}
                 {done && given ? (
-                  <p className={`text-sm ${given.isCorrect ? "text-[var(--success)]" : "text-[var(--danger)]"}`}>
-                    {given.isCorrect ? "Correct. " : "Incorrect. "}
-                    {q.explanation}
-                  </p>
+                  <div className="space-y-2">
+                    <p className={`text-sm ${given.isCorrect ? "text-[var(--success)]" : "text-[var(--danger)]"}`}>
+                      {given.isCorrect ? "Correct. " : "Incorrect. "}
+                      {q.explanation}
+                    </p>
+                    {!given.isCorrect ? (
+                      <p className="text-sm text-[var(--text-muted)]">
+                        Correct answer: <strong>{q.type === "tfng" ? q.answer : q.options[q.answer]}</strong>
+                      </p>
+                    ) : null}
+                    {coach?.questions[q.id] ? (
+                      <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-3 text-sm">
+                        {coach.questions[q.id].evidence ? (
+                          <>
+                            <p className="text-[var(--text-faint)]">
+                              {coach.questions[q.id].evidence!.related ? "Closest related sentence" : "Where the answer is"} · Paragraph {coach.questions[q.id].evidence!.paragraph + 1}
+                            </p>
+                            <p className="mt-1">&ldquo;{coach.questions[q.id].evidence!.text}&rdquo;</p>
+                            <button type="button" onClick={() => showEvidence(q.id)} className="mt-2 text-xs underline">
+                              Highlight in the passage
+                            </button>
+                          </>
+                        ) : (
+                          <p className="text-[var(--text-muted)]">No single sentence matched for this question. Reread the paragraph the question is about.</p>
+                        )}
+                        <p className="mt-2 text-[var(--text-muted)]">
+                          <span className="font-medium text-[var(--text)]">Next time: </span>
+                          {coach.questions[q.id].tip}
+                        </p>
+                      </div>
+                    ) : null}
+                  </div>
                 ) : null}
               </li>
             );
