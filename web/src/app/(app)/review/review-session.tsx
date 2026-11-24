@@ -5,7 +5,7 @@ import { gradeMistakeAction, gradeWordAction } from "./actions";
 
 export type ReviewCard =
   | { type: "mistake"; id: string; prompt: string; answer: string; extra: string; label: string }
-  | { type: "word"; id: string; prompt: string; answer: string; extra: string; label: string };
+  | { type: "word"; id: string; prompt: string; answer: string; extra: string; label: string; word?: string };
 
 export function ReviewSession({ cards }: { cards: ReviewCard[] }) {
   const [i, setI] = useState(0);
@@ -39,7 +39,7 @@ export function ReviewSession({ cards }: { cards: ReviewCard[] }) {
   }
 
   return (
-    <section className="card space-y-5 p-5 md:p-6">
+    <section data-bob-word={c.type === "word" ? c.word : undefined} className="card space-y-5 p-5 md:p-6">
       <div className="flex items-center justify-between text-sm text-[var(--text-muted)]">
         <span className="eyebrow">{c.label}</span>
         <span>

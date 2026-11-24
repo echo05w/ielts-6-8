@@ -6,16 +6,19 @@ export function LondonCard({
   alt = "",
   position = "center",
   height = 260,
+  bobWord,
   children,
 }: {
   src: string;
   alt?: string;
   position?: string;
   height?: number;
+  /** If set, dropping Bob on this card makes him spell the word. */
+  bobWord?: string;
   children?: ReactNode;
 }) {
   return (
-    <figure className="lc reveal relative isolate overflow-hidden rounded-[24px] border border-[var(--border-strong)] bg-black text-[#f3efe6]" style={{ minHeight: height }}>
+    <figure data-bob-word={bobWord} className="lc reveal relative isolate overflow-hidden rounded-[24px] border border-[var(--border-strong)] bg-black text-[#f3efe6]" style={{ minHeight: height }}>
       {/* eslint-disable-next-line @next/next/no-img-element -- decorative photo */}
       <img className="lc-img" src={src} alt={alt} style={{ objectPosition: position }} />
       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/10" aria-hidden />

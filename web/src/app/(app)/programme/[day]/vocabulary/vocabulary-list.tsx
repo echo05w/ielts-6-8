@@ -51,7 +51,7 @@ export function VocabularyList({
       {words.map((w) => {
         const s = status[w.id] ?? "new";
         return (
-          <article key={w.id} className="card space-y-3 p-5 md:p-6">
+          <article key={w.id} data-bob-word={w.word} className="card space-y-3 p-5 md:p-6">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="text-2xl font-semibold tracking-tight">{w.word}</h2>
               <span className="text-xs uppercase tracking-wider text-[var(--text-faint)]">{w.partOfSpeech}</span>

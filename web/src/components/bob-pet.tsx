@@ -103,6 +103,77 @@ export function BobPet() {
       setTimeout(() => el.classList.remove("bob-hop"), 560); // so the idle float resumes
     };
 
+    // ---- spelling: drop Bob on any element marked data-bob-word and he spells it out ----
+    let overEl: HTMLElement | null = null;
+    let stopSpell: (() => void) | null = null;
+    let spellBox: HTMLElement | null = null;
+
+    const wordUnder = (): HTMLElement | null => {
+      const cx = pos.x + size.w / 2;
+      const cy = pos.y + size.h * 0.6;
+      for (const n of document.elementsFromPoint(cx, cy)) {
+        if (n === el || el.contains(n)) continue;
+        const w = (n as HTMLElement).closest?.("[data-bob-word]") as HTMLElement | null;
+        if (w) return w;
+      }
+      return null;
+    };
+
+    const setOver = (w: HTMLElement | null) => {
+      if (overEl === w) return;
+      overEl?.classList.remove("bob-over");
+      overEl = w;
+      w?.classList.add("bob-over");
+    };
+
+    const clearSpell = () => {
+      stopSpell?.();
+      stopSpell = null;
+      spellBox?.remove();
+      spellBox = null;
+    };
+
+    const spell = (target: HTMLElement) => {
+      const word = target.getAttribute("data-bob-word") ?? "";
+      const letters = word.replace(/[^a-zA-Z]/g, "");
+      if (!letters) return;
+      clearSpell();
+      const box = document.createElement("div");
+      box.className = "bob-spell";
+      box.setAttribute("aria-hidden", "true");
+      const spans = letters.split("").map((ch) => {
+        const s = document.createElement("span");
+        s.textContent = ch.toUpperCase();
+        box.appendChild(s);
+        return s;
+      });
+      const r = target.getBoundingClientRect();
+      box.style.left = `${Math.max(8, Math.min(r.left, window.innerWidth - 40 - letters.length * 30))}px`;
+      box.style.top = `${r.top > 70 ? r.top - 58 : r.top + 10}px`;
+      document.body.appendChild(box);
+      spellBox = box;
+      stopSpell = snd.spellWord(
+        word,
+        (i) => spans.forEach((s, k) => {
+          s.classList.toggle("on", k <= i);
+          s.classList.toggle("now", k === i);
+        }),
+        () => {
+          spans.forEach((s) => s.classList.add("on"));
+          spans.forEach((s) => s.classList.remove("now"));
+          setTimeout(() => {
+            if (spellBox === box) {
+              box.remove();
+              spellBox = null;
+              stopSpell = null;
+            }
+          }, 1600);
+          // Bob goes home 10 seconds after he has finished.
+          if (!held && away && !returnTimer) returnTimer = setTimeout(goHome, RETURN_AFTER_MS);
+        },
+      );
+    };
+
     const goHome = () => {
       returnTimer = null;
       returning = true;
@@ -121,6 +192,7 @@ export function BobPet() {
       el.setPointerCapture(e.pointerId);
       if (returnTimer) clearTimeout(returnTimer);
       returnTimer = null;
+      clearSpell();
       if (returning) {
         returning = false;
         el.style.transition = "";
@@ -146,6 +218,7 @@ export function BobPet() {
         away = true;
         pos = { x: e.clientX - offset.dx, y: e.clientY - offset.dy };
         clamp();
+        setOver(wordUnder());
         const speed = d / Math.max(1, now - last.t); // px per ms
         snd.whistle(speed);
       }
@@ -160,9 +233,16 @@ export function BobPet() {
       snd.whistleStop();
       if (moved >= 6) {
         snd.boing();
-        setTimeout(() => (Math.random() < 0.55 ? snd.meow() : snd.sayPhrase()), 260);
         hop();
-        returnTimer = setTimeout(goHome, RETURN_AFTER_MS);
+        const target = overEl ?? wordUnder();
+        setOver(null);
+        if (target) {
+          // Dropped on a word: spell it (the return timer starts when he has finished).
+          setTimeout(() => spell(target), 350);
+        } else {
+          setTimeout(() => (Math.random() < 0.55 ? snd.meow() : snd.sayPhrase()), 260);
+          returnTimer = setTimeout(goHome, RETURN_AFTER_MS);
+        }
       } else {
         const r = Math.random();
         if (r < 0.5) snd.meow();
@@ -216,6 +296,8 @@ export function BobPet() {
       if (hintTimer) clearTimeout(hintTimer);
       stopPurr();
       snd.whistleStop();
+      clearSpell();
+      setOver(null);
       el.removeEventListener("pointerdown", onDown);
       el.removeEventListener("pointermove", onMove);
       el.removeEventListener("pointerup", onUp);

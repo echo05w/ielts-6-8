@@ -204,7 +204,7 @@ export default async function DashboardPage() {
               <p className="eyebrow">Vocabulary of the day</p>
               <ul className="mt-2 space-y-1.5 text-sm text-[var(--text-muted)]">
                 {wordsForDay(day ?? 1).map((w) => (
-                  <li key={w.id}>
+                  <li key={w.id} data-bob-word={w.word}>
                     <span className="font-semibold text-[var(--text)]">{w.word}</span> ({w.partOfSpeech}): {w.definition}
                   </li>
                 ))}
@@ -214,7 +214,7 @@ export default async function DashboardPage() {
         </div>
       </section>
 
-      <LondonCard src="/img/london-night.jpg" position="center 28%" height={300}>
+      <LondonCard src="/img/london-night.jpg" position="center 28%" height={300} bobWord={wordsForDay(day ?? 1)[0].word}>
         <p className="eyebrow !text-[#d6cfbf]">Word of the day</p>
         {(() => {
           const w = wordsForDay(day ?? 1)[0];

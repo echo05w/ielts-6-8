@@ -109,3 +109,5 @@ Bot: @ielts_6to8_coach_bot. Vercel env vars needed: `TELEGRAM_BOT_TOKEN`, `SUPAB
 
 ## Bob as a toy (23 Nov 2026)
 - `BobPet` (components/bob-pet.tsx): Bob is a real draggable element over the page header / dashboard hero. Grab and drag him anywhere; 10 s after you let go he slides back. Noises are synthesised with the Web Audio API (`lib/bob-sounds.ts`): squeak, meow, boing, slide-whistle while dragged, purr when held still, and a chipmunk-pitched British phrase (browser text-to-speech). Sound can be switched off with the speaker button in the Bob chat header (localStorage `bob-sound`).
+
+- **Bob spells words**: drop Bob on any element with `data-bob-word` (vocabulary cards, dashboard word list and word of the day, difficult-word review cards) and he spells it letter by letter (browser speech, squeaky pitch) with the letters lighting up, says the word, meows, and goes home 10 s later.

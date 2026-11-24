@@ -52,7 +52,7 @@ export default async function ReviewPage() {
     ...(difficult.data ?? []).flatMap((r) => {
       const w = VOCABULARY.find((v) => v.id === r.word_id);
       return w
-        ? [{ type: "word" as const, id: w.id, prompt: `What does "${w.word}" mean, and can you use it in a sentence?`, answer: w.definition, extra: `Example: ${w.example}`, label: "Difficult word" }]
+        ? [{ type: "word" as const, id: w.id, prompt: `What does "${w.word}" mean, and can you use it in a sentence?`, answer: w.definition, extra: `Example: ${w.example}`, label: "Difficult word", word: w.word }]
         : [];
     }),
   ];

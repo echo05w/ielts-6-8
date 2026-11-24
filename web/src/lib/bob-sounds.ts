@@ -245,3 +245,75 @@ export function sayPhrase() {
     /* speech not available */
   }
 }
+
+const LETTER_NAMES: Record<string, string> = {
+  a: "ay", b: "bee", c: "see", d: "dee", e: "ee", f: "eff", g: "jee", h: "aitch", i: "eye", j: "jay", k: "kay", l: "ell", m: "em",
+  n: "en", o: "oh", p: "pee", q: "queue", r: "ar", s: "ess", t: "tee", u: "you", v: "vee", w: "double you", x: "ex", y: "why", z: "zed",
+};
+
+/**
+ * Bob spells a word aloud, letter by letter in a squeaky voice, then says the whole word.
+ * onLetter(i) fires as each letter starts so the page can light it up; onDone() when finished or cancelled.
+ * Without speech support it still steps through the letters with little squeaks, so the visual works everywhere.
+ */
+export function spellWord(word: string, onLetter: (i: number) => void, onDone: () => void): () => void {
+  const letters = word.replace(/[^a-zA-Z]/g, "").toLowerCase().split("");
+  let cancelled = false;
+  const timers: ReturnType<typeof setTimeout>[] = [];
+  const finish = () => {
+    if (cancelled) return;
+    cancelled = true;
+    onDone();
+  };
+  const cancel = () => {
+    if (cancelled) return;
+    cancelled = true;
+    timers.forEach(clearTimeout);
+    if (typeof window !== "undefined") window.speechSynthesis?.cancel();
+    onDone();
+  };
+  const canSpeak = typeof window !== "undefined" && soundOn() && "speechSynthesis" in window;
+  if (!canSpeak) {
+    letters.forEach((_, i) => {
+      timers.push(
+        setTimeout(() => {
+          if (cancelled) return;
+          onLetter(i);
+          squeak();
+        }, 420 * i),
+      );
+    });
+    timers.push(setTimeout(finish, 420 * letters.length + 500));
+    return cancel;
+  }
+  const synth = window.speechSynthesis;
+  synth.cancel();
+  const voices = synth.getVoices();
+  const voice = voices.find((x) => /en[-_]gb/i.test(x.lang)) ?? voices.find((x) => /^en/i.test(x.lang));
+  const make = (text: string, pitch: number, rate: number) => {
+    const u = new SpeechSynthesisUtterance(text);
+    if (voice) {
+      u.voice = voice;
+      u.lang = voice.lang;
+    } else u.lang = "en-GB";
+    u.pitch = pitch;
+    u.rate = rate;
+    u.volume = 0.9;
+    return u;
+  };
+  letters.forEach((ch, i) => {
+    const u = make(LETTER_NAMES[ch] ?? ch, 1.9, 0.95);
+    u.onstart = () => !cancelled && onLetter(i);
+    synth.speak(u);
+  });
+  const whole = make(word, 1.5, 0.85);
+  whole.onend = () => {
+    meow();
+    finish();
+  };
+  whole.onerror = finish;
+  synth.speak(whole);
+  // Safety net in case the browser never reports the end of the speech.
+  timers.push(setTimeout(finish, 1100 * (letters.length + 2) + 2000));
+  return cancel;
+}
