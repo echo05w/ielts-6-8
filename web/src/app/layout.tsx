@@ -4,6 +4,7 @@ import { Bebas_Neue, Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { ServiceWorkerRegister } from "@/components/service-worker-register";
 import { RequestTime } from "@/components/request-time";
+import { THEME_INIT } from "@/components/theme-toggle";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -46,7 +47,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${display.variable} ${condensed.variable} h-full antialiased`}>
+    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${display.variable} ${condensed.variable} h-full antialiased`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
+      </head>
       <body className="min-h-full">
         {/* Every page is per-user (auth and learner data), so render at request time. */}
         <Suspense fallback={null}>

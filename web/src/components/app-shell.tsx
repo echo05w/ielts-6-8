@@ -8,6 +8,7 @@ import { Icon, type IconName } from "@/components/icons";
 import { BobChat } from "@/components/bob-chat";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { BobPet } from "@/components/bob-pet";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(href + "/");
@@ -72,7 +73,10 @@ export function AppShell({
           ))}
         </nav>
         <div className="border-t border-[var(--border)] pt-4">
-          <p className="truncate px-3 text-sm text-[var(--text-muted)]">{displayName}</p>
+          <div className="flex items-center justify-between gap-2 px-3">
+            <p className="truncate text-sm text-[var(--text-muted)]">{displayName}</p>
+            <ThemeToggle />
+          </div>
           <div className="mt-2">{signOut}</div>
         </div>
       </aside>
@@ -87,9 +91,12 @@ export function AppShell({
               IELTS <span className="text-[var(--accent)]">6 → 8</span>
             </span>
           </Link>
-          <Link href="/profile" aria-label="Profile" className="grid h-9 w-9 place-items-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-2)] text-sm font-semibold">
-            {(displayName || "?").trim().charAt(0).toUpperCase()}
-          </Link>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <Link href="/profile" aria-label="Profile" className="grid h-9 w-9 place-items-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-2)] text-sm font-semibold">
+              {(displayName || "?").trim().charAt(0).toUpperCase()}
+            </Link>
+          </div>
         </div>
         <div className="app-content mx-auto max-w-5xl">{children}</div>
       </main>
