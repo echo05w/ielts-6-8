@@ -275,7 +275,7 @@ export function VoicePlayer({
 }
 
 /** Per-line replay buttons for the transcript view (dictation and shadowing). Same voice assignment. */
-export function TranscriptPlayer({ lines }: { lines: string[] }) {
+export function TranscriptPlayer({ lines, highlight = null }: { lines: string[]; highlight?: number | null }) {
   const parsed = useMemo(() => parse(lines), [lines]);
   const [playing, setPlaying] = useState<number | null>(null);
   const voices = useRef<Record<string, SpeechSynthesisVoice | undefined>>({});
@@ -323,7 +323,12 @@ export function TranscriptPlayer({ lines }: { lines: string[] }) {
   return (
     <div className="space-y-3">
       {parsed.map((l, i) => (
-        <div key={i} className="flex items-start gap-3">
+        <div
+          key={i}
+          id={highlight === i ? "evidence-line" : undefined}
+          className="flex items-start gap-3 rounded-lg"
+          style={highlight === i ? { background: "color-mix(in srgb, var(--warning) 38%, transparent)", padding: "4px 6px" } : undefined}
+        >
           <div className="flex shrink-0 gap-1">
             <button
               type="button"

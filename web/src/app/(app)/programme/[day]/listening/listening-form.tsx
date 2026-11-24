@@ -4,9 +4,36 @@ import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { submitListening } from "../listening-actions";
 import { TranscriptPlayer } from "./voice-player";
+import type { ListeningCoach } from "@/lib/listening-evidence";
 
 type Question = { id: string; text: string; options: string[] };
 type Result = { correct: number; total: number; answers: { id: string; given: string; isCorrect: boolean }[] } | null;
+
+function CoachBox({ coach, id, onShow }: { coach: ListeningCoach | null; id: string; onShow: (line: number) => void }) {
+  const c = coach?.questions[id];
+  if (!c) return null;
+  return (
+    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-3 text-sm">
+      {c.evidence ? (
+        <>
+          <p className="text-[var(--text-faint)]">
+            Where you hear it · line {c.evidence.line + 1} ({c.evidence.speaker})
+          </p>
+          <p className="mt-1">&ldquo;{c.evidence.text}&rdquo;</p>
+          <button type="button" onClick={() => onShow(c.evidence!.line)} className="mt-2 text-xs underline">
+            Show in the transcript
+          </button>
+        </>
+      ) : (
+        <p className="text-[var(--text-muted)]">No single line matched. Read the transcript below for the part about this question.</p>
+      )}
+      <p className="mt-2 text-[var(--text-muted)]">
+        <span className="font-medium text-[var(--text)]">Next time: </span>
+        {c.tip}
+      </p>
+    </div>
+  );
+}
 
 export function ListeningForm({
   day,
@@ -15,6 +42,7 @@ export function ListeningForm({
   canSubmit,
   done,
   result,
+  coach,
   scorePercent,
   correctAnswers,
   explanations,
@@ -27,6 +55,7 @@ export function ListeningForm({
   canSubmit: boolean;
   done: boolean;
   result: Result;
+  coach: ListeningCoach | null;
   scorePercent: number | null;
   correctAnswers: Record<string, number> | null;
   explanations: Record<string, string> | null;
@@ -34,6 +63,11 @@ export function ListeningForm({
   gapAnswers: Record<string, string> | null;
 }) {
   const router = useRouter();
+  const [highlight, setHighlight] = useState<number | null>(null);
+  function showLine(line: number) {
+    setHighlight(line);
+    requestAnimationFrame(() => document.getElementById("evidence-line")?.scrollIntoView({ behavior: "smooth", block: "center" }));
+  }
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [seconds, setSeconds] = useState(0);
   const [message, setMessage] = useState("");
@@ -75,6 +109,17 @@ export function ListeningForm({
           </p>
         ) : null}
 
+        {done && coach ? (
+          <div className="rounded-xl border border-[var(--border-strong)] p-4">
+            <p className="font-medium">How to do better next time</p>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-[var(--text-muted)]">
+              {coach.summary.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
         <ol className="space-y-6">
           {set.questions.map((q, i) => {
             const given = done ? result?.answers.find((a) => a.id === q.id) : undefined;
@@ -101,10 +146,13 @@ export function ListeningForm({
                   ))}
                 </div>
                 {done && given && explanations ? (
-                  <p className={`text-sm ${given.isCorrect ? "text-[var(--success)]" : "text-[var(--danger)]"}`}>
-                    {given.isCorrect ? "Correct. " : `Incorrect. The answer is "${q.options[correct ?? 0]}". `}
-                    {explanations[q.id]}
-                  </p>
+                  <div className="space-y-2">
+                    <p className={`text-sm ${given.isCorrect ? "text-[var(--success)]" : "text-[var(--danger)]"}`}>
+                      {given.isCorrect ? "Correct. " : `Incorrect. The answer is "${q.options[correct ?? 0]}". `}
+                      {explanations[q.id]}
+                    </p>
+                    <CoachBox coach={coach} id={q.id} onShow={showLine} />
+                  </div>
                 ) : null}
               </li>
             );
@@ -137,9 +185,12 @@ export function ListeningForm({
                       onChange={(e) => setGapVals((v) => ({ ...v, [g.id]: e.target.value }))}
                     />
                     {done && given ? (
-                      <p className={given.isCorrect ? "text-[var(--success)]" : "text-[var(--danger)]"}>
-                        {given.isCorrect ? "Correct." : `Incorrect. The answer is "${gapAnswers?.[g.id] ?? ""}".`}
-                      </p>
+                      <div className="space-y-2">
+                        <p className={given.isCorrect ? "text-[var(--success)]" : "text-[var(--danger)]"}>
+                          {given.isCorrect ? "Correct." : `Incorrect. The answer is "${gapAnswers?.[g.id] ?? ""}".`}
+                        </p>
+                        <CoachBox coach={coach} id={g.id} onShow={showLine} />
+                      </div>
                     ) : null}
                   </li>
                 );
@@ -165,7 +216,7 @@ export function ListeningForm({
         <section className="card space-y-3 p-5 md:p-6">
           <p className="eyebrow">Transcript</p>
           <p className="text-xs text-[var(--text-faint)]">Tap ▶ to replay a line, or &quot;slow&quot; to hear it slowly, then write it from memory (dictation) or repeat it (shadowing).</p>
-          <TranscriptPlayer lines={transcript} />
+          <TranscriptPlayer lines={transcript} highlight={highlight} />
         </section>
       ) : null}
     </div>

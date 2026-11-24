@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { PROGRAMME_DAYS, loadCurriculumDay } from "@/lib/programme";
 import { listeningSetForDay } from "@/lib/listening-items";
 import { deriveGaps } from "@/lib/listening-gaps";
+import { buildListeningCoach } from "@/lib/listening-evidence";
 import { ListeningForm } from "./listening-form";
 import { VoicePlayer } from "./voice-player";
 import { StartOnMount } from "../start-on-mount";
@@ -27,7 +28,7 @@ export default async function ListeningPage({ params }: { params: Promise<{ day:
   } = await supabase.auth.getUser();
   const { data: completion } = await supabase
     .from("activity_completions")
-    .select("status, score_objective, details")
+    .select("status, score_objective, details, duration_seconds")
     .eq("user_id", user!.id)
     .eq("day_number", day)
     .eq("activity", "listening")
@@ -37,6 +38,7 @@ export default async function ListeningPage({ params }: { params: Promise<{ day:
   const result = done
     ? (completion!.details as { correct: number; total: number; answers: { id: string; given: string; isCorrect: boolean }[] })
     : null;
+  const coach = result ? buildListeningCoach(set, gaps, result.answers, completion?.duration_seconds) : null;
 
   return (
     <div className="space-y-8">
@@ -62,6 +64,7 @@ export default async function ListeningPage({ params }: { params: Promise<{ day:
         canSubmit
         done={done}
         result={result}
+        coach={coach}
         scorePercent={completion?.score_objective ?? null}
         correctAnswers={done ? Object.fromEntries(set.questions.map((q) => [q.id, q.answer])) : null}
         explanations={done ? Object.fromEntries(set.questions.map((q) => [q.id, q.explanation])) : null}

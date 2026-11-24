@@ -35,16 +35,20 @@ export function sentences(paragraph: string): string[] {
   return paragraph.split(/(?<=[.!?])\s+/).filter(Boolean);
 }
 
-function findEvidence(passage: ReadingPassage, q: ReadingQuestion): Evidence | null {
+/**
+ * Finds the sentence most likely to contain the answer. `blocks` are passage paragraphs or transcript lines.
+ * `correct` is the text of the right option (empty for true/false questions).
+ */
+export function locate(blocks: string[], q: { text: string; explanation: string; correct: string }): { block: number; sentence: number; text: string } | null {
   const qTok = new Set(tokens(q.text));
   const eTok = new Set(tokens(q.explanation));
-  const aTok = new Set(q.type === "mcq" ? tokens(q.options[q.answer] ?? "") : []);
+  const aTok = new Set(tokens(q.correct));
   // Some explanations name the paragraph ("Paragraph 3: ..."): only search there.
   const named = /paragraph\s+(\d+)/i.exec(q.explanation);
   const only = named ? Number(named[1]) - 1 : -1;
 
   let best: { score: number; p: number; s: number; text: string } | null = null;
-  passage.paragraphs.forEach((para, p) => {
+  blocks.forEach((para, p) => {
     if (only >= 0 && p !== only) return;
     sentences(para).forEach((text, s) => {
       const words = new Set(tokens(text));
@@ -60,7 +64,12 @@ function findEvidence(passage: ReadingPassage, q: ReadingQuestion): Evidence | n
   });
   if (!best || (best as { score: number }).score < 3) return null;
   const b = best as { p: number; s: number; text: string };
-  return { paragraph: b.p, sentence: b.s, text: b.text, related: q.type === "tfng" && q.answer === "NOT GIVEN" };
+  return { block: b.p, sentence: b.s, text: b.text };
+}
+
+function findEvidence(passage: ReadingPassage, q: ReadingQuestion): Evidence | null {
+  const hit = locate(passage.paragraphs, { text: q.text, explanation: q.explanation, correct: q.type === "mcq" ? (q.options[q.answer] ?? "") : "" });
+  return hit ? { paragraph: hit.block, sentence: hit.sentence, text: hit.text, related: q.type === "tfng" && q.answer === "NOT GIVEN" } : null;
 }
 
 function tipFor(q: ReadingQuestion, given: string | undefined, isCorrect: boolean): string {
