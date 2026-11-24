@@ -3,12 +3,12 @@
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { VoicePlayer } from "../programme/[day]/listening/voice-player";
+import { RecordingPlayer } from "../programme/[day]/listening/voice-player";
 import { submitMock, type MockResult } from "./actions";
 
 type RQ = { id: string; type: "tfng"; text: string } | { id: string; type: "mcq"; text: string; options: string[] };
 type Passage = { id: string; title: string; paragraphs: string[]; questions: RQ[] };
-type LSet = { id: string; title: string; lines: string[]; mp3: string; questions: { id: string; text: string; options: string[] }[] };
+type LSet = { id: string; title: string; mp3: string; questions: { id: string; text: string; options: string[] }[] };
 
 const TF = ["TRUE", "FALSE", "NOT GIVEN"];
 
@@ -111,7 +111,7 @@ export function MockForm({ n, passages, sets }: { n: number; passages: Passage[]
           <p className="font-medium">
             Recording {si + 1}: {s.title}
           </p>
-          <VoicePlayer lines={s.lines} mp3={s.mp3} strictOnce />
+          <RecordingPlayer mp3={s.mp3} />
           <div className="card p-5 md:p-6">
             <ol className="space-y-5">
               {s.questions.map((q, qi) => {

@@ -60,7 +60,6 @@ export default async function MockPage() {
         sets={sets.map((s) => ({
           id: s.id,
           title: s.title,
-          lines: s.transcript,
           mp3: `/audio/${s.audioFile}`,
           questions: s.questions.map((q) => ({ id: q.id, text: q.text, options: q.options })),
         }))}

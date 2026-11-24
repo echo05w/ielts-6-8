@@ -31,6 +31,90 @@ function rank(v: SpeechSynthesisVoice): number {
   return s;
 }
 
+/**
+ * Plays the recording file once, before the learner has submitted. It never receives the script, so the
+ * answers are not in the page. Like the real test: a 30-second question preview, then one play with no restart.
+ */
+export function RecordingPlayer({ mp3 }: { mp3: string }) {
+  const audio = useRef<HTMLAudioElement>(null);
+  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [state, setState] = useState<"idle" | "countdown" | "playing" | "paused" | "finished">("idle");
+  const [left, setLeft] = useState(30);
+  const [error, setError] = useState(false);
+  useEffect(() => () => { if (timer.current) clearInterval(timer.current); }, []);
+
+  function start() {
+    audio.current
+      ?.play()
+      .then(() => setState("playing"))
+      .catch(() => {
+        setError(true);
+        setState("idle");
+      });
+  }
+  function preview() {
+    if (state !== "idle") return;
+    setError(false);
+    let n = 30;
+    setLeft(n);
+    setState("countdown");
+    timer.current = setInterval(() => {
+      n -= 1;
+      setLeft(n);
+      if (n <= 0) {
+        if (timer.current) clearInterval(timer.current);
+        start();
+      }
+    }, 1000);
+  }
+  function skip() {
+    if (timer.current) clearInterval(timer.current);
+    start();
+  }
+  function togglePause() {
+    const a = audio.current;
+    if (!a) return;
+    if (a.paused) {
+      a.play();
+      setState("playing");
+    } else {
+      a.pause();
+      setState("paused");
+    }
+  }
+
+  return (
+    <section className="card space-y-3 p-5 md:p-6">
+      <p className="eyebrow">Recording</p>
+      <audio ref={audio} src={mp3} preload="auto" onEnded={() => setState("finished")} />
+      {state === "idle" ? (
+        <button type="button" className="btn-primary" onClick={preview}>
+          Start: 30 seconds to read the questions, then the recording plays once
+        </button>
+      ) : null}
+      {state === "countdown" ? (
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="font-medium">Read the questions. Recording starts in {left}s</p>
+          <button type="button" className="btn-ghost text-sm" onClick={skip}>
+            Start now
+          </button>
+        </div>
+      ) : null}
+      {state === "playing" || state === "paused" ? (
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="font-medium">{state === "playing" ? "Playing: answer as you listen" : "Paused"}</p>
+          <button type="button" className="btn-ghost text-sm" onClick={togglePause}>
+            {state === "playing" ? "Pause" : "Resume"}
+          </button>
+        </div>
+      ) : null}
+      {state === "finished" ? <p className="font-medium">The recording has finished. Finish your answers, then submit. You can replay it line by line after submitting.</p> : null}
+      {error ? <p className="text-sm text-[var(--danger)]">The recording could not start. Check your connection and try again.</p> : null}
+      <p className="text-sm text-[var(--text-faint)]">One recording, played once, as in the real test. The script appears after you submit.</p>
+    </section>
+  );
+}
+
 export function VoicePlayer({
   lines,
   mp3,

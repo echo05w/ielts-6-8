@@ -7,7 +7,7 @@ import { listeningSetForDay } from "@/lib/listening-items";
 import { deriveGaps } from "@/lib/listening-gaps";
 import { buildListeningCoach } from "@/lib/listening-evidence";
 import { ListeningForm } from "./listening-form";
-import { VoicePlayer } from "./voice-player";
+import { RecordingPlayer, VoicePlayer } from "./voice-player";
 import { StartOnMount } from "../start-on-mount";
 
 export const metadata: Metadata = { title: "Listening" };
@@ -51,11 +51,16 @@ export default async function ListeningPage({ params }: { params: Promise<{ day:
         <p className="eyebrow">Listening · Day {day}</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">{set.title}</h1>
         <p className="mt-2 text-sm text-[var(--text-faint)]">
-          Real exam: you hear it once. Here the recording plays once until you submit; after that you can replay it line by line. The transcript appears after you submit. Scripts are original practice material, not official IELTS audio.
+          Real exam: you hear it once. Here the recording plays once until you submit (after a 30-second preview of the questions); after that you can replay it line by line. The transcript appears after you submit. Scripts are original practice material, not official IELTS audio.
         </p>
       </header>
 
-      <VoicePlayer lines={set.transcript} mp3={`/audio/${set.audioFile}`} strictOnce={!done} />
+      {/* Before submitting, the browser gets the recording file only (the script contains every answer). */}
+      {done ? (
+        <VoicePlayer lines={set.transcript} mp3={`/audio/${set.audioFile}`} strictOnce={false} />
+      ) : (
+        <RecordingPlayer mp3={`/audio/${set.audioFile}`} />
+      )}
 
       <ListeningForm
         day={day}
