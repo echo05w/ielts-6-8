@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import type { SpeakingAiFeedback, VocabularyAiHelp, WritingAiFeedback } from "@/lib/ai/feedback";
 import { requestSpeakingFeedback, requestVocabularyHelp, requestWritingFeedback } from "./ai-actions";
 
@@ -143,6 +143,16 @@ export function AiSpeakingFeedback({ day, minWords }: { day: number; minWords: n
   const [pending, start] = useTransition();
   const words = notes.trim() ? notes.trim().split(/\s+/).length : 0;
 
+  // The recorder on the same page hands over its transcript here.
+  useEffect(() => {
+    const on = (e: Event) => {
+      const text = (e as CustomEvent<string>).detail;
+      if (typeof text === "string") setNotes(text.slice(0, 4000));
+    };
+    window.addEventListener("speaking-transcript", on);
+    return () => window.removeEventListener("speaking-transcript", on);
+  }, []);
+
   function run() {
     setError("");
     start(async () => {
@@ -161,8 +171,8 @@ export function AiSpeakingFeedback({ day, minWords }: { day: number; minWords: n
         <Badge />
       </div>
       <p className="mt-3 text-sm text-[var(--text-muted)]">
-        After speaking, type what you said (or paste your phone&apos;s voice-typing). Nothing is recorded, and these notes
-        are not saved. Pronunciation cannot be judged from text.
+        Use the recorder above, or type what you said (or paste your phone&apos;s voice-typing). These notes are not
+        saved. Pronunciation cannot be judged from text.
       </p>
       <label htmlFor="ai-speaking-notes" className="sr-only">
         What you said

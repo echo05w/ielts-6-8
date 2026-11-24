@@ -6,6 +6,7 @@ import { cueForDay, part1ForDay } from "@/lib/speaking-prompts";
 import { SpeakingTimer } from "./speaking-timer";
 import { StartOnMount } from "../start-on-mount";
 import { AiSpeakingFeedback } from "../ai-panels";
+import { SpeakingRecorder } from "@/components/speaking-recorder";
 import { aiConfigured } from "@/lib/ai/gemini";
 import { SPEAKING_MIN_WORDS } from "@/lib/ai/feedback";
 
@@ -49,6 +50,8 @@ export default async function SpeakingPage({ params }: { params: Promise<{ day: 
 
       <SpeakingTimer day={day} />
 
+      <SpeakingRecorder />
+
       {aiConfigured() ? <AiSpeakingFeedback day={day} minWords={SPEAKING_MIN_WORDS} /> : null}
 
       <section className="grid gap-4 md:grid-cols-2">
@@ -67,8 +70,8 @@ export default async function SpeakingPage({ params }: { params: Promise<{ day: 
       </section>
 
       <p className="text-xs text-[var(--text-faint)]">
-        Audio is never recorded. Completion here is a self-report that you finished the task aloud, and it is labelled
-        as such.
+        The recorder above keeps your voice only in your own browser while the page is open; the app never stores
+        audio. Completion here is a self-report that you finished the task aloud, and it is labelled as such.
       </p>
     </div>
   );

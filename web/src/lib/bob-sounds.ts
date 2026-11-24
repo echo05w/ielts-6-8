@@ -272,7 +272,8 @@ export function spellWord(word: string, onLetter: (i: number) => void, onDone: (
     if (typeof window !== "undefined") window.speechSynthesis?.cancel();
     onDone();
   };
-  const canSpeak = typeof window !== "undefined" && soundOn() && "speechSynthesis" in window;
+  // No speech voice on this device (or speech blocked): fall back to the letters lighting up with little squeaks.
+  const canSpeak = typeof window !== "undefined" && soundOn() && "speechSynthesis" in window && window.speechSynthesis.getVoices().length > 0;
   if (!canSpeak) {
     letters.forEach((_, i) => {
       timers.push(
