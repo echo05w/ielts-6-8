@@ -21,7 +21,7 @@ const MENU_MAP: Record<string, string> = {
   "📊 Progress": "/progress",
 };
 import { gradeMistake, listeningMistakes, readingMistakes, saveMistakes, writingMistakes } from "@/lib/mistakes";
-import { activitiesForDay, focusForDay, programmeDayFor, type ActivityKey } from "@/lib/programme";
+import { PROGRAMME_DAYS, activitiesForDay, extraOptionsForDay, focusForDay, loadDayProgress, syncCurrentDay, type ActivityKey, type DayProgress } from "@/lib/programme";
 import { passageForDay, scoreReading } from "@/lib/reading-passages";
 import { listeningSetForDay, scoreListening } from "@/lib/listening-items";
 import { VOCABULARY, wordsForDay } from "@/lib/vocabulary-items";
@@ -124,9 +124,16 @@ async function linkedUser(chat: number): Promise<string | null> {
   const { data } = await db().from("telegram_links").select("user_id").eq("chat_id", chat).maybeSingle();
   return data?.user_id ?? null;
 }
-async function dayFor(userId: string): Promise<number | null> {
+/**
+ * The learner's day: the first unfinished day, never ahead of the calendar. A day waits until it is finished, and a
+ * learner who missed days works through them in order. Same rule as the website (lib/programme.ts).
+ */
+async function progressFor(userId: string): Promise<DayProgress> {
   const { data } = await db().from("user_programmes").select("start_date").eq("user_id", userId).maybeSingle();
-  return programmeDayFor(data?.start_date ?? null);
+  return loadDayProgress(db(), userId, data?.start_date ?? null);
+}
+async function dayFor(userId: string): Promise<number | null> {
+  return (await progressFor(userId)).day;
 }
 async function completedSet(userId: string, day: number): Promise<Set<string>> {
   const { data } = await db().from("activity_completions").select("activity, status").eq("user_id", userId).eq("day_number", day);
@@ -148,6 +155,7 @@ async function complete(userId: string, day: number, activity: ActivityKey, seco
     },
     { onConflict: "user_id,day_number,activity" },
   );
+  await syncCurrentDay(db(), userId);
   return true;
 }
 
@@ -162,19 +170,45 @@ async function aiAllowed(userId: string): Promise<string | null> {
 
 // ---------- screens ----------
 const HELP =
-  "<b>IELTS 6→8 bot</b>\n/today – today's 2-hour plan\n/reading /listening /vocab /writing /speaking – start an activity\n/review – spaced review of your past mistakes\n/week – your weekly report\n/speakmock – full speaking mock (Parts 1–3, voice notes)\n/bob – ask Bob the Cat, or just type your question (he remembers the chat; /forget clears it)\n/lang uz | ru | en – Bob explains in Uzbek, Russian or English\n/cards – vocabulary flashcards\n/quick – Quick 5 daily quiz with a streak\n/say – say-a-word pronunciation check (voice note)\n/timer 25 – focus timer\n📷 Send a photo of handwriting and I will read it and give feedback\n/menu – show the menu buttons\n/progress – your numbers\n/reminders – daily reminder on or off\n/unlink – disconnect this chat\n\nAutomated practice only. Scores here are practice scores, not official IELTS results.";
+  "<b>IELTS 6→8 bot</b>\n/today – today's 2-hour plan (a day waits until you finish it)\n/extra – optional +1 or +2 hours of extra practice\n/reading /listening /vocab /writing /speaking – start an activity\n/review – spaced review of your past mistakes\n/week – your weekly report\n/speakmock – full speaking mock (Parts 1–3, voice notes)\n/bob – ask Bob the Cat, or just type your question (he remembers the chat; /forget clears it)\n/lang uz | ru | en – Bob explains in Uzbek, Russian or English\n/cards – vocabulary flashcards\n/quick – Quick 5 daily quiz with a streak\n/say – say-a-word pronunciation check (voice note)\n/timer 25 – focus timer\n📷 Send a photo of handwriting and I will read it and give feedback\n/menu – show the menu buttons\n/progress – your numbers\n/reminders – daily reminder on or off\n/unlink – disconnect this chat\n\nAutomated practice only. Scores here are practice scores, not official IELTS results.";
 
 async function showToday(chat: number, userId: string) {
-  const day = await dayFor(userId);
+  const progress = await progressFor(userId);
+  const day = progress.day;
   if (!day) return send(chat, `Set your programme start date on the website first: ${siteUrl()}/profile`);
   const done = await completedSet(userId, day);
   const acts = activitiesForDay(day);
+  if (acts.every((a) => done.has(a.key))) {
+    return send(
+      chat,
+      `✅ <b>Day ${day} is finished.</b> ${day >= PROGRAMME_DAYS ? "That was the last day of the programme!" : `Day ${day + 1} opens tomorrow.`}\n\nWant more today? Extra practice is optional and never needed to move on.`,
+      [[{ text: "+1 hour / +2 hours extra", callback_data: "go:extra" }]],
+    );
+  }
+  const catchUp =
+    progress.behind > 0
+      ? `⏪ <b>You are ${progress.behind} day${progress.behind === 1 ? "" : "s"} behind.</b> Finish this day first. The next missed day opens as soon as this one is done.\n\n`
+      : "";
   const list = acts.map((a) => `${done.has(a.key) ? "✅" : "▫️"} ${a.label} · ${a.minutes} min`).join("\n");
   const cmd: Record<string, string> = { reading: "reading", listening: "listening", writing: "writing", speaking: "speaking", vocabulary: "vocab" };
   await send(
     chat,
-    `<b>Day ${day} · ${focusForDay(day)} + speaking + vocabulary</b>\n\n${list}\n\nTotal 120 minutes. Open the website for the full step-by-step session plan:\n${siteUrl()}/programme/${day}`,
+    `${catchUp}<b>Day ${day} · ${focusForDay(day)} + speaking + vocabulary</b>\n\n${list}\n\nTotal 120 minutes. The day is finished when all three are done; it waits until then. Open the website for the full step-by-step session plan:\n${siteUrl()}/programme/${day}`,
     acts.map((a) => [{ text: `${done.has(a.key) ? "Redo" : "Start"} ${a.label}`, callback_data: `go:${cmd[a.key]}` }]),
+  );
+}
+
+/** Optional +1 hour / +2 hours of extra practice. Never required, never changes the day, not recorded. */
+async function showExtra(chat: number, userId: string) {
+  const day = await dayFor(userId);
+  if (!day) return send(chat, `Set your programme start date on the website first: ${siteUrl()}/profile`);
+  const blocks = extraOptionsForDay(day)
+    .map((o) => `<b>${o.label} (${o.minutes} min)</b>\n` + o.steps.map((s) => `• ${s.minutes} min · ${esc(s.title)}: ${esc(s.detail)}`).join("\n"))
+    .join("\n\n");
+  await send(
+    chat,
+    `<b>Optional extra practice</b>\nNot needed to finish a day or to open the next one, and it is not recorded. Do it if you have the time.\n\n${blocks}\n\nThe links for these are on the website: ${siteUrl()}/programme/${day}#extra`,
+    [[{ text: "Review cards", callback_data: "go:review" }, { text: "Today's plan", callback_data: "go:today" }]],
   );
 }
 
@@ -523,6 +557,8 @@ export async function handleUpdate(u: Update) {
       return send(chat, HELP, undefined, { menu: true });
     case "/today":
       return showToday(chat, userId);
+    case "/extra":
+      return showExtra(chat, userId);
     case "/reading":
       return startQuiz(chat, userId, "reading");
     case "/listening":
@@ -628,6 +664,7 @@ async function handleCallback(cb: Callback) {
   await answerCallback(cb.id);
   if (kind === "go") {
     if (a === "today") return showToday(chat, userId);
+    if (a === "extra") return showExtra(chat, userId);
     if (a === "reading" || a === "listening" || a === "vocab") return startQuiz(chat, userId, a);
     if (a === "writing") return startWriting(chat, userId);
     if (a === "speaking") return startSpeaking(chat, userId);
@@ -697,15 +734,19 @@ export async function weeklyReportFor(userId: string, chat: number) {
 
 /** Daily reminder text for one linked user (used by the cron route). */
 export async function reminderFor(userId: string, chat: number, evening = false) {
-  const day = await dayFor(userId);
+  const progress = await progressFor(userId);
+  const day = progress.day;
   if (!day) return;
   const done = await completedSet(userId, day);
   const acts = activitiesForDay(day);
   const left = acts.filter((a) => !done.has(a.key));
   if (left.length === 0) return;
+  const behind = progress.behind;
   // Evening nudge is only for people who have not started at all or are part-way: keep it short.
   const text = evening
-    ? `Evening check: Day ${day} still has ${left.map((a) => a.label).join(", ")} to do (${left.reduce((s, a) => s + a.minutes, 0)} min). Even the speaking part alone keeps your streak.`
-    : `Good morning! Day ${day}: ${focusForDay(day)} + speaking + vocabulary (2 hours). ${left.length} activities left today.`;
+    ? `Evening check: Day ${day} still has ${left.map((a) => a.label).join(", ")} to do (${left.reduce((s, a) => s + a.minutes, 0)} min).${behind > 0 ? ` You are ${behind} day${behind === 1 ? "" : "s"} behind, so this day comes first.` : ""} Even the speaking part alone keeps your streak.`
+    : behind > 0
+      ? `Welcome back! You are ${behind} day${behind === 1 ? "" : "s"} behind, so finish Day ${day} first (${focusForDay(day)} + speaking + vocabulary, 2 hours). The next missed day opens as soon as it is done. ${left.length} activities left.`
+      : `Good morning! Day ${day}: ${focusForDay(day)} + speaking + vocabulary (2 hours). ${left.length} activities left today.`;
   await send(chat, text, [[{ text: "Open today's plan", callback_data: "go:today" }]]);
 }

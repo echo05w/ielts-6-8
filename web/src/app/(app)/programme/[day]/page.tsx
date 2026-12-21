@@ -7,21 +7,31 @@ import {
   PROGRAMME_DAYS,
   SESSION_PLANS,
   activitiesForDay,
+  extraOptionsForDay,
   focusForDay,
   loadCurriculumDay,
 } from "@/lib/programme";
+import { guardDay } from "@/lib/day-access";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Programme day" };
 
 export default async function ProgrammeDayPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ day: string }>;
+  searchParams: Promise<{ locked?: string }>;
 }) {
   const { day: raw } = await params;
+  const { locked } = await searchParams;
   const day = Number(raw);
   if (!Number.isInteger(day) || day < 1 || day > PROGRAMME_DAYS) notFound();
+  const progress = await guardDay(day);
+  const lockedDay = Number(locked);
+  const dayDone = Boolean(progress?.completed.has(day));
+  const behindNow = Boolean(progress && progress.day === day && progress.behind > 0);
+  const extras = dayDone || day < (progress?.day ?? day) ? extraOptionsForDay(day) : [];
 
   const curriculum = await loadCurriculumDay(day);
   if (!curriculum) notFound();
@@ -67,8 +77,28 @@ export default async function ProgrammeDayPage({
         <p className="mt-3 text-[var(--text-muted)]">{KIND_LABELS[curriculum.day_kind]}</p>
       </header>
 
+      {Number.isInteger(lockedDay) && lockedDay > day ? (
+        <section className="card border-[var(--accent)] p-4 text-sm" role="status">
+          Day {lockedDay} is locked until Day {day} is finished. Finish this day first, then you can go further.
+        </section>
+      ) : null}
+
+      {behindNow && progress ? (
+        <section className="card border-[var(--accent)] p-4 text-sm" role="status">
+          You are {progress.behind} day{progress.behind === 1 ? "" : "s"} behind. Finish this day first. The next missed day
+          opens as soon as this one is done.
+        </section>
+      ) : null}
+
+      {dayDone ? (
+        <section className="card p-4 text-sm" role="status">
+          Day {day} is finished.{" "}
+          {progress?.day === day ? `Day ${Math.min(day + 1, PROGRAMME_DAYS)} opens tomorrow.` : "Go on to the next day when you are ready."}
+        </section>
+      ) : null}
+
       <section className="card p-5 md:p-6">
-        <h2 className="text-lg font-semibold">Today: {focusLabel} + Speaking + Vocabulary (120 minutes)</h2>
+        <h2 className="text-lg font-semibold">{dayDone ? "Done" : "Today"}: {focusLabel} + Speaking + Vocabulary (120 minutes)</h2>
         <ol className="mt-4 divide-y divide-[var(--border)]">
           {activitiesForDay(day).map((a) => {
             const ref = refs.find(([k]) => k === a.key)?.[1];
@@ -98,6 +128,43 @@ export default async function ProgrammeDayPage({
           })}
         </ol>
       </section>
+
+      {extras.length ? (
+        <section id="extra" className="card p-5 md:p-6">
+          <p className="eyebrow">Optional</p>
+          <h2 className="mt-1 text-lg font-semibold">Extra practice: +1 hour or +2 hours</h2>
+          <p className="mt-1 text-sm text-[var(--text-muted)]">
+            Not needed to finish the day or to open the next one. Do it only if you have the time and the energy. It is not
+            recorded.
+          </p>
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            {extras.map((o) => (
+              <div key={o.hours} className="rounded-xl border border-[var(--border)] p-4">
+                <p className="font-medium">
+                  {o.label} <span className="text-sm text-[var(--text-muted)]">· {o.minutes} min</span>
+                </p>
+                <ol className="mt-3 space-y-2 text-sm">
+                  {o.steps.map((s, i) => (
+                    <li key={i} className="flex gap-3">
+                      <span className="w-14 shrink-0 text-[var(--text-muted)]">{s.minutes} min</span>
+                      <span>
+                        {s.href ? (
+                          <Link href={s.href} className="font-medium underline">
+                            {s.title}.
+                          </Link>
+                        ) : (
+                          <span className="font-medium">{s.title}.</span>
+                        )}{" "}
+                        <span className="text-[var(--text-muted)]">{s.detail}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       {activitiesForDay(day).map((a) => (
         <section key={a.key} className="card p-5 md:p-6">

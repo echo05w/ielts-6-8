@@ -1,3 +1,4 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 
 export const PROGRAMME_DAYS = 180;
@@ -134,6 +135,116 @@ export function programmeDayFor(startDate: string | null, today = new Date()): n
   const now = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
   const diff = Math.floor((now - start) / 86_400_000);
   return Math.min(PROGRAMME_DAYS, Math.max(1, diff + 1));
+}
+
+/** Keys of the activities a learner must finish before a day counts as done (focus skill, speaking, vocabulary). */
+export function requiredKeysForDay(day: number): ActivityKey[] {
+  return activitiesForDay(day).map((a) => a.key);
+}
+
+export type DayProgress = {
+  /** The learner's day right now: the first unfinished day, never ahead of the calendar. Null until a start date is set. */
+  day: number | null;
+  /** Where the calendar says they should be (the old, date-only day). Null until a start date is set. */
+  scheduleDay: number | null;
+  /** Calendar days the learner is behind. 0 when on schedule. */
+  behind: number;
+  /** First day that is not fully finished (180 when everything is done). Ignores the calendar. */
+  frontier: number;
+  /** True when every one of the 180 days is finished. */
+  allDone: boolean;
+  /** Days whose required activities are all completed. */
+  completed: Set<number>;
+};
+
+/**
+ * Pure rule for the day a learner is on.
+ * - A day is finished only when its required activities are all completed.
+ * - A day waits until it is finished: nobody moves past an unfinished day.
+ * - A learner who is behind the calendar works through the missed days in order, each opening as soon as the
+ *   previous one is finished.
+ * - Nobody runs ahead of the calendar: after finishing today's day, the next one opens tomorrow.
+ */
+export function dayProgressFrom(
+  startDate: string | null,
+  rows: { day_number: number; activity: string }[],
+  today = new Date(),
+): DayProgress {
+  const byDay = new Map<number, Set<string>>();
+  for (const r of rows) {
+    const set = byDay.get(r.day_number) ?? new Set<string>();
+    set.add(r.activity);
+    byDay.set(r.day_number, set);
+  }
+  const completed = new Set<number>();
+  for (let d = 1; d <= PROGRAMME_DAYS; d++) {
+    const got = byDay.get(d);
+    if (got && requiredKeysForDay(d).every((k) => got.has(k))) completed.add(d);
+  }
+  let frontier = 1;
+  while (frontier < PROGRAMME_DAYS && completed.has(frontier)) frontier++;
+  const allDone = completed.size >= PROGRAMME_DAYS;
+  const scheduleDay = programmeDayFor(startDate, today);
+  const day = scheduleDay === null ? null : Math.min(frontier, scheduleDay);
+  const behind = scheduleDay !== null && day !== null && !completed.has(day) ? Math.max(0, scheduleDay - day) : 0;
+  return { day, scheduleDay, behind, frontier, allDone, completed };
+}
+
+/** Loads the learner's completed activities and works out their day. Works with the user or the service-role client. */
+export async function loadDayProgress(supabase: SupabaseClient, userId: string, startDate: string | null): Promise<DayProgress> {
+  const { data } = await supabase
+    .from("activity_completions")
+    .select("day_number, activity")
+    .eq("user_id", userId)
+    .eq("status", "completed")
+    .limit(2000);
+  return dayProgressFrom(startDate, (data ?? []) as { day_number: number; activity: string }[]);
+}
+
+/** A day may be opened when it is today's day or earlier, or it was already finished. Later days wait. */
+export function isDayUnlocked(p: DayProgress, day: number): boolean {
+  if (p.completed.has(day)) return true;
+  return day <= (p.day ?? p.frontier);
+}
+
+/** Keeps user_programmes.current_day (shown to friends) in step with the learner's real day. */
+export async function syncCurrentDay(supabase: SupabaseClient, userId: string): Promise<void> {
+  const { data: prog } = await supabase.from("user_programmes").select("start_date, current_day").eq("user_id", userId).maybeSingle();
+  if (!prog) return;
+  const p = await loadDayProgress(supabase, userId, prog.start_date ?? null);
+  const day = p.day ?? 1;
+  if (day !== prog.current_day) await supabase.from("user_programmes").update({ current_day: day }).eq("user_id", userId);
+}
+
+export type ExtraStep = { minutes: number; title: string; detail: string; href?: string };
+export type ExtraOption = { hours: 1 | 2; minutes: number; label: string; steps: ExtraStep[] };
+
+/**
+ * Optional extra study time. It never changes the day, never blocks the next day, and is not tracked.
+ * Built only from tools the app already has, so it adds no new content to write or check.
+ */
+export function extraOptionsForDay(day: number): ExtraOption[] {
+  const focus = focusForDay(day);
+  const focusName = focus.charAt(0).toUpperCase() + focus.slice(1);
+  const plusOne: ExtraStep[] = [
+    { minutes: 15, title: "Review your mistakes", detail: "Clear the cards that are due.", href: "/review" },
+    { minutes: 20, title: "Shadowing", detail: "Repeat lines with the same rhythm and stress.", href: "/shadowing" },
+    { minutes: 10, title: "Vocabulary recall", detail: "Say yesterday's and last week's words from memory.", href: "/vocabulary" },
+    { minutes: 15, title: "Second Part 2 answer", detail: "Pick a different cue card topic, talk for 2 minutes, record yourself and listen back." },
+  ];
+  return [
+    { hours: 1, minutes: 60, label: "+1 hour", steps: plusOne },
+    {
+      hours: 2,
+      minutes: 120,
+      label: "+2 hours",
+      steps: [
+        ...plusOne,
+        { minutes: 40, title: "Timed mock", detail: "A full timed section under exam conditions.", href: "/mock" },
+        { minutes: 20, title: `${focusName} error log`, detail: `Write down every ${focus} mistake from the mock and how you will avoid it next time.` },
+      ],
+    },
+  ];
 }
 
 export type CurriculumDay = {

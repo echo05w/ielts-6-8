@@ -9,7 +9,7 @@ import {
   KIND_LABELS,
   PROGRAMME_DAYS,
   loadCurriculumDay,
-  programmeDayFor,
+  loadDayProgress,
 } from "@/lib/programme";
 import { diagnosticDue } from "@/lib/diagnostic";
 import { WelcomeTour } from "@/components/welcome-tour";
@@ -30,7 +30,8 @@ export default async function DashboardPage() {
     supabase.from("user_programmes").select("start_date").eq("user_id", user!.id).single(),
   ]);
 
-  const day = programmeDayFor(programme?.start_date ?? null);
+  const progress = await loadDayProgress(supabase, user!.id, programme?.start_date ?? null);
+  const day = progress.day;
   const curriculum = day ? await loadCurriculumDay(day) : null;
 
   // Completions recorded for today (explicit completion only).
@@ -77,6 +78,35 @@ export default async function DashboardPage() {
         }
         href={day ? `/programme/${day}` : null}
       />
+
+      {progress.behind > 0 && day ? (
+        <section className="card border-[var(--accent)] p-6">
+          <p className="eyebrow">Catch up first</p>
+          <h2 className="mt-2 text-lg font-semibold">
+            You are {progress.behind} day{progress.behind === 1 ? "" : "s"} behind. Finish Day {day} before moving on.
+          </h2>
+          <p className="mt-1 text-sm text-[var(--text-muted)]">
+            Days wait until they are finished. Each missed day opens as soon as the one before it is done, so you can catch up at
+            your own speed. Nothing is skipped.
+          </p>
+          <Link href={`/programme/${day}`} className="btn-primary mt-4 inline-block">
+            Continue Day {day}
+          </Link>
+        </section>
+      ) : null}
+
+      {day && progress.completed.has(day) ? (
+        <section className="card p-6">
+          <p className="eyebrow">Day {day} finished</p>
+          <h2 className="mt-2 text-lg font-semibold">Day {Math.min(day + 1, PROGRAMME_DAYS)} opens tomorrow.</h2>
+          <p className="mt-1 text-sm text-[var(--text-muted)]">
+            Want more today? Add an optional 1 or 2 hours of extra practice. It is never required.
+          </p>
+          <Link href={`/programme/${day}#extra`} className="btn-ghost mt-4 inline-block">
+            See the extra practice
+          </Link>
+        </section>
+      ) : null}
 
       {!programme?.start_date ? (
         <section className="card p-6">

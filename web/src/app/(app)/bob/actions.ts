@@ -3,7 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { AiError, aiConfigured, generateJson } from "@/lib/ai/gemini";
 import { BOB_DAILY_LIMIT, BOB_MAX_INPUT, BOB_SCHEMA, bobInput, bobSystem, cleanHistory, validateBob } from "@/lib/ai/bob";
-import { focusForDay, programmeDayFor } from "@/lib/programme";
+import { focusForDay, loadDayProgress } from "@/lib/programme";
 
 export type BobResult = { ok: true; reply: string; left: number } | { ok: false; message: string };
 
@@ -30,7 +30,7 @@ export async function askBob(history: unknown, message: string): Promise<BobResu
   if ((count ?? 0) >= BOB_DAILY_LIMIT) return { ok: false, message: `Bob has answered ${BOB_DAILY_LIMIT} questions today and needs a nap. Try again tomorrow.` };
 
   const { data: programme } = await supabase.from("user_programmes").select("start_date").eq("user_id", user.id).maybeSingle();
-  const day = programmeDayFor(programme?.start_date ?? null);
+  const day = (await loadDayProgress(supabase, user.id, programme?.start_date ?? null)).day;
 
   try {
     const { value, model } = await generateJson({

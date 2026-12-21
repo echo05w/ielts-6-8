@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { PROGRAMME_DAYS, loadCurriculumDay } from "@/lib/programme";
 import { wordsForDay } from "@/lib/vocabulary-items";
 import { VocabularyList } from "./vocabulary-list";
+import { guardDay } from "@/lib/day-access";
 import { StartOnMount } from "../start-on-mount";
 import { AiVocabularyHelper } from "../ai-panels";
 import { aiConfigured } from "@/lib/ai/gemini";
@@ -16,6 +17,7 @@ export default async function VocabularyPage({ params }: { params: Promise<{ day
   const { day: raw } = await params;
   const day = Number(raw);
   if (!Number.isInteger(day) || day < 1 || day > PROGRAMME_DAYS) notFound();
+  await guardDay(day);
   const curriculum = await loadCurriculumDay(day);
   if (!curriculum) notFound();
 

@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { PROGRAMME_DAYS } from "@/lib/programme";
+import { PROGRAMME_DAYS, syncCurrentDay } from "@/lib/programme";
+import { lockedMessage } from "@/lib/day-access";
 import { passageForDay, scoreReading } from "@/lib/reading-passages";
 import { VOCABULARY, wordsForDay } from "@/lib/vocabulary-items";
 import { readingMistakes, saveMistakes } from "@/lib/mistakes";
@@ -34,6 +35,8 @@ export async function submitReading(
   const passage = passageForDay(day);
   const { supabase, userId } = await currentUserId();
   if (!userId) return { ok: false, message: "Please sign in again." };
+  const locked = await lockedMessage(supabase, userId, day);
+  if (locked) return { ok: false, message: locked };
 
   const { data: existing } = await supabase
     .from("activity_completions")
@@ -75,6 +78,7 @@ export async function submitReading(
   if (error) return { ok: false, message: "Could not record your reading result." };
   await saveMistakes(supabase, userId, readingMistakes(passage, cleaned));
 
+  await syncCurrentDay(supabase, userId);
   revalidatePath("/dashboard");
   revalidatePath(`/programme/${day}`);
   revalidatePath(`/programme/${day}/reading`);
@@ -101,6 +105,8 @@ export async function completeVocabulary(day: number, seconds: number): Promise<
   const words = wordsForDay(day);
   const { supabase, userId } = await currentUserId();
   if (!userId) return { ok: false, message: "Please sign in again." };
+  const locked = await lockedMessage(supabase, userId, day);
+  if (locked) return { ok: false, message: locked };
 
   const { data: rows } = await supabase
     .from("user_vocabulary")
@@ -128,6 +134,7 @@ export async function completeVocabulary(day: number, seconds: number): Promise<
   );
   if (error) return { ok: false, message: "Could not record completion." };
 
+  await syncCurrentDay(supabase, userId);
   revalidatePath("/dashboard");
   revalidatePath(`/programme/${day}`);
   revalidatePath(`/programme/${day}/vocabulary`);

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { audioAvailable } from "@/lib/listening-audio";
-import { programmeDayFor } from "@/lib/programme";
+import { loadDayProgress } from "@/lib/programme";
 import {
   CHECKPOINT_DAYS,
   DIAGNOSTIC_GAP_DAYS,
@@ -37,7 +37,7 @@ export default async function DiagnosticPage({ searchParams }: { searchParams: P
 
   const attempts = (rows ?? []) as Attempt[];
   const latest = attempts[0] ?? null;
-  const day = programmeDayFor(programme?.start_date ?? null);
+  const day = (await loadDayProgress(supabase, user!.id, programme?.start_date ?? null)).day;
   const due = diagnosticDue(day, latest ? new Date(latest.completed_at) : null, new Date());
   const showRunner = !tableError && (!latest || due || retake === "1");
 

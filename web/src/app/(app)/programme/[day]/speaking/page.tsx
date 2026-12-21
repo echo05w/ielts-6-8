@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { PROGRAMME_DAYS, loadCurriculumDay } from "@/lib/programme";
 import { cueForDay, part1ForDay } from "@/lib/speaking-prompts";
 import { SpeakingTimer } from "./speaking-timer";
+import { guardDay } from "@/lib/day-access";
 import { StartOnMount } from "../start-on-mount";
 import { AiSpeakingFeedback } from "../ai-panels";
 import { SpeakingRecorder } from "@/components/speaking-recorder";
@@ -16,6 +17,7 @@ export default async function SpeakingPage({ params }: { params: Promise<{ day: 
   const { day: raw } = await params;
   const day = Number(raw);
   if (!Number.isInteger(day) || day < 1 || day > PROGRAMME_DAYS) notFound();
+  await guardDay(day);
   const curriculum = await loadCurriculumDay(day);
   if (!curriculum) notFound();
 

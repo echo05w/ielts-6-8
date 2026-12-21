@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { audioAvailable } from "@/lib/listening-audio";
-import { programmeDayFor } from "@/lib/programme";
+import { loadDayProgress } from "@/lib/programme";
 import { estimateBand, formById, readingAnswerIsCorrect } from "@/lib/diagnostic";
 import { writingFeedback } from "@/lib/writing-feedback";
 
@@ -76,7 +76,7 @@ export async function submitDiagnostic(
   const { error } = await supabase.from("diagnostic_attempts").insert({
     user_id: user.id,
     form_id: form.id,
-    programme_day: programmeDayFor(programme?.start_date ?? null),
+    programme_day: (await loadDayProgress(supabase, user.id, programme?.start_date ?? null)).day,
     reading_correct: readingCorrect,
     reading_total: form.reading.questions.length,
     listening_correct: listeningCorrect,

@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { PROGRAMME_DAYS } from "@/lib/programme";
+import { PROGRAMME_DAYS, syncCurrentDay } from "@/lib/programme";
+import { lockedMessage } from "@/lib/day-access";
 import { listeningSetForDay, scoreListening } from "@/lib/listening-items";
 import { listeningMistakes, saveMistakes } from "@/lib/mistakes";
 import { deriveGaps, gapCorrect } from "@/lib/listening-gaps";
@@ -27,6 +28,8 @@ export async function submitListening(
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return { ok: false, message: "Please sign in again." };
+  const locked = await lockedMessage(supabase, user.id, day);
+  if (locked) return { ok: false, message: locked };
 
   const { data: existing } = await supabase
     .from("activity_completions")
@@ -72,6 +75,7 @@ export async function submitListening(
   if (error) return { ok: false, message: "Could not record your listening result." };
   await saveMistakes(supabase, user.id, listeningMistakes(set, cleaned));
 
+  await syncCurrentDay(supabase, user.id);
   revalidatePath("/dashboard");
   revalidatePath(`/programme/${day}`);
   revalidatePath(`/programme/${day}/listening`);

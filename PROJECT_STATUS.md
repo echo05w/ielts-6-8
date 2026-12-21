@@ -7,6 +7,16 @@ private GitHub repo `echo05w/ielts-6-8`, branch `main`). Supabase Site URL is th
 production, Vercel previews (`https://ielts-6-8-*-echos-projects-21e6ac68.vercel.app/auth/callback`) and localhost.
 Google sign-in works end to end on production; 23 routes, the MP3s and the security headers were checked there.
 
+## Day progression (changed 21 Dec 2026)
+
+- A day is finished only when its focus skill, speaking and vocabulary are all completed. It waits until then.
+- A learner who missed days works through them in order; each opens as soon as the one before is finished. Later days are locked (pages and server actions), finished days stay open for review.
+- Nobody runs ahead of the calendar: after finishing today's day, the next opens tomorrow.
+- Optional +1 hour / +2 hours extra practice on the day page (and `/extra` in the Telegram bot). Never required, not recorded.
+- No migration needed. `user_programmes.current_day` (shown to friends) is now kept in step after each completion.
+- Telegram bot: same rule for /today, the activity commands and the morning/evening reminders; new `/extra`.
+- Not verified live: needs a real sign-in. Rules covered by scenario tests on the pure function; `tsc` and `eslint` clean. `next build` could not run in the sandbox (Google Fonts blocked), so run it before deploying.
+
 ## Summary
 
 | Area | Status |

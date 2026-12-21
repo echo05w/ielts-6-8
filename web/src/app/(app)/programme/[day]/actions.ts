@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { PROGRAMME_DAYS } from "@/lib/programme";
+import { PROGRAMME_DAYS, syncCurrentDay } from "@/lib/programme";
+import { lockedMessage } from "@/lib/day-access";
 import { countWords, promptForDay, taskForDay } from "@/lib/writing-prompts";
 
 export type ActionResult = { ok: boolean; message: string };
@@ -38,6 +39,8 @@ export async function startActivity(day: number, activity: string): Promise<Acti
   if (!validDay(day) || !validActivity(activity)) return { ok: false, message: "Unknown activity." };
   const { supabase, userId } = await currentUserId();
   if (!userId) return { ok: false, message: "Please sign in again." };
+  const locked = await lockedMessage(supabase, userId, day);
+  if (locked) return { ok: false, message: locked };
 
   const { error } = await supabase.from("activity_completions").upsert(
     { user_id: userId, day_number: day, activity, status: "in_progress" },
@@ -62,6 +65,8 @@ export async function completeActivity(
   }
   const { supabase, userId } = await currentUserId();
   if (!userId) return { ok: false, message: "Please sign in again." };
+  const locked = await lockedMessage(supabase, userId, day);
+  if (locked) return { ok: false, message: locked };
 
   const { error } = await supabase.from("activity_completions").upsert(
     {
@@ -75,6 +80,7 @@ export async function completeActivity(
     { onConflict: "user_id,day_number,activity" },
   );
   if (error) return { ok: false, message: "Could not record completion." };
+  await syncCurrentDay(supabase, userId);
   revalidatePath("/dashboard");
   revalidatePath(`/programme/${day}`);
   return { ok: true, message: "Completed." };
@@ -95,6 +101,8 @@ export async function saveWritingDraft(
 
   const { supabase, userId } = await currentUserId();
   if (!userId) return { ok: false, message: "Please sign in again." };
+  const locked = await lockedMessage(supabase, userId, day);
+  if (locked) return { ok: false, message: locked };
 
   const { data: existing } = await supabase
     .from("writing_submissions")
@@ -155,6 +163,8 @@ export async function submitWriting(
 
   const { supabase, userId } = await currentUserId();
   if (!userId) return { ok: false, message: "Please sign in again." };
+  const locked = await lockedMessage(supabase, userId, day);
+  if (locked) return { ok: false, message: locked };
 
   const now = new Date().toISOString();
   const { data: draft } = await supabase
@@ -203,6 +213,7 @@ export async function submitWriting(
   );
   if (completionError) return { ok: false, message: "Submitted, but completion could not be recorded." };
 
+  await syncCurrentDay(supabase, userId);
   revalidatePath("/dashboard");
   revalidatePath(`/programme/${day}`);
   revalidatePath(`/programme/${day}/writing`);

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { KIND_LABELS, programmeDayFor } from "@/lib/programme";
+import { KIND_LABELS, isDayUnlocked, loadDayProgress } from "@/lib/programme";
 import { LondonCard } from "@/components/london-card";
 
 export const metadata: Metadata = { title: "My Programme" };
@@ -31,7 +31,8 @@ export default async function ProgrammePage() {
   ]);
 
   const days = (rows ?? []) as Row[];
-  const current = programmeDayFor(programme?.start_date ?? null);
+  const progress = await loadDayProgress(supabase, user!.id, programme?.start_date ?? null);
+  const current = progress.day;
 
   const months = new Map<string, { phase: string; target: string; days: Row[] }>();
   for (const d of days) {
@@ -46,7 +47,7 @@ export default async function ProgrammePage() {
         <p className="eyebrow">180-day programme</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">My Programme</h1>
         <p className="mt-3 max-w-2xl text-[var(--text-muted)]">
-          Each day is 2 hours, rotating Reading + Speaking, Listening + Speaking, Writing + Speaking, with vocabulary every day. Days are unlocked by your start date, not by how many lessons you finish.
+          Each day is 2 hours, rotating Reading + Speaking, Listening + Speaking, Writing + Speaking, with vocabulary every day. A day waits until you finish it, so nothing is skipped. If you miss days you finish them first, in order, then carry on. After finishing today you can add an optional 1 or 2 hours of extra practice.
           Band targets are development goals, not guaranteed results.
         </p>
       </header>
@@ -90,7 +91,13 @@ export default async function ProgrammePage() {
                         {d.unit_title ? `Unit ${d.unit_number}: ${d.unit_title}` : KIND_LABELS[d.day_kind]}
                       </span>
                     </span>
-                    {isCurrent ? <span className="text-xs text-[var(--accent)]">Today</span> : null}
+                    {isCurrent ? (
+                      <span className="text-xs text-[var(--accent)]">{progress.behind > 0 ? "Finish first" : "Today"}</span>
+                    ) : progress.completed.has(d.day_number) ? (
+                      <span className="text-xs text-[var(--success)]">Done</span>
+                    ) : !isDayUnlocked(progress, d.day_number) ? (
+                      <span className="text-xs text-[var(--text-faint)]">Locked</span>
+                    ) : null}
                   </Link>
                 </li>
               );

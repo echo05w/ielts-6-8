@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { programmeDayFor } from "@/lib/programme";
+import { loadDayProgress } from "@/lib/programme";
 
 /** Sends the learner to today's speaking task (or to the programme if no start date). */
 export default async function SpeakingIndex() {
@@ -9,6 +9,6 @@ export default async function SpeakingIndex() {
     data: { user },
   } = await supabase.auth.getUser();
   const { data } = await supabase.from("user_programmes").select("start_date").eq("user_id", user!.id).single();
-  const day = programmeDayFor(data?.start_date ?? null);
+  const day = (await loadDayProgress(supabase, user!.id, data?.start_date ?? null)).day;
   redirect(day ? `/programme/${day}/speaking` : "/programme");
 }

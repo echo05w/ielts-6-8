@@ -6,6 +6,7 @@ import { PROGRAMME_DAYS, loadCurriculumDay } from "@/lib/programme";
 import { promptForDay, taskForDay } from "@/lib/writing-prompts";
 import { WritingEditor } from "./writing-editor";
 import { WritingFeedbackPanel } from "./writing-feedback-panel";
+import { guardDay } from "@/lib/day-access";
 import { StartOnMount } from "../start-on-mount";
 import { AiWritingFeedback } from "../ai-panels";
 import { aiConfigured } from "@/lib/ai/gemini";
@@ -18,6 +19,7 @@ export default async function WritingPage({ params }: { params: Promise<{ day: s
   const { day: raw } = await params;
   const day = Number(raw);
   if (!Number.isInteger(day) || day < 1 || day > PROGRAMME_DAYS) notFound();
+  await guardDay(day);
   const curriculum = await loadCurriculumDay(day);
   if (!curriculum) notFound();
 

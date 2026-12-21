@@ -6,6 +6,7 @@ import { PROGRAMME_DAYS, loadCurriculumDay } from "@/lib/programme";
 import { passageById, passageForDay } from "@/lib/reading-passages";
 import { buildReadingCoach } from "@/lib/reading-evidence";
 import { ReadingForm, type PublicPassage, type PublicQuestion } from "./reading-form";
+import { guardDay } from "@/lib/day-access";
 import { StartOnMount } from "../start-on-mount";
 
 export const metadata: Metadata = { title: "Reading" };
@@ -14,6 +15,7 @@ export default async function ReadingPage({ params }: { params: Promise<{ day: s
   const { day: raw } = await params;
   const day = Number(raw);
   if (!Number.isInteger(day) || day < 1 || day > PROGRAMME_DAYS) notFound();
+  await guardDay(day);
   const curriculum = await loadCurriculumDay(day);
   if (!curriculum) notFound();
 

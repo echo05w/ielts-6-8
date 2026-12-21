@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { listeningSetForDay } from "@/lib/listening-items";
-import { programmeDayFor } from "@/lib/programme";
+import { loadDayProgress } from "@/lib/programme";
 import { ShadowingSession } from "./shadowing-session";
 
 export const metadata: Metadata = { title: "Shadowing" };
@@ -23,7 +23,7 @@ export default async function ShadowingPage() {
     data: { user },
   } = await supabase.auth.getUser();
   const { data: programme } = await supabase.from("user_programmes").select("start_date").eq("user_id", user!.id).maybeSingle();
-  const day = programmeDayFor(programme?.start_date ?? null) ?? 1;
+  const day = (await loadDayProgress(supabase, user!.id, programme?.start_date ?? null)).day ?? 1;
   // Shadowing uses a different set from today's listening set, so it is fresh material.
   const set = listeningSetForDay(day + 3);
   const lines = pickLines(set.transcript);
