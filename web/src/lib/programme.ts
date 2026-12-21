@@ -28,10 +28,30 @@ export function occurrenceForDay(day: number): number {
   return Math.floor((day - 1) / 3);
 }
 
-/** Today's activities: focus skill 55 min + speaking 45 min + vocabulary 20 min = 120 min. */
-export function activitiesForDay(day: number) {
+/** How much a learner studies each day. Chosen by the learner; 2 hours until they choose. */
+export type DailyHours = 1 | 2;
+export const DEFAULT_HOURS: DailyHours = 2;
+
+export function dailyMinutes(hours: DailyHours = DEFAULT_HOURS): number {
+  return hours * 60;
+}
+
+/** Minutes per activity for each plan. Each plan adds up to 60 or 120. */
+const PLAN_MINUTES: Record<DailyHours, Record<ActivityKey, number>> = {
+  2: { reading: 55, listening: 55, writing: 55, speaking: 45, vocabulary: 20 },
+  1: { reading: 30, listening: 30, writing: 30, speaking: 20, vocabulary: 10 },
+};
+
+/**
+ * Today's activities. 2 hours: focus skill 55 + speaking 45 + vocabulary 20. 1 hour: focus skill 30 + speaking 20 +
+ * vocabulary 10. The same three activities in both, so a day is finished the same way whichever plan is chosen.
+ */
+export function activitiesForDay(day: number, hours: DailyHours = DEFAULT_HOURS) {
   const focus = focusForDay(day);
-  return [focus, "speaking", "vocabulary"].map((k) => ACTIVITIES.find((a) => a.key === k)!);
+  return [focus, "speaking", "vocabulary"].map((k) => {
+    const a = ACTIVITIES.find((x) => x.key === k)!;
+    return { ...a, minutes: PLAN_MINUTES[hours][a.key] };
+  });
 }
 
 export type SessionStep = { minutes: number; title: string; detail: string };
@@ -122,6 +142,54 @@ export const SESSION_PLANS: Record<ActivityKey, { steps: SessionStep[]; resource
     ],
   },
 };
+
+/** Step plans for the 1-hour version. Same activities as the 2-hour plan, shorter and more focused. */
+export const SESSION_STEPS_1H: Record<ActivityKey, SessionStep[]> = {
+  reading: [
+    { minutes: 3, title: "Skim first", detail: "Read the title and the questions. Predict the topic. No dictionary." },
+    { minutes: 17, title: "Timed passage", detail: "Do the passage and questions in the workspace without pausing." },
+    { minutes: 8, title: "Error analysis", detail: "For each wrong answer, find the sentence that proves the key and note why you missed it." },
+    { minutes: 2, title: "Paraphrase harvest", detail: "Copy 3 useful paraphrase pairs into your notebook." },
+  ],
+  listening: [
+    { minutes: 3, title: "Preview", detail: "Read the questions first and underline keywords." },
+    { minutes: 10, title: "Listen once", detail: "Play the recording once and answer as you go, like the real test." },
+    { minutes: 8, title: "Check and read the transcript", detail: "Submit, then see where each answer was said and how it was paraphrased." },
+    { minutes: 9, title: "Shadowing", detail: "Play a line, pause, and repeat it with the same rhythm and stress." },
+  ],
+  writing: [
+    { minutes: 3, title: "Plan", detail: "Task 1: pick 3-4 key features and an overview. Task 2: position, two main ideas, one example each." },
+    { minutes: 22, title: "Write under time", detail: "Task 1 in about 20 minutes, Task 2 in about 25. The word minimum still applies to submit." },
+    { minutes: 5, title: "Self-check", detail: "Use the automated checklist and fix articles, plurals and linking words." },
+  ],
+  speaking: [
+    { minutes: 4, title: "Part 1 warm-up", detail: "Answer the Part 1 questions out loud, 2-3 sentences each." },
+    { minutes: 7, title: "Part 2", detail: "1 minute prep, 2 minutes talk. Listen back if you recorded it." },
+    { minutes: 6, title: "Part 3 discussion", detail: "Opinion, reason, example. About 30 seconds per answer." },
+    { minutes: 3, title: "Review", detail: "Write 3 mistakes and 3 better phrases." },
+  ],
+  vocabulary: [
+    { minutes: 5, title: "Learn today's words", detail: "Study the 5 new words with collocations. Say each aloud in a sentence." },
+    { minutes: 3, title: "Quiz and write", detail: "Do the workspace quiz." },
+    { minutes: 2, title: "Spaced review", detail: "Recall yesterday's words without looking." },
+  ],
+};
+
+/** The step plan for an activity in the chosen plan. */
+export function sessionStepsFor(key: ActivityKey, hours: DailyHours = DEFAULT_HOURS): SessionStep[] {
+  return hours === 1 ? SESSION_STEPS_1H[key] : SESSION_PLANS[key].steps;
+}
+
+/**
+ * The learner's chosen daily time, or null when they have not chosen yet.
+ * Reads the column separately so everything still works before migration 0021 is applied.
+ */
+export async function loadDailyHours(supabase: SupabaseClient, userId: string): Promise<DailyHours | null> {
+  const { data, error } = await supabase.from("user_programmes").select("daily_hours").eq("user_id", userId).maybeSingle();
+  if (error) return null;
+  const h = (data as { daily_hours?: number | null } | null)?.daily_hours;
+  return h === 1 || h === 2 ? h : null;
+}
 
 /**
  * Programme day for a start date (YYYY-MM-DD). Day 1 is the start date itself.
@@ -214,37 +282,6 @@ export async function syncCurrentDay(supabase: SupabaseClient, userId: string): 
   const p = await loadDayProgress(supabase, userId, prog.start_date ?? null);
   const day = p.day ?? 1;
   if (day !== prog.current_day) await supabase.from("user_programmes").update({ current_day: day }).eq("user_id", userId);
-}
-
-export type ExtraStep = { minutes: number; title: string; detail: string; href?: string };
-export type ExtraOption = { hours: 1 | 2; minutes: number; label: string; steps: ExtraStep[] };
-
-/**
- * Optional extra study time. It never changes the day, never blocks the next day, and is not tracked.
- * Built only from tools the app already has, so it adds no new content to write or check.
- */
-export function extraOptionsForDay(day: number): ExtraOption[] {
-  const focus = focusForDay(day);
-  const focusName = focus.charAt(0).toUpperCase() + focus.slice(1);
-  const plusOne: ExtraStep[] = [
-    { minutes: 15, title: "Review your mistakes", detail: "Clear the cards that are due.", href: "/review" },
-    { minutes: 20, title: "Shadowing", detail: "Repeat lines with the same rhythm and stress.", href: "/shadowing" },
-    { minutes: 10, title: "Vocabulary recall", detail: "Say yesterday's and last week's words from memory.", href: "/vocabulary" },
-    { minutes: 15, title: "Second Part 2 answer", detail: "Pick a different cue card topic, talk for 2 minutes, record yourself and listen back." },
-  ];
-  return [
-    { hours: 1, minutes: 60, label: "+1 hour", steps: plusOne },
-    {
-      hours: 2,
-      minutes: 120,
-      label: "+2 hours",
-      steps: [
-        ...plusOne,
-        { minutes: 40, title: "Timed mock", detail: "A full timed section under exam conditions.", href: "/mock" },
-        { minutes: 20, title: `${focusName} error log`, detail: `Write down every ${focus} mistake from the mock and how you will avoid it next time.` },
-      ],
-    },
-  ];
 }
 
 export type CurriculumDay = {

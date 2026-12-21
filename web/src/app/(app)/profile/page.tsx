@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
+import { loadDailyHours } from "@/lib/programme";
+import { DailyTimeChoice } from "@/components/daily-time-choice";
 import { ProfileForm } from "./profile-form";
 import { AvatarEditor } from "./avatar-editor";
 import { PrivacyToggles } from "./privacy-toggles";
@@ -35,6 +37,7 @@ export default async function ProfilePage() {
   ]);
   const { data: tgLink } = await supabase.from("telegram_links").select("chat_id").eq("user_id", user!.id).maybeSingle();
   const telegramLinked = Boolean(tgLink);
+  const dailyHours = await loadDailyHours(supabase, user!.id);
   const available = !privacyNew.error;
   const p = (available ? privacyNew.data : privacyOld.data) as Partial<PrivacyValues> | null;
   const privacy: PrivacyValues = {
@@ -55,6 +58,8 @@ export default async function ProfilePage() {
         </p>
       </header>
       <AvatarEditor current={profile?.avatar_url ?? null} name={profile?.display_name || user?.email || "You"} />
+
+      <DailyTimeChoice current={dailyHours} />
 
       <ProfileForm
         initial={{

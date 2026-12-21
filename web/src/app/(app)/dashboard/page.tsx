@@ -4,14 +4,16 @@ import { createClient } from "@/lib/supabase/server";
 import {
   activitiesForDay,
   BOOK_NAMES,
-  DAILY_MINUTES,
+  dailyMinutes,
   focusForDay,
   KIND_LABELS,
   PROGRAMME_DAYS,
   loadCurriculumDay,
   loadDayProgress,
+  loadDailyHours,
 } from "@/lib/programme";
 import { diagnosticDue } from "@/lib/diagnostic";
+import { DailyTimeChoice } from "@/components/daily-time-choice";
 import { WelcomeTour } from "@/components/welcome-tour";
 import { DayHero } from "@/components/day-hero";
 import { LondonCard } from "@/components/london-card";
@@ -32,6 +34,9 @@ export default async function DashboardPage() {
 
   const progress = await loadDayProgress(supabase, user!.id, programme?.start_date ?? null);
   const day = progress.day;
+  const chosenHours = await loadDailyHours(supabase, user!.id);
+  const hours = chosenHours ?? 2;
+  const planMinutes = dailyMinutes(hours);
   const curriculum = day ? await loadCurriculumDay(day) : null;
 
   // Completions recorded for today (explicit completion only).
@@ -49,8 +54,8 @@ export default async function DashboardPage() {
   const minutesSpent = (completions ?? [])
     .filter((c) => c.status === "completed")
     .reduce((sum, c) => sum + (c.duration_seconds ?? 0) / 60, 0);
-  const remainingMinutes = Math.max(0, Math.round(DAILY_MINUTES - minutesSpent));
-  const todays = activitiesForDay(day ?? 1);
+  const remainingMinutes = Math.max(0, Math.round(planMinutes - minutesSpent));
+  const todays = activitiesForDay(day ?? 1, hours);
   const doneToday = todays.filter((a) => completedKeys.has(a.key)).length;
   const progressPct = Math.round((doneToday / todays.length) * 100);
   const firstName = (profile?.display_name || "there").split(" ")[0];
@@ -73,11 +78,13 @@ export default async function DashboardPage() {
         name={firstName}
         summary={
           day
-            ? `Today: ${focusForDay(day)} + speaking + vocabulary, ${DAILY_MINUTES} minutes. ${doneToday} of ${todays.length} done.`
+            ? `Today: ${focusForDay(day)} + speaking + vocabulary, ${planMinutes} minutes. ${doneToday} of ${todays.length} done.`
             : "Set your start date to unlock today's plan."
         }
         href={day ? `/programme/${day}` : null}
       />
+
+      {chosenHours === null ? <DailyTimeChoice current={null} ask /> : null}
 
       {progress.behind > 0 && day ? (
         <section className="card border-[var(--accent)] p-6">
@@ -100,11 +107,8 @@ export default async function DashboardPage() {
           <p className="eyebrow">Day {day} finished</p>
           <h2 className="mt-2 text-lg font-semibold">Day {Math.min(day + 1, PROGRAMME_DAYS)} opens tomorrow.</h2>
           <p className="mt-1 text-sm text-[var(--text-muted)]">
-            Want more today? Add an optional 1 or 2 hours of extra practice. It is never required.
+            Well done. You can review today&apos;s work any time from the day page.
           </p>
-          <Link href={`/programme/${day}#extra`} className="btn-ghost mt-4 inline-block">
-            See the extra practice
-          </Link>
         </section>
       ) : null}
 
@@ -188,7 +192,7 @@ export default async function DashboardPage() {
 
         <div className="mt-8 grid gap-6 md:grid-cols-2">
           <div>
-            <p className="eyebrow">Daily schedule ({DAILY_MINUTES} min)</p>
+            <p className="eyebrow">Daily schedule ({planMinutes} min)</p>
             <ul className="mt-3 divide-y divide-[var(--border)] text-sm">
               {todays.map((a) => (
                 <li key={a.key} className="flex items-center justify-between py-2.5">
@@ -226,7 +230,7 @@ export default async function DashboardPage() {
             <div>
               <p className="eyebrow">Speaking challenge</p>
               <p className="mt-2 text-sm text-[var(--text-muted)]">
-                Speaking is in every 2-hour session (45 min). Today&apos;s cue card and 1 + 2 minute timers open from START LEARNING.
+                Speaking is in every session ({todays.find((a) => a.key === "speaking")?.minutes} min). Today&apos;s cue card and 1 + 2 minute timers open from START LEARNING.
                 Completion is a self-report, because audio recording is not available yet.
               </p>
             </div>

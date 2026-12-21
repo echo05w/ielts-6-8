@@ -37,6 +37,7 @@ MIGRATIONS = [
     os.path.join(ROOT, "supabase", "migrations", "0018_bob_chat.sql"),
     os.path.join(ROOT, "supabase", "migrations", "0019_bot_features.sql"),
     os.path.join(ROOT, "supabase", "migrations", "0020_avatars.sql"),
+    os.path.join(ROOT, "supabase", "migrations", "0021_daily_hours.sql"),
 ]
 
 DATA_DIR = os.path.join(os.environ.get("TEMP", r"C:\Temp"), "ielts_pg_data")
@@ -749,6 +750,23 @@ except psycopg.Error:
     conn.rollback(); cur = conn.cursor()
     as_user(G, "gina@example.com")
 cur.execute("update public.user_profiles set avatar_url = null, avatar_rights_at = null where id = %s", (G,))
+reset_role()
+
+# Daily hours (0021): each learner chooses 1 or 2 hours for themselves, nothing else
+as_user(G, "gina@example.com")
+cur.execute("update public.user_programmes set daily_hours = 1 where user_id = %s", (G,))
+check("learner can choose a 1-hour plan", cur.rowcount == 1)
+cur.execute("update public.user_programmes set daily_hours = 2 where user_id = %s", (G,))
+check("learner can choose a 2-hour plan", cur.rowcount == 1)
+try:
+    cur.execute("update public.user_programmes set daily_hours = 3 where user_id = %s", (G,))
+    check("daily hours rejects 3", False, "update succeeded")
+except psycopg.Error:
+    check("daily hours rejects 3", True)
+    conn.rollback(); cur = conn.cursor()
+    as_user(G, "gina@example.com")
+cur.execute("update public.user_programmes set daily_hours = 1 where user_id = %s", (A,))
+check("learner cannot change another learner's daily hours", cur.rowcount == 0)
 reset_role()
 
 # Shared achievements: only visible to accepted friends when sharing is on

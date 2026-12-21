@@ -47,7 +47,7 @@ export default async function ProgrammePage() {
         <p className="eyebrow">180-day programme</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">My Programme</h1>
         <p className="mt-3 max-w-2xl text-[var(--text-muted)]">
-          Each day is 2 hours, rotating Reading + Speaking, Listening + Speaking, Writing + Speaking, with vocabulary every day. A day waits until you finish it, so nothing is skipped. If you miss days you finish them first, in order, then carry on. After finishing today you can add an optional 1 or 2 hours of extra practice.
+          Each day is 1 or 2 hours, as you choose on your dashboard or profile, rotating Reading + Speaking, Listening + Speaking, Writing + Speaking, with vocabulary every day. A day waits until you finish it, so nothing is skipped. If you miss days you finish them first, in order, then carry on.
           Band targets are development goals, not guaranteed results.
         </p>
       </header>

@@ -7,10 +7,13 @@ import {
   PROGRAMME_DAYS,
   SESSION_PLANS,
   activitiesForDay,
-  extraOptionsForDay,
+  dailyMinutes,
   focusForDay,
   loadCurriculumDay,
+  loadDailyHours,
+  sessionStepsFor,
 } from "@/lib/programme";
+import { DailyTimeChoice } from "@/components/daily-time-choice";
 import { guardDay } from "@/lib/day-access";
 import { createClient } from "@/lib/supabase/server";
 
@@ -31,7 +34,6 @@ export default async function ProgrammeDayPage({
   const lockedDay = Number(locked);
   const dayDone = Boolean(progress?.completed.has(day));
   const behindNow = Boolean(progress && progress.day === day && progress.behind > 0);
-  const extras = dayDone || day < (progress?.day ?? day) ? extraOptionsForDay(day) : [];
 
   const curriculum = await loadCurriculumDay(day);
   if (!curriculum) notFound();
@@ -48,6 +50,8 @@ export default async function ProgrammeDayPage({
     .select("activity, status")
     .eq("user_id", user!.id)
     .eq("day_number", day);
+  const chosenHours = await loadDailyHours(supabase, user!.id);
+  const hours = chosenHours ?? 2;
   const statusOf = (key: string) => completions?.find((c) => c.activity === key)?.status ?? "not_started";
 
   // Which activities have a working workspace today.
@@ -97,10 +101,12 @@ export default async function ProgrammeDayPage({
         </section>
       ) : null}
 
+      {chosenHours === null ? <DailyTimeChoice current={null} ask /> : null}
+
       <section className="card p-5 md:p-6">
-        <h2 className="text-lg font-semibold">{dayDone ? "Done" : "Today"}: {focusLabel} + Speaking + Vocabulary (120 minutes)</h2>
+        <h2 className="text-lg font-semibold">{dayDone ? "Done" : "Today"}: {focusLabel} + Speaking + Vocabulary ({dailyMinutes(hours)} minutes)</h2>
         <ol className="mt-4 divide-y divide-[var(--border)]">
-          {activitiesForDay(day).map((a) => {
+          {activitiesForDay(day, hours).map((a) => {
             const ref = refs.find(([k]) => k === a.key)?.[1];
             const status = statusOf(a.key);
             const href = WORKSPACE[a.key];
@@ -129,50 +135,13 @@ export default async function ProgrammeDayPage({
         </ol>
       </section>
 
-      {extras.length ? (
-        <section id="extra" className="card p-5 md:p-6">
-          <p className="eyebrow">Optional</p>
-          <h2 className="mt-1 text-lg font-semibold">Extra practice: +1 hour or +2 hours</h2>
-          <p className="mt-1 text-sm text-[var(--text-muted)]">
-            Not needed to finish the day or to open the next one. Do it only if you have the time and the energy. It is not
-            recorded.
-          </p>
-          <div className="mt-4 grid gap-4 md:grid-cols-2">
-            {extras.map((o) => (
-              <div key={o.hours} className="rounded-xl border border-[var(--border)] p-4">
-                <p className="font-medium">
-                  {o.label} <span className="text-sm text-[var(--text-muted)]">· {o.minutes} min</span>
-                </p>
-                <ol className="mt-3 space-y-2 text-sm">
-                  {o.steps.map((s, i) => (
-                    <li key={i} className="flex gap-3">
-                      <span className="w-14 shrink-0 text-[var(--text-muted)]">{s.minutes} min</span>
-                      <span>
-                        {s.href ? (
-                          <Link href={s.href} className="font-medium underline">
-                            {s.title}.
-                          </Link>
-                        ) : (
-                          <span className="font-medium">{s.title}.</span>
-                        )}{" "}
-                        <span className="text-[var(--text-muted)]">{s.detail}</span>
-                      </span>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            ))}
-          </div>
-        </section>
-      ) : null}
-
-      {activitiesForDay(day).map((a) => (
+      {activitiesForDay(day, hours).map((a) => (
         <section key={a.key} className="card p-5 md:p-6">
           <h2 className="text-lg font-semibold">
             {a.label} session · {a.minutes} min
           </h2>
           <ol className="mt-3 space-y-3 text-sm">
-            {SESSION_PLANS[a.key].steps.map((s, i) => (
+            {sessionStepsFor(a.key, hours).map((s, i) => (
               <li key={i} className="flex gap-3">
                 <span className="w-14 shrink-0 text-[var(--text-muted)]">{s.minutes} min</span>
                 <span>

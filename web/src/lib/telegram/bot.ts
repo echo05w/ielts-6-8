@@ -21,7 +21,7 @@ const MENU_MAP: Record<string, string> = {
   "📊 Progress": "/progress",
 };
 import { gradeMistake, listeningMistakes, readingMistakes, saveMistakes, writingMistakes } from "@/lib/mistakes";
-import { PROGRAMME_DAYS, activitiesForDay, extraOptionsForDay, focusForDay, loadDayProgress, syncCurrentDay, type ActivityKey, type DayProgress } from "@/lib/programme";
+import { PROGRAMME_DAYS, activitiesForDay, dailyMinutes, focusForDay, loadDailyHours, loadDayProgress, syncCurrentDay, type ActivityKey, type DailyHours, type DayProgress } from "@/lib/programme";
 import { passageForDay, scoreReading } from "@/lib/reading-passages";
 import { listeningSetForDay, scoreListening } from "@/lib/listening-items";
 import { VOCABULARY, wordsForDay } from "@/lib/vocabulary-items";
@@ -132,6 +132,26 @@ async function progressFor(userId: string): Promise<DayProgress> {
   const { data } = await db().from("user_programmes").select("start_date").eq("user_id", userId).maybeSingle();
   return loadDayProgress(db(), userId, data?.start_date ?? null);
 }
+/** The learner's chosen daily time (1 or 2 hours), or null if they have not chosen yet. */
+async function hoursFor(userId: string): Promise<DailyHours | null> {
+  return loadDailyHours(db(), userId);
+}
+const HOURS_KB: Keyboard = [[{ text: "1 hour a day", callback_data: "hrs:1" }, { text: "2 hours a day", callback_data: "hrs:2" }]];
+async function setHours(chat: number, userId: string, hours: DailyHours) {
+  const { data, error } = await db().from("user_programmes").update({ daily_hours: hours }).eq("user_id", userId).select("user_id");
+  if (error) return send(chat, "I could not save that yet. The site owner needs to apply the database update (migration 0021).");
+  if (!data || data.length === 0) await db().from("user_programmes").insert({ user_id: userId, daily_hours: hours });
+  await send(chat, `✅ Plan set: <b>${hours} hour${hours === 1 ? "" : "s"} a day</b>. You can change it any time with /plan.`);
+  return showToday(chat, userId);
+}
+async function showPlanChoice(chat: number, userId: string) {
+  const cur = await hoursFor(userId);
+  await send(
+    chat,
+    `<b>How long can you study each day?</b>\n\n<b>1 hour</b>: focus skill 30 min, speaking 20 min, vocabulary 10 min.\n<b>2 hours</b>: focus skill 55 min, speaking 45 min, vocabulary 20 min.\n\nBoth plans have the same three parts, and a day is finished when all three are done. ${cur ? `Your plan now: ${cur} hour${cur === 1 ? "" : "s"}.` : "Until you choose, I use the 2-hour plan."}`,
+    HOURS_KB,
+  );
+}
 async function dayFor(userId: string): Promise<number | null> {
   return (await progressFor(userId)).day;
 }
@@ -170,20 +190,18 @@ async function aiAllowed(userId: string): Promise<string | null> {
 
 // ---------- screens ----------
 const HELP =
-  "<b>IELTS 6→8 bot</b>\n/today – today's 2-hour plan (a day waits until you finish it)\n/extra – optional +1 or +2 hours of extra practice\n/reading /listening /vocab /writing /speaking – start an activity\n/review – spaced review of your past mistakes\n/week – your weekly report\n/speakmock – full speaking mock (Parts 1–3, voice notes)\n/bob – ask Bob the Cat, or just type your question (he remembers the chat; /forget clears it)\n/lang uz | ru | en – Bob explains in Uzbek, Russian or English\n/cards – vocabulary flashcards\n/quick – Quick 5 daily quiz with a streak\n/say – say-a-word pronunciation check (voice note)\n/timer 25 – focus timer\n📷 Send a photo of handwriting and I will read it and give feedback\n/menu – show the menu buttons\n/progress – your numbers\n/reminders – daily reminder on or off\n/unlink – disconnect this chat\n\nAutomated practice only. Scores here are practice scores, not official IELTS results.";
+  "<b>IELTS 6→8 bot</b>\n/today – today's plan (a day waits until you finish it)\n/plan – choose 1 hour or 2 hours a day\n/reading /listening /vocab /writing /speaking – start an activity\n/review – spaced review of your past mistakes\n/week – your weekly report\n/speakmock – full speaking mock (Parts 1–3, voice notes)\n/bob – ask Bob the Cat, or just type your question (he remembers the chat; /forget clears it)\n/lang uz | ru | en – Bob explains in Uzbek, Russian or English\n/cards – vocabulary flashcards\n/quick – Quick 5 daily quiz with a streak\n/say – say-a-word pronunciation check (voice note)\n/timer 25 – focus timer\n📷 Send a photo of handwriting and I will read it and give feedback\n/menu – show the menu buttons\n/progress – your numbers\n/reminders – daily reminder on or off\n/unlink – disconnect this chat\n\nAutomated practice only. Scores here are practice scores, not official IELTS results.";
 
 async function showToday(chat: number, userId: string) {
   const progress = await progressFor(userId);
   const day = progress.day;
   if (!day) return send(chat, `Set your programme start date on the website first: ${siteUrl()}/profile`);
   const done = await completedSet(userId, day);
-  const acts = activitiesForDay(day);
+  const chosen = await hoursFor(userId);
+  const hours: DailyHours = chosen ?? 2;
+  const acts = activitiesForDay(day, hours);
   if (acts.every((a) => done.has(a.key))) {
-    return send(
-      chat,
-      `✅ <b>Day ${day} is finished.</b> ${day >= PROGRAMME_DAYS ? "That was the last day of the programme!" : `Day ${day + 1} opens tomorrow.`}\n\nWant more today? Extra practice is optional and never needed to move on.`,
-      [[{ text: "+1 hour / +2 hours extra", callback_data: "go:extra" }]],
-    );
+    return send(chat, `✅ <b>Day ${day} is finished.</b> ${day >= PROGRAMME_DAYS ? "That was the last day of the programme!" : `Day ${day + 1} opens tomorrow.`}`);
   }
   const catchUp =
     progress.behind > 0
@@ -193,22 +211,11 @@ async function showToday(chat: number, userId: string) {
   const cmd: Record<string, string> = { reading: "reading", listening: "listening", writing: "writing", speaking: "speaking", vocabulary: "vocab" };
   await send(
     chat,
-    `${catchUp}<b>Day ${day} · ${focusForDay(day)} + speaking + vocabulary</b>\n\n${list}\n\nTotal 120 minutes. The day is finished when all three are done; it waits until then. Open the website for the full step-by-step session plan:\n${siteUrl()}/programme/${day}`,
-    acts.map((a) => [{ text: `${done.has(a.key) ? "Redo" : "Start"} ${a.label}`, callback_data: `go:${cmd[a.key]}` }]),
-  );
-}
-
-/** Optional +1 hour / +2 hours of extra practice. Never required, never changes the day, not recorded. */
-async function showExtra(chat: number, userId: string) {
-  const day = await dayFor(userId);
-  if (!day) return send(chat, `Set your programme start date on the website first: ${siteUrl()}/profile`);
-  const blocks = extraOptionsForDay(day)
-    .map((o) => `<b>${o.label} (${o.minutes} min)</b>\n` + o.steps.map((s) => `• ${s.minutes} min · ${esc(s.title)}: ${esc(s.detail)}`).join("\n"))
-    .join("\n\n");
-  await send(
-    chat,
-    `<b>Optional extra practice</b>\nNot needed to finish a day or to open the next one, and it is not recorded. Do it if you have the time.\n\n${blocks}\n\nThe links for these are on the website: ${siteUrl()}/programme/${day}#extra`,
-    [[{ text: "Review cards", callback_data: "go:review" }, { text: "Today's plan", callback_data: "go:today" }]],
+    `${catchUp}<b>Day ${day} · ${focusForDay(day)} + speaking + vocabulary</b>\n\n${list}\n\nTotal ${dailyMinutes(hours)} minutes (${hours}-hour plan${chosen === null ? ", until you choose with /plan" : ""}). The day is finished when all three are done; it waits until then. Open the website for the full step-by-step session plan:\n${siteUrl()}/programme/${day}`,
+    [
+      ...acts.map((a) => [{ text: `${done.has(a.key) ? "Redo" : "Start"} ${a.label}`, callback_data: `go:${cmd[a.key]}` }]),
+      ...(chosen === null ? HOURS_KB : [[{ text: "Change plan (1 or 2 hours)", callback_data: "go:plan" }]]),
+    ],
   );
 }
 
@@ -557,8 +564,8 @@ export async function handleUpdate(u: Update) {
       return send(chat, HELP, undefined, { menu: true });
     case "/today":
       return showToday(chat, userId);
-    case "/extra":
-      return showExtra(chat, userId);
+    case "/plan":
+      return showPlanChoice(chat, userId);
     case "/reading":
       return startQuiz(chat, userId, "reading");
     case "/listening":
@@ -647,7 +654,7 @@ async function link(chat: number, code: string) {
   if (error) return send(chat, "Could not connect. Please try again.");
   await send(
     chat,
-    "✅ <b>Connected!</b> Your progress is shared with the website.\n\n<b>How it works</b>\n• Every day is 2 hours: a spotlight skill (Reading → Listening → Writing, turning daily), speaking, and vocabulary.\n• /today shows your plan with Start buttons.\n• Wrong answers return later in /review. /week gives your weekly report.\n• Try /speakmock when you are ready for a full speaking test by voice notes.\n\nScores here are practice estimates, never official IELTS results.",
+    "✅ <b>Connected!</b> Your progress is shared with the website.\n\n<b>How it works</b>\n• Every day is 1 or 2 hours, you choose with /plan: a spotlight skill (Reading → Listening → Writing, turning daily), speaking, and vocabulary.\n• /today shows your plan with Start buttons.\n• Wrong answers return later in /review. /week gives your weekly report.\n• Try /speakmock when you are ready for a full speaking test by voice notes.\n\nScores here are practice estimates, never official IELTS results.",
     [[{ text: "Today's plan", callback_data: "go:today" }]],
   );
   await send(chat, "Menu buttons are on 👇 (or type /menu any time).", undefined, { menu: true });
@@ -662,9 +669,10 @@ async function handleCallback(cb: Callback) {
   const [kind, a, b] = cb.data.split(":");
   if (kind === "a") return handleAnswer(chat, userId, cb, Number(a), Number(b));
   await answerCallback(cb.id);
+  if (kind === "hrs" && (a === "1" || a === "2")) return setHours(chat, userId, Number(a) as DailyHours);
   if (kind === "go") {
     if (a === "today") return showToday(chat, userId);
-    if (a === "extra") return showExtra(chat, userId);
+    if (a === "plan") return showPlanChoice(chat, userId);
     if (a === "reading" || a === "listening" || a === "vocab") return startQuiz(chat, userId, a);
     if (a === "writing") return startWriting(chat, userId);
     if (a === "speaking") return startSpeaking(chat, userId);
@@ -738,7 +746,9 @@ export async function reminderFor(userId: string, chat: number, evening = false)
   const day = progress.day;
   if (!day) return;
   const done = await completedSet(userId, day);
-  const acts = activitiesForDay(day);
+  const hoursChosen = await hoursFor(userId);
+  const hours: DailyHours = hoursChosen ?? 2;
+  const acts = activitiesForDay(day, hours);
   const left = acts.filter((a) => !done.has(a.key));
   if (left.length === 0) return;
   const behind = progress.behind;
@@ -746,7 +756,7 @@ export async function reminderFor(userId: string, chat: number, evening = false)
   const text = evening
     ? `Evening check: Day ${day} still has ${left.map((a) => a.label).join(", ")} to do (${left.reduce((s, a) => s + a.minutes, 0)} min).${behind > 0 ? ` You are ${behind} day${behind === 1 ? "" : "s"} behind, so this day comes first.` : ""} Even the speaking part alone keeps your streak.`
     : behind > 0
-      ? `Welcome back! You are ${behind} day${behind === 1 ? "" : "s"} behind, so finish Day ${day} first (${focusForDay(day)} + speaking + vocabulary, 2 hours). The next missed day opens as soon as it is done. ${left.length} activities left.`
-      : `Good morning! Day ${day}: ${focusForDay(day)} + speaking + vocabulary (2 hours). ${left.length} activities left today.`;
+      ? `Welcome back! You are ${behind} day${behind === 1 ? "" : "s"} behind, so finish Day ${day} first (${focusForDay(day)} + speaking + vocabulary, ${hours} hour${hours === 1 ? "" : "s"}). The next missed day opens as soon as it is done. ${left.length} activities left.`
+      : `Good morning! Day ${day}: ${focusForDay(day)} + speaking + vocabulary (${hours} hour${hours === 1 ? "" : "s"}). ${left.length} activities left today.${hoursChosen === null ? " How long can you study each day? Choose with /plan." : ""}`;
   await send(chat, text, [[{ text: "Open today's plan", callback_data: "go:today" }]]);
 }

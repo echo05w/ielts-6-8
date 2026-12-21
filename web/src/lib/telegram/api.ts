@@ -1,4 +1,4 @@
-﻿import { createHmac } from "node:crypto";
+import { createHmac } from "node:crypto";
 /** Thin Telegram Bot API client. The token (TELEGRAM_BOT_TOKEN) is server-only. */
 
 export type Button = { text: string; callback_data: string };
@@ -128,7 +128,8 @@ export async function registerBot(): Promise<{ ok: boolean; detail: string }> {
   });
   await call("setMyCommands", {
     commands: [
-      { command: "today", description: "Today's 2-hour plan" },
+      { command: "today", description: "Today's plan" },
+      { command: "plan", description: "Choose 1 or 2 hours a day" },
       { command: "reading", description: "Reading practice" },
       { command: "listening", description: "Listening practice" },
       { command: "vocab", description: "Vocabulary quiz" },

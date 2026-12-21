@@ -12,10 +12,11 @@ Google sign-in works end to end on production; 23 routes, the MP3s and the secur
 - A day is finished only when its focus skill, speaking and vocabulary are all completed. It waits until then.
 - A learner who missed days works through them in order; each opens as soon as the one before is finished. Later days are locked (pages and server actions), finished days stay open for review.
 - Nobody runs ahead of the calendar: after finishing today's day, the next opens tomorrow.
-- Optional +1 hour / +2 hours extra practice on the day page (and `/extra` in the Telegram bot). Never required, not recorded.
-- No migration needed. `user_programmes.current_day` (shown to friends) is now kept in step after each completion.
+- Each learner chooses **1 hour or 2 hours a day** (dashboard card, day page, Profile, and `/plan` in the Telegram bot). Until they choose, the 2-hour plan is used and they are asked. Both plans have the same three activities (focus skill, speaking, vocabulary), so a day is finished the same way: 2 hours = 55 + 45 + 20 min, 1 hour = 30 + 20 + 10 min, each with its own step plan.
+- **Owner step:** run `supabase/migrations/0021_daily_hours.sql` once in the Supabase SQL editor (adds `user_programmes.daily_hours`). Until then the app works as before and the choice shows a "migration not applied" message. Then open `/api/telegram/setup` once so the bot's command menu shows `/plan`.
+- `user_programmes.current_day` (shown to friends) is now kept in step after each completion.
 - Telegram bot: same rule for /today, the activity commands and the morning/evening reminders; new `/extra`.
-- Not verified live: needs a real sign-in. Rules covered by scenario tests on the pure function; `tsc` and `eslint` clean. `next build` could not run in the sandbox (Google Fonts blocked), so run it before deploying.
+- Not verified live: needs a real sign-in. Rules covered by scenario tests on the pure function; `tsc` and `eslint` clean. 0021 checked on a throwaway PostgreSQL (accepts 1, 2, null; rejects 3); the full `test_rls.py` could not run in the sandbox (pgserver unavailable), so run it locally.
 
 ## Summary
 

@@ -216,7 +216,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
                   <p className="display text-2xl font-bold">{r.main}</p>
                   <p className="text-sm text-[var(--text-muted)]">+ Speaking + Vocabulary</p>
                   <p className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--accent-2)] md:mt-3">
-                    <Icon name="clock" className="h-4 w-4" /> 120 minutes
+                    <Icon name="clock" className="h-4 w-4" /> 1 or 2 hours
                   </p>
                 </div>
               </div>
